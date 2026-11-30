@@ -2,7 +2,7 @@ defmodule Expresso.Overlay.Expand do
   @moduledoc """
   Expands the overlay specifications of one slide
 
-  `slide/1` does the work of the transformer, and it is a pure function on an
+  `slide/2` does the work of the transformer, and it is a pure function on an
   `Expresso.Slide` struct.
 
   `docs/overlays.md` gives the rules.
@@ -50,6 +50,20 @@ defmodule Expresso.Overlay.Expand do
   descendants of the children read the same counter. Therefore they show one
   after the other from the first step of the element.
 
+  An implicit specification has the mark `implicit`. When a marked specification
+  takes step 1, the function writes `first_step: 0` into `metadata`, so the
+  slide opens at step 0 with no child of `reveal`. A slide with no such
+  specification has no `first_step` key. A specification in an `on` entity, in
+  a chart frame or in a highlight group never counts. The function clears each
+  mark afterward.
+
+  A `reveal` element that gets its specification from `auto_reveal` takes no
+  step of its own. It shows with the first thing inside it that takes a step.
+  When nothing inside it takes a step, the element takes one step. The option
+  `reveal_with_slide` of the slide, or of the deck when the slide has none,
+  turns off this rule and the step 0. Each step is then the same as it was
+  before the step 0 existed. `docs/reveal-first-step.md` gives the rules.
+
   The `reveal` option of a tree gives each group of nodes one step, and the
   `dim` option of a tree dims each node. `Expresso.Element.Hierarchy.Steps`
   gives the rules.
@@ -80,16 +94,24 @@ defmodule Expresso.Overlay.Expand do
   name. It gives an error for a name of a step that the slide does not have,
   and for a step with two names.
   """
-  @spec slide(Slide.t()) :: {:ok, Slide.t()} | {:error, String.t()}
-  def slide(%Slide{} = slide) do
+  @spec slide(Slide.t(), keyword()) :: {:ok, Slide.t()} | {:error, String.t()}
+  def slide(%Slide{} = slide, opts \\ []) do
+    with_slide = effective(slide.reveal_with_slide, Keyword.get(opts, :reveal_with_slide))
+
     with {:ok, elements} <- Overlay.Inline.extract(slide.elements || []),
-         do: slide(slide, elements)
+         do: expand_slide(slide, elements, with_slide)
   end
 
-  defp slide(%Slide{} = slide, elements) do
-    elements = auto_reveal(elements, slide.auto_reveal)
+  defp effective(nil, nil), do: false
+  defp effective(nil, deck), do: deck
+  defp effective(slide, _deck), do: slide
+
+  defp expand_slide(%Slide{} = slide, elements, with_slide) do
+    elements = auto_reveal(elements, slide.auto_reveal, mark(with_slide))
     paused = pause_labels(elements, 1)
-    {elements, _counter} = resolve(elements, 1)
+    {elements, _counter} = resolve(elements, 1, not with_slide)
+    first = if not with_slide and implicit_first?(elements), do: 0
+    elements = Enum.map(elements, &clear/1)
     max = slide.steps || max_step(elements) || 1
 
     with {:ok, elements} <- expand(elements, max),
@@ -99,9 +121,48 @@ defmodule Expresso.Overlay.Expand do
         (slide.metadata || %{})
         |> Map.put(:max_step, max)
         |> then(&if labels == %{}, do: &1, else: Map.put(&1, :labels, labels))
+        |> then(&if first, do: Map.put(&1, :first_step, first), else: &1)
 
       {:ok, %Slide{slide | elements: elements, metadata: metadata}}
     end
+  end
+
+  defp mark(true), do: Overlay.from_next()
+  defp mark(false), do: Overlay.implicit_next()
+
+  # An element, a child or a tree node with a marked specification that takes
+  # step 1. A specification of an `on` entity, of a frame or of a highlight
+  # group has no mark, and this function does not read them.
+  defp implicit_first?(elements) do
+    Enum.any?(elements, fn
+      %Pause{} ->
+        false
+
+      %Note{} ->
+        false
+
+      element ->
+        marked_first?(at(element)) or implicit_first?(children(element))
+    end)
+  end
+
+  defp marked_first?(%Overlay{implicit: true} = spec), do: Overlay.first_step(spec) == 1
+  defp marked_first?(_spec), do: false
+
+  # Remove the mark from each specification of an element and its children.
+  defp clear(%Pause{} = pause), do: pause
+  defp clear(%Note{} = note), do: note
+
+  defp clear(element) do
+    element =
+      case at(element) do
+        %Overlay{} = spec -> %{element | at: Overlay.clear(spec)}
+        _none -> element
+      end
+
+    if Map.has_key?(element, :elements),
+      do: %{element | elements: Enum.map(children(element), &clear/1)},
+      else: element
   end
 
   # The step that each pause with a label starts. The walk gives the counter
@@ -114,7 +175,7 @@ defmodule Expresso.Overlay.Expand do
   end
 
   defp pause_labels([element | rest], counter) do
-    {_element, counter} = resolve_element(element, counter)
+    {_element, counter} = resolve_element(element, counter, false)
     pause_labels(rest, counter)
   end
 
@@ -156,41 +217,51 @@ defmodule Expresso.Overlay.Expand do
   # keep nil, because neither has visible content of its own on the slide. A
   # note with no at option is a note for each step.
 
-  defp auto_reveal(elements, true) do
+  defp auto_reveal(elements, auto, spec \\ Overlay.implicit_next())
+
+  defp auto_reveal(elements, true, spec) do
     Enum.map(elements, fn
       %Expresso.Element.Footnote{} = footnote -> footnote
       %Expresso.Element.Spacer{} = spacer -> spacer
       %Note{} = note -> note
-      %{at: nil} = element -> %{element | at: Overlay.from_next()}
+      %{at: nil} = element -> %{element | at: spec}
       element -> element
     end)
   end
 
-  defp auto_reveal(elements, _auto_reveal), do: elements
+  defp auto_reveal(elements, _auto_reveal, _spec), do: elements
 
   # The counter walk at the level of the slide
 
-  defp resolve([], counter), do: {[], counter}
+  defp resolve([], counter, _rule4), do: {[], counter}
 
-  defp resolve([%Pause{} | rest], counter), do: resolve(rest, counter + 1)
+  defp resolve([%Pause{} | rest], counter, rule4), do: resolve(rest, counter + 1, rule4)
 
-  defp resolve([element | rest], counter) do
-    {element, counter} = resolve_element(element, counter)
-    {rest, counter} = resolve(rest, counter)
+  defp resolve([element | rest], counter, rule4) do
+    {element, counter} = resolve_element(element, counter, rule4)
+    {rest, counter} = resolve(rest, counter, rule4)
     {[element | rest], counter}
   end
 
   # The counter walk inside an element
 
-  defp resolve_element(%Pause{} = pause, counter), do: {pause, counter}
+  defp resolve_element(%Pause{} = pause, counter, _rule4), do: {pause, counter}
 
   # A note has only step numbers, and it takes no step from the counter.
-  defp resolve_element(%Note{} = note, counter), do: {note, counter}
+  defp resolve_element(%Note{} = note, counter, _rule4), do: {note, counter}
 
-  defp resolve_element(element, counter) do
+  # Rule 4: a `reveal` element with the implicit specification of
+  # `auto_reveal` takes the value of the counter, and it takes no step of its
+  # own. The rule applies at the level of the slide only.
+  defp resolve_element(element, counter, rule4) do
     entry = counter
     spec = at(element)
-    {at, counter} = resolve_spec(spec, counter)
+    shared = rule4 and shares?(element, spec)
+
+    {at, counter} =
+      if shared,
+        do: {elem(Overlay.resolve_next(spec, counter), 0), counter},
+        else: resolve_spec(spec, counter)
 
     {on, counter} =
       Enum.map_reduce(on(element), counter, fn %On{} = on, counter ->
@@ -201,16 +272,26 @@ defmodule Expresso.Overlay.Expand do
     {focus, children, counter, frames_from} = resolve_inside(element, spec, entry, counter)
     element = element |> put(at, on, children) |> put_focus(focus)
 
-    case frames(element) do
-      [] ->
-        {element, counter}
+    {element, counter} =
+      case frames(element) do
+        [] ->
+          {element, counter}
 
-      _frames ->
-        {first, last} = frames_from
-        {element, last} = resolve_frames(element, first, last)
-        if absolute?(spec), do: {element, counter}, else: {element, last}
-    end
+        _frames ->
+          {first, last} = frames_from
+          {element, last} = resolve_frames(element, first, last)
+          if absolute?(spec), do: {element, counter}, else: {element, last}
+      end
+
+    {element, if(shared and counter == entry, do: counter + 1, else: counter)}
   end
+
+  defp shares?(element, %Overlay{implicit: true}), do: revealing?(element)
+  defp shares?(_element, _spec), do: false
+
+  # An element with the `reveal` option set: true, a list that is not empty, or
+  # an atom.
+  defp revealing?(element), do: Map.get(element, :reveal) not in [nil, false, []]
 
   # The lead steps, the groups of the highlight option and the children of an
   # element. They read a local counter that starts at the first step of an
@@ -230,9 +311,12 @@ defmodule Expresso.Overlay.Expand do
 
   defp resolve_steps(element, counter) do
     counter = counter + lead(element)
-    {focus, counter} = Enum.map_reduce(focus(element), counter, &resolve_element/2)
+    {focus, counter} = Enum.map_reduce(focus(element), counter, &resolve_element(&1, &2, false))
     {element, counter} = groups(element, counter)
-    {children, counter} = Enum.map_reduce(reveal(element), counter, &resolve_element/2)
+
+    {children, counter} =
+      Enum.map_reduce(reveal(element), counter, &resolve_element(&1, &2, false))
+
     {focus, children, counter}
   end
 

@@ -62,6 +62,9 @@ defmodule Expresso.E2E.MathRewriteTest do
       "document.querySelector('.screen .math #{copy("arg@link-3")}').hasAttribute('data-placed')"
     )
 
+    # The slide opens at step 0, and step 1 shows the first line.
+    step(page, 1)
+
     black = color(page, ".hit-2")
     source = center(page, ~s([data-part="arg"]))
 

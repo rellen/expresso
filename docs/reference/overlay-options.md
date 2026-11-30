@@ -1,7 +1,8 @@
 # Overlay options
 
 These options animate the elements of a slide. An overlay divides a slide into steps. The
-first step is step 1. For the design, see [Overlays](../overlays.md).
+first step is step 1, or step 0 for a slide with a step 0. See [`reveal`](#reveal). For the
+design, see [Overlays](../overlays.md).
 
 ## Forms of a step specification
 
@@ -18,7 +19,8 @@ first step is step 1. For the design, see [Overlays](../overlays.md).
 | `[2, from: 5]` | Step 2, and step 5 and each step after it. |
 
 Each slide has a counter that starts at 1. `:next` takes the current value of the counter,
-and then it adds 1 to the counter. `pause()` also adds 1 to the counter.
+and then it adds 1 to the counter. `pause()` also adds 1 to the counter. No form can name
+step 0, and `at 0` is an error. An element with no `at` option shows at step 0.
 
 ## `at`
 
@@ -349,6 +351,22 @@ each role, such as `--text-dim`, and a deck can replace one in its `css` option.
 | `chart` | `true` | Each series shows at its own step. A pie, a treemap and a sunburst take no `reveal`. See [the chart element](chart-element.md). |
 | `toc` | `true` | Each entry shows at its own step. See [the toc element](toc-element.md). |
 
+A slide opens with no child of `reveal` on it. Such a slide has a **step 0** in front of
+step 1. At step 0, each element with no steps shows, such as the heading, the header of a
+table and the axes of a chart. The first child shows at step 1, after one press of the key
+for the next step. No step number changes: the items of a list with `reveal true` show at
+steps 1, 2 and 3.
+
+- A `pause()` in front of the first child gives that child step 2, so the slide has no
+  step 0.
+- A slide with no `reveal` and no `auto_reveal` has no step 0.
+- An `at` option that the author wrote gives no step 0. An element with `at 1` shows
+  together with the first child, and not at step 0.
+- The groups of the `highlight` option and the frames of a chart or of a tree give no
+  step 0.
+- The option `reveal_with_slide true` removes step 0. See
+  [The `reveal_with_slide` option](reveal-with-slide-option.md).
+
 ![The items of a list, one at each step](https://raw.githubusercontent.com/rellen/expresso/media/overlay-list.gif)
 
 ![Two groups of lines of code](https://raw.githubusercontent.com/rellen/expresso/media/overlay-code.gif)
@@ -374,11 +392,24 @@ The slide option `auto_reveal true` shows each element of the slide at its own s
 after the other. The option does not change a `footnote` or a `spacer`, because neither
 element has visible content of its own on the slide.
 
+An element with `reveal` takes no step of its own under `auto_reveal`. It shows together
+with the first thing inside it that takes a step, which is usually its first child. Take
+a `text_box` and a `list` with `reveal true` and two items. The slide has the steps 0 to 3.
+The box shows at step 1. The list and its first item show at step 2. The second item shows
+at step 3. When nothing inside the element takes a step, such as in a list with no item,
+the element takes its own step.
+
+The first element of the slide takes step 1, so the slide opens at step 0 with only the
+heading and the other elements that have no steps. The option `reveal_with_slide true` removes step 0 and this rule.
+
 ## `pause`
 
 `pause()` between two elements of a slide adds 1 to the counter of the slide. It shows no
 element by itself. An element after it reads the new value with `:next`. Write the
 parentheses, because Elixir reads a bare `pause` as a variable.
+
+A slide with a `reveal` element opens with no child of it, so `pause()` is not necessary
+to open such a slide with no item.
 
 `pause label: "The restart"` also gives a name to the step after the pause. The speaker
 view shows it. See [Step labels](step-labels.md).
@@ -433,6 +464,7 @@ instant. The same is true on paper.
 | `at :next` in the block of an element | `at: :next` in the keyword list of the function |
 | `effect`, `speed`, `easing`, `reveal`, `dim` | The same keys in the keyword list |
 | `auto_reveal true` in a slide | `slide("name", auto_reveal: true)` |
+| `reveal_with_slide true` in a slide or in the deck | `slide("name", reveal_with_slide: true)` and `deck(slides, reveal_with_slide: true)` |
 | `on 2, state: :alert` in an element | `on: [on(2, state: :alert)]` in the keyword list of the element |
 | `pause()` in a slide | `pause()` in the `elements` list of the slide |
 

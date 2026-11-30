@@ -100,3 +100,22 @@ test("play gives a video its source, pauses it when covered or on another slide,
   play(null, 1, false);
   assert.equal(first.paused, true);
 });
+
+test("an element with the steps 1 and 2 does not play at step 0, and plays at step 1", () => {
+  const clip = video(0, overlay("1 2", null));
+  const slides: Record<string, unknown> = {
+    "expresso-videos": { textContent: '["data:video/webm;base64,AAAA"]' },
+    "slide-1": { querySelectorAll: () => [clip] },
+  };
+  (globalThis as { document?: unknown }).document = {
+    getElementById: (id: string) => slides[id] ?? null,
+  };
+
+  assert.equal(shows(clip, 0), false);
+  play(1, 0, false);
+  assert.equal(clip.paused, true);
+  assert.equal(clip.src, "");
+
+  play(1, 1, false);
+  assert.equal(clip.paused, false);
+});

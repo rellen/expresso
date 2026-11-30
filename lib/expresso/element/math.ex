@@ -87,7 +87,7 @@ defmodule Expresso.Element.Math do
     named =
       Enum.with_index(lines, 1) |> Enum.map(fn {line, n} -> {line.name || "line#{n}", line} end)
 
-    at = if reveal, do: Expresso.Overlay.from_next()
+    at = if reveal, do: Expresso.Overlay.implicit_next()
 
     rows = Enum.map_join(named, " \\\\\n", fn {name, line} -> row(name, line) end)
 

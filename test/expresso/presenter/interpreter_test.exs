@@ -454,4 +454,55 @@ defmodule Expresso.Presenter.InterpreterTest do
       end
     end
   end
+
+  # Slide 1 has one step, slide 2 has the steps 0 to 2, and slide 3 has one step.
+  describe "a slide with a step 0" do
+    @zero Model.program([1, {0, 2}, 1], [], loop: true)
+
+    defp zat(slide, step), do: Model.at(@zero, slide, step)
+
+    test "the steps of the deck have the step 0, and hash writes #2.0" do
+      assert Tuple.to_list(@zero.steps) == [{1, 1}, {2, 0}, {2, 1}, {2, 2}, {3, 1}]
+      assert Interpreter.hash(@zero, zat(2, 0)) == "#2.0"
+    end
+
+    test "j and k move through step 0 and across the slides" do
+      assert run(@zero, zat(1, 1), {:key, "j"}) == zat(2, 0)
+      assert run(@zero, zat(2, 0), {:key, "j"}) == zat(2, 1)
+      assert run(@zero, zat(2, 2), {:key, "j"}) == zat(3, 1)
+      assert run(@zero, zat(3, 1), {:key, "k"}) == zat(2, 2)
+      assert run(@zero, zat(2, 0), {:key, "k"}) == zat(1, 1)
+      assert run(@zero, zat(3, 1), {:key, "j"}) == zat(1, 1)
+    end
+
+    test "#N goes to the first step, and #N.0 and #N.1 go to their steps" do
+      assert run(@zero, zat(1, 1), {:hash, "#2"}) == zat(2, 0)
+      assert run(@zero, zat(1, 1), {:hash, "#2.0"}) == zat(2, 0)
+      assert run(@zero, zat(1, 1), {:hash, "#2.1"}) == zat(2, 1)
+      assert run(@zero, zat(1, 1), {:hash, "#2.9"}) == zat(2, 2)
+    end
+
+    test "#N.0 goes to step 1 of a slide with no step 0" do
+      assert run(@zero, zat(2, 2), {:hash, "#3.0"}) == zat(3, 1)
+      assert run(@zero, zat(2, 2), {:hash, "#1.0"}) == zat(1, 1)
+    end
+
+    test "the slide of a message with step 0 is shown when the slide has a step 0" do
+      assert run(@zero, zat(1, 1), message(2, 0)) == zat(2, 0)
+      assert run(@zero, zat(1, 1), message(3, 0)) == zat(1, 1)
+    end
+
+    test "a typed number, a click on a page and goto_slide go to the first step" do
+      assert Model.keys(@zero, zat(1, 1), ["2", "Enter"]) == zat(2, 0)
+      assert run(@zero, zat(1, 1), {:click, :right, Program.element(2)}) == zat(2, 0)
+      assert run(@zero, zat(3, 1), {:key, "Home"}) == zat(1, 1)
+    end
+
+    test "a deck that starts with a step 0 starts there" do
+      first = program([{0, 1}, 1])
+
+      assert Interpreter.entry(first, Interpreter.initial(first)) == {1, 0}
+      assert run(first, Model.at(first, 2, 1), {:key, "Home"}) == Model.at(first, 1, 0)
+    end
+  end
 end

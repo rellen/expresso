@@ -49,12 +49,12 @@ defmodule Expresso.Presenter.Definition do
       A move skips each hidden slide, and a move past the first step or the
       last step of the talk makes no change.
     * `{:goto, index}` - goes to the step at an index in the deck.
-    * `{:goto_slide, slide}` - goes to step 1 of a slide. With `:selected`, it
-      goes to step 1 of the selected slide.
+    * `{:goto_slide, slide}` - goes to the first step of a slide. With `:selected`, it
+      goes to the first step of the selected slide.
     * `{:select, slide}` and `{:select_by, count}` - select a slide in the
       overview, or move the selection by a number of slides. A slide outside the
       deck makes no change.
-    * `:go_typed` - goes to step 1 of the slide in the talk with the number
+    * `:go_typed` - goes to the first step of the slide in the talk with the number
       that the typed digits give, and removes the digits. A hidden slide has
       no number.
     * `{:copy, to, from}` - sets a field that holds the index of a step to the

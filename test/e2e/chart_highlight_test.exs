@@ -350,6 +350,10 @@ defmodule Expresso.E2E.ChartHighlightTest do
     assert dim(page) == [false, false]
 
     press(page, "j")
+    assert position(page) == "1.1"
+    assert dim(page) == [false, false]
+
+    press(page, "j")
     assert position(page) == "1.2"
     assert opacities(page, ".screen") == [0.3, 1.0]
     assert {[dimmed, _full], _text, text_dim} = value_fills(page)

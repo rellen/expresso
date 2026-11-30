@@ -51,7 +51,9 @@ Write a `note` in the slide, with the step in the `at` option. The example above
 note for step 2 and a note for step 3.
 
 1. Count the steps of the slide. The list with `reveal true` shows its first item at
-   step 1, its second item at step 2 and its third item at step 3.
+   step 1, its second item at step 2 and its third item at step 3. The slide opens at
+   step 0 with no item. A step 0 has no `at` value, so a note with no `at` option shows
+   there, and a note with `at: 1` does not.
 2. Write `note "Ask the room.", at: 2` at the level of the slide.
 3. Open the speaker view. Press `j`. The note of the step shows under the note of the
    slide.

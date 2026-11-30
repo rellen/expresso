@@ -9,6 +9,7 @@
 import assert from "node:assert/strict";
 import type { Kind } from "../src/deck.ts";
 import { COMMAND_HOLDERS } from "../src/schema.ts";
+import { span } from "./decks.ts";
 import { key, raw, texts } from "./fixtures.ts";
 
 export type FakeElement = {
@@ -291,9 +292,17 @@ export function element(
   return self;
 }
 
-export function fakePage(maxSteps: number[], options: Options = {}): FakePage {
-  const slides = maxSteps.map((max, index) =>
-    element(`slide-${index + 1}`, "slide", { maxStep: String(max) }),
+export function fakePage(
+  maxSteps: (number | string)[],
+  options: Options = {},
+): FakePage {
+  const spans = maxSteps.map(span);
+  // The renderer writes the first step of the slide into `data-step`.
+  const slides = spans.map((each, index) =>
+    element(`slide-${index + 1}`, "slide", {
+      maxStep: String(each.firstStep + each.entries - 1),
+      step: String(each.firstStep),
+    }),
   );
   // The list of the steps and the program that the renderer writes for the
   // deck. They come from the fixture file.
@@ -378,8 +387,11 @@ export function fakePage(maxSteps: number[], options: Options = {}): FakePage {
   }
   const handout = element("", "handout");
   let first = 0;
-  maxSteps.forEach((max, index) => {
-    for (let step = 1; step <= max; step++) {
+  spans.forEach(({ firstStep, entries }, index) => {
+    // Each step has a page, also step 0, because the speaker view reads the
+    // notes and the name of a step from its page.
+    const max = firstStep + entries - 1;
+    for (let step = firstStep; step <= max; step++) {
       // The page of the last step of each slide holds the commands of a click
       // in the overview, as the renderer writes them.
       const commands =
@@ -394,7 +406,7 @@ export function fakePage(maxSteps: number[], options: Options = {}): FakePage {
       const page = element("", "handout-page", {
         slide: String(index + 1),
         step: String(step),
-        index: String(first + step - 1),
+        index: String(first + step - firstStep),
         thumbnail: step === max ? "" : undefined,
         commands,
       });
@@ -411,7 +423,7 @@ export function fakePage(maxSteps: number[], options: Options = {}): FakePage {
       }
       handout.appendChild(page);
     }
-    first += max;
+    first += entries;
   });
   const pages = [...handout.children];
   // The renderer writes the five elements of the speaker view into the

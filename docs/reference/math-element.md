@@ -312,8 +312,8 @@ end
   `part "line2" do on 3, state: :alert end`. Its options add to the line.
 - The MathML of each cell in a line has the attribute `data-line` with the name of the
   line. A `\part` that is the whole term of a line thus keeps its own name.
-- `reveal true` on the `math` element shows each line at its own step. The first line shows at
-  the first step of the element. A `part` of the deck without an `at` option does not take a
+- `reveal true` on the `math` element shows each line at its own step. The slide opens at
+  step 0 with no line, and the first line shows at step 1. A `part` of the deck without an `at` option does not take a
   step.
 - A `math` element takes line entities, the MathML argument or the `tex` option, and one
   only.

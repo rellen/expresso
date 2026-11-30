@@ -62,10 +62,10 @@ export function indexOf(
   if (found === undefined || !Number.isInteger(step)) {
     return undefined;
   }
-  if (step < 1 || step > found.steps) {
+  if (step < found.first_step || step >= found.first_step + found.steps) {
     return undefined;
   }
-  return found.first + step - 1;
+  return found.first + step - found.first_step;
 }
 
 // The index of the step that is a number of steps of the talk after a step,
@@ -85,7 +85,7 @@ export function move(
   return at;
 }
 
-// The index of step 1 of the slide of the talk with a number, or undefined. A
+// The index of the first step of the slide of the talk with a number, or undefined. A
 // hidden slide has no number.
 export function indexOfNumber(deck: Deck, number: number): number | undefined {
   return deck.slides.find((slide) => slide.number === number)?.first;

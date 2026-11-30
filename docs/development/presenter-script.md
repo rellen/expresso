@@ -218,6 +218,10 @@ interpreter, do these steps:
 Prettier does not format the file, because `.prettierignore` holds its directory. The file
 has one line for each deck and for each case, so a diff shows each changed case.
 
+The key of a deck gives the steps of each slide. A count `3` means the steps 1 to 3, and a
+count `0-3` means the steps 0 to 3, so a slide with a step 0. The key `"1,0-3,2"` is a deck
+of three slides, and its second slide has a step 0.
+
 A call of a DSL has no parentheses. Expresso has two DSLs: the deck DSL of
 `Expresso.Extension` and the presenter DSL of `Expresso.Presenter.Extension`.
 `.formatter.exs` holds the list `spark_locals_without_parens`, and `mix format` then adds

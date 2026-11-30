@@ -2,8 +2,8 @@
 
 This document gives the design for a slide that opens with no child of `reveal` on it. Such
 a slide gets a step 0 in front of step 1, and the first child still shows at step 1. Issue
-#716 asked for it. The code does not contain this design yet. The document records twelve
-decisions, and each is settled. Its last section, "Result", will tell what changed during
+#716 asked for it. The code contains this design. The document records twelve
+decisions, and each is settled. Its last section, "Result", tells what changed during
 the work.
 
 ## Problem
@@ -97,8 +97,10 @@ layout. Thus the other elements of the slide do not move when the first child sh
    no step 0, and rule 4 does not apply.
 4. **Each list of steps.** No module holds the list of the steps of a slide at this time:
    each one makes its own `1..max`. `Expresso.Steps`, the menu rows of the renderer and
-   `--check=browser` read the new function. The handout pages and the export do not
-   change. See decision 8.
+   `--check=browser` read the new function. The document holds a page of the handout view
+   for each step, also for step 0, because the speaker view reads the notes and the name
+   of a step from that page. The style sheet never shows the page of step 0 in the handout
+   view or on paper, so the export does not change. See decision 8.
 5. **The list for the presenter.** In `Expresso.Steps.slides/1`, `first` becomes the index
    of the first entry of a slide, `steps` becomes its number of entries, and a new key
    gives its first step. `Expresso.Presenter.Schema` lets a step be 0.
@@ -149,7 +151,8 @@ decisions 1 and 4 on the same day.
 8. **Paper and files have no step 0.** The handout view, a print, `--pdf-steps all` and
    `--png-steps all` start at step 1. The page of step 0 shows less than the page of
    step 1, so it is of no use on paper. An export then writes the same pages and the same
-   files as before.
+   files as before. The code gives the page of step 0 the value `hidden` in `data-omit`,
+   so the style sheet hides it, and the key `a` does not show it.
 9. **An `at` option of the author keeps its meaning.** `at 1` shows an element together
    with the first child, as before, and not at step 0. An author who wants an element on
    the slide from step 0 gives it no `at` option. `at from: 1` was the same as no `at`
@@ -192,4 +195,23 @@ To keep each step of a deck, the author adds `reveal_with_slide true` to the dec
 
 ## Result
 
-The work did not start.
+The code follows the plan, with these changes:
+
+1. **The counter walk did not change.** The expansion only records that a slide starts
+   at 0. It writes `first_step: 0` into the metadata of the slide.
+2. **The document holds the page of step 0.** The first plan left that page out of the
+   document. The speaker view and the text for a screen reader were then empty at step 0.
+   The document now holds the page, and the style sheet hides it in the handout view and
+   on paper.
+3. **The renderer hides the page of step 0 with `data-omit`.** A browser test found that
+   the key `a` and `--pdf-steps all` showed the page of step 0. The renderer now gives
+   that page the value `hidden` in `data-omit`.
+4. **An element cannot read the metadata of its slide.** The first frame of a tree, the
+   layouts of `reflow` and the wait of a copy therefore cover step 0 on each slide.
+5. **A link of the `goto` option with no step changed its address.** The address was
+   `#5.1`, and it is now `#5`. The link goes to the first step of the slide.
+6. **The fixture decks of the two interpreters got a form for a slide with a step 0.** The
+   key `0-3` means the steps 0 to 3.
+7. **The tests and the GIFs.** 29 browser tests in 19 files needed one more key press or a
+   new position, and 22 new browser tests cover step 0. The list of the GIFs got a key for
+   each example that starts on a slide with a step 0.

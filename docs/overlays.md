@@ -72,6 +72,44 @@ This rule lets an element move in the slide without a change to a number. It als
 element take two steps. The `at` option takes the first step, and an `on` entity in the
 same element takes the second step.
 
+The counter walk never gives step 0. A slide can still have a step 0 in front of step 1.
+See "Step 0".
+
+### Step 0
+
+A slide has a **step 0** when a child of `reveal`, or an element that gets its step from
+`auto_reveal`, takes step 1. The slide then opens at step 0. At step 0, each element with
+no steps shows, such as the heading, a text box with no `at` option, the header of a table
+and the axes of a chart. No child of `reveal` shows. The first child shows at step 1, after
+one press of the key for the next step. No step number changes.
+
+These rules apply:
+
+- An `at` option that the author wrote gives no step 0. A slide that starts with `at :next`
+  or `at from: :next` on its first element starts at step 1.
+- A `pause` in front of the first child of `reveal` gives that child step 2, so the slide
+  has no step 0.
+- A step that shows no child gives no step 0. The groups of the `highlight` option, the
+  frames of a chart or of a tree, the step of `whole_first`, and the steps of `rewrite`
+  and of `reduce` change an element that is already on the slide.
+- No specification can name step 0. `at 0` is an error, as before. An element that must be
+  on the slide from step 0 has no `at` option. `at from: 1` does not show at step 0.
+- The `steps` option of a slide is the maximum step number, as before.
+- The handout view, a print and the exports have no page for step 0. See "Accessibility".
+
+The option `reveal_with_slide` removes step 0. See "`reveal_with_slide` option".
+`docs/reveal-first-step.md` holds the design and the twelve decisions.
+
+### `reveal_with_slide` option
+
+`reveal_with_slide` is a boolean option of the deck and of the `slide` entity. The default
+value of the deck is `false`. A slide with no option takes the option of the deck, and an
+option of the slide replaces it.
+
+With the value `true`, a slide has no step 0. The first child of `reveal` shows together
+with the slide, and each step is the same as it was before step 0 existed. The rule for a
+`reveal` element under `auto_reveal`, in "`auto_reveal` option", does not apply either.
+
 ### An element without an `at` option
 
 An element without an `at` option shows at each step of the slide. The renderer writes no
@@ -157,6 +195,12 @@ These rules apply with the option:
 - An element at the level of the slide that has an `at` option keeps it. An absolute step
   number and the implicit sequence share one step space, and they can name the same step.
 - A `pause` gives one step and reveals no element. It puts one step between two elements.
+- A `reveal` element at the level of the slide takes no step of its own. It shows together
+  with the first thing inside it that takes a step, which is usually its first child. Take
+  a `text_box` and a `list` with `reveal true` and two items. The slide has the steps 0 to
+  3. The box shows at step 1. The list and its first item show at step 2. The second item
+  shows at step 3. When nothing inside the element takes a step, such as in a list with
+  no item, the element takes its own step.
 - An `on` entity reads the counter after the `at` option of the same element. Therefore
   `on :next` gives the step after the element shows.
 - A nested element with an explicit `at` can name a step at which its parent does not show.
@@ -393,7 +437,8 @@ with a view transition name must leave the layout, and the theme must hide it wi
 The transformer runs one time for each slide. It does these operations:
 
 1. Give `at [from: :next]` to each element at the level of the slide that has no `at`
-   option, when the slide has the `auto_reveal` option.
+   option, when the slide has the `auto_reveal` option. Mark this specification as
+   implicit, and mark the specification that the `reveal` option writes in the same way.
 2. Read the elements of the slide in document order.
 3. Increment the counter at each `pause` entity, and after the `on` entities of a code
    element with `whole_first`.
@@ -401,6 +446,12 @@ The transformer runs one time for each slide. It does these operations:
 5. Expand each specification into an explicit list of step numbers.
 6. Write the maximum step number into `slide.metadata`.
 7. Remove each `pause` entity from the elements of the slide.
+
+The counter starts at 1 and the walk does not change. When a marked specification takes
+step 1, step 6 also writes `first_step: 0` into `slide.metadata`, and the slide has a
+step 0. Step 4 gives a `reveal` element with a marked specification the counter value, and
+no step of its own. The expansion then clears each mark. The option `reveal_with_slide`
+turns off both rules.
 
 Step 1 runs before the counter walk, because the implicit specification takes a value from
 the counter. It also fixes the maximum step number of the slide.
@@ -874,6 +925,11 @@ does not change the maximum step. The renderer marks each other page with `data-
 the style sheet hides it in the handout view and on paper. `Expresso.Handout` gives the
 rules. The key `a` of the handout view shows each page again, for a print of every step.
 
+A slide with a step 0 has a page for step 0 in the document, because the speaker view reads
+the notes and the name of a step from the page of that step. The renderer gives that page
+the value `hidden` in `data-omit`. The handout view and a print never show it, and the key
+`a` does not show it. `--pdf-steps all` and `--png-steps all` also leave it out.
+
 A `data-el` value is unique in one view. The handout view holds the same value as the
 present view. A rule keeps its correct element, because the `data-step` of the `section`
 selects one page. A `section` of the handout view does not get the class
@@ -939,7 +995,9 @@ renderer writes a fourth `style` element, after the fonts, the theme and the rul
 code tokens, and before the style sheet of the `css` option. It holds the
 result of `Expresso.Overlay.Render.style/1`.
 
-The renderer writes `data-step="1"` and `data-max-step` on each `section` element. A slide
+The renderer writes `data-step` and `data-max-step` on each `section` element. The value
+of `data-step` is the first step of the slide: 0 for a slide with a step 0, and 1 for each
+other slide. A slide
 that the overlay transformer did not expand has no `max_step` in its metadata, and its
 maximum is 1. The DSL and `Expresso.Builder` expand each slide.
 
@@ -958,12 +1016,12 @@ The rules are:
 - `j` moves to the next step first. It moves to the first step of the next slide only
   after the last step.
 - `k` moves to the previous step first. At the first step, it moves to the last step of
-  the previous slide.
+  the previous slide. The first step of a slide with a step 0 is step 0.
 - `p` changes between the present view and the handout view. A projection writes the
   view into the `data-view` attribute of the `body`.
 
 The section "Presenter" of `docs/architecture.md` gives the other keys. These keys
-use the same two moves, or they go to step 1 of a slide.
+use the same two moves, or they go to the first step of a slide.
 
 ### Imperative API
 
@@ -1028,6 +1086,8 @@ are in `test/expresso/overlay_*_test.exs`. The tests of the presenter are in
   at the first step of an absolute `at` option.
 - The `handout` option, done on 2026-09-24, for a slide and for the deck. The default
   keeps a page for each step.
+- Step 0 and the option `reveal_with_slide`, done on 2026-11-27. `docs/reveal-first-step.md`
+  gives the design and the result.
 
 ## Decisions
 

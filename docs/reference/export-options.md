@@ -81,6 +81,9 @@ picture, and each other file of the directory stays.
 
 ## These rules apply
 
+- A slide with a step 0 has no page and no file for step 0. `--pdf-steps all` and
+  `--png-steps all` start at step 1, so the pages and the files are the same as without a
+  step 0. See [the reveal_with_slide option](reveal-with-slide-option.md).
 - A hidden slide has no page and no file. The deck option `handout_hidden true` gives it
   its pages and its files. See [The hidden option](hidden-option.md).
 - `--pdf`, `--png` and `--card` can go together, and with an `[output]` file.

@@ -1,7 +1,8 @@
 defmodule Expresso.E2E.MathLinesTest do
   use Expresso.E2E, async: false
 
-  # The first line shows at step 1, and each later line at its own step. The
+  # The slide opens at step 0 with no line. The first line shows at step 1, and
+  # each later line at its own step. The
   # browser tests run in Node, so Temml can make the MathML of the lines.
   defmodule LinesDeck do
     use Expresso
@@ -25,7 +26,7 @@ defmodule Expresso.E2E.MathLinesTest do
   end
 
   # The opacity of each line on each page of the handout view, a page for each
-  # step.
+  # step, also step 0.
   defp handout do
     """
     Array.from(document.querySelectorAll('.handout-page')).map((page) =>
@@ -39,11 +40,14 @@ defmodule Expresso.E2E.MathLinesTest do
   test "the handout view gives each step of the lines a page, and the last page shows each line",
        %{page: page, tmp_dir: tmp_dir} do
     page = open(page, render(LinesDeck, tmp_dir))
-    wait_for(page, "(#{handout()}) === '1 0 0 / 1 1 0 / 1 1 1'")
+    wait_for(page, "(#{handout()}) === '0 0 0 / 1 0 0 / 1 1 0 / 1 1 1'")
   end
 
   test "reveal shows each line of a derivation at its own step", %{page: page, tmp_dir: tmp_dir} do
     page = open(page, render(LinesDeck, tmp_dir))
+    wait_for(page, "(#{opacities()}) === '0 0 0'")
+
+    press(page, "ArrowRight")
     wait_for(page, "(#{opacities()}) === '1 0 0'")
 
     press(page, "ArrowRight")

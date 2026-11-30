@@ -13,7 +13,7 @@ the next slide with a `section` option, so the other slides of a section need no
 
 Write a `toc` element on the agenda slide. The toc lists each section, with a link to its
 first slide. The `reveal` option shows one entry at each step, so you can say a few words
-about each section before the next entry shows:
+about each section before the next entry shows. The slide opens at step 0 with no entry:
 
 ```elixir
 defmodule Examples.Toc do

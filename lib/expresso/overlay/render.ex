@@ -21,6 +21,22 @@ defmodule Expresso.Overlay.Render do
   def max_step(%Slide{metadata: metadata}), do: (metadata || %{})[:max_step] || 1
 
   @doc """
+  Return the first step number of a slide
+
+  The transformer writes `first_step: 0` into the metadata of a slide that
+  opens with no child of `reveal`. Each other slide starts at step 1.
+  `docs/reveal-first-step.md` gives the rules.
+  """
+  @spec first_step(Slide.t()) :: 0 | 1
+  def first_step(%Slide{metadata: metadata}), do: (metadata || %{})[:first_step] || 1
+
+  @doc """
+  Return the steps of a slide, from its first step to its maximum step
+  """
+  @spec steps(Slide.t()) :: Range.t()
+  def steps(%Slide{} = slide), do: first_step(slide)..max_step(slide)//1
+
+  @doc """
   Write the identity of each element with an `on` entity
 
   The value goes into the `el` field of the element. It holds the number of
@@ -233,8 +249,9 @@ defmodule Expresso.Overlay.Render do
 
   defp reveals(slides) do
     max = slides |> Enum.map(&max_step/1) |> Enum.max(fn -> 1 end)
+    first = slides |> Enum.map(&first_step/1) |> Enum.min(fn -> 1 end)
 
-    for step <- 1..max//1 do
+    for step <- first..max//1 do
       "section[data-step=\"#{step}\"] [data-on~=\"#{step}\"] " <>
         "{ opacity: 1; visibility: visible; transition-delay: 0s; --shown: 1; " <>
         "animation-name: var(--enter-animation); }"

@@ -199,11 +199,11 @@ function goto(state: State, index: number, deck: Deck): State {
 }
 
 function gotoSlide(state: State, slide: number, deck: Deck): State {
-  const index = indexOf(deck, slide, 1);
+  const index = deck.slides[slide - 1]?.first;
   return index === undefined ? state : { ...state, index };
 }
 
-// Go to step 1 of the slide of the talk with a number. A hidden slide has no
+// Go to the first step of the slide of the talk with a number. A hidden slide has no
 // number, and a number that no slide has makes no change.
 function gotoNumber(state: State, number: number, deck: Deck): State {
   const index = indexOfNumber(deck, number);
@@ -245,17 +245,17 @@ function position(
 
 // The fragment of the address for a state, such as `#4.2` for step 2 of slide
 // 4. A reload of the document then shows the same step. A deck with no slide
-// returns `#1.1`.
+// returns `#1.1`. A slide with a step 0 returns `#4.0` for that step.
 export function toHash(state: State, deck: Deck): string {
   const entry = current(state, deck);
   return `#${entry?.slide ?? 1}.${entry?.step ?? 1}`;
 }
 
-// Go to the slide and the step of a fragment. The fragment `#4` is step 1 of
-// slide 4, and a fragment removes a black or a white screen. A step that the
+// Go to the slide and the step of a fragment. The fragment `#4` is the first
+// step of slide 4, and a fragment removes a black or a white screen. A step that the
 // slide does not have becomes its nearest step, so `#4.9` on a slide of 3
-// steps is step 3 of slide 4. A fragment with a slide that the deck does not have makes no
-// change.
+// steps is step 3 of slide 4, and `#4.0` is step 1 of a slide with no step 0.
+// A fragment with a slide that the deck does not have makes no change.
 export function fromHash(
   program: Program,
   state: State,
@@ -267,9 +267,15 @@ export function fromHash(
     return state;
   }
   const slide = Number(match[1]);
-  const step = match[2] === undefined ? 1 : Number(match[2]);
-  const steps = deck.slides[slide - 1]?.steps;
-  const near = steps === undefined ? step : Math.min(Math.max(step, 1), steps);
+  const found = deck.slides[slide - 1];
+  const step = match[2] === undefined ? 0 : Number(match[2]);
+  const near =
+    found === undefined
+      ? step
+      : Math.min(
+          Math.max(step, found.first_step),
+          found.first_step + found.steps - 1,
+        );
   return position(
     program,
     state,

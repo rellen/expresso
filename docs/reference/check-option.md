@@ -125,7 +125,7 @@ keys that the list of keys shows:
 
 | Action | A problem when |
 | --- | --- |
-| Open the deck. | The present view does not show step 1 of slide 1. |
+| Open the deck. | The present view does not show the first step of slide 1. |
 | Press `j` at each step, to the last step. | The view does not show the next entry in the list of the steps. The check stops at the first such step. |
 | Press `Home`, then `m`, then `Escape`. | The menu does not open, does not take the focus, does not close, or keeps the focus. |
 | Press `/`, then `Escape`. | The list of keys does not open, does not take the focus, does not close, or keeps the focus. |

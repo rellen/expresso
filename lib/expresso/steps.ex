@@ -34,7 +34,7 @@ defmodule Expresso.Steps do
   @typedoc "One step of a deck"
   @type entry :: %{
           slide: pos_integer(),
-          step: pos_integer(),
+          step: non_neg_integer(),
           fraction: float(),
           done: float(),
           position: String.t(),
@@ -46,6 +46,7 @@ defmodule Expresso.Steps do
   @typedoc "One slide of a deck"
   @type slide :: %{
           first: non_neg_integer(),
+          first_step: 0 | 1,
           steps: pos_integer(),
           transition: String.t(),
           number: pos_integer() | nil,
@@ -59,7 +60,8 @@ defmodule Expresso.Steps do
   @doc """
   Return one entry for each step of each slide, in sequence
 
-  The first slide is slide 1, and the first step is step 1. `slide` is the
+  The first slide is slide 1. The first step of a slide is step 1, or step 0 for a
+  slide with a step 0. `slide` is the
   place of the slide in the deck, and a hidden slide has a place too. An
   entry holds:
 
@@ -71,6 +73,8 @@ defmodule Expresso.Steps do
       compares it with the time of the talk.
     * `position` - the text of the speaker view, such as
       `"Slide 4 of 13, step 2 of 3"`. A slide with one step gets no step part.
+      The last number is the largest step number, so a slide with the steps 0 to
+      3 reads "step 0 of 3" to "step 3 of 3".
       A step with a label gets the label after a colon, such as
       `"Slide 4 of 13, step 2 of 3: The restart"`.
     * `previous` and `next` - the index of the step that the key of the
@@ -80,8 +84,9 @@ defmodule Expresso.Steps do
     * `advance` - the time of the step in milliseconds, or `nil` for a step
       that waits for a key. The option `advance` of the slide gives it, then
       the option of the deck. The value `false` of a slide gives `nil`. A
-      list gives the time of each step in sequence, and a step after the end
-      of the list takes the last time of the list.
+      list gives the time of each step in sequence from the first step of the
+      slide, and a step after the end of the list takes the last time of the
+      list.
 
   The numbers of `position` count only the slides of the talk. A step of a
   hidden slide gets `"Hidden slide after slide 4 of 13"`, and
@@ -140,12 +145,14 @@ defmodule Expresso.Steps do
         hidden = Slide.hidden?(slide)
         number = if hidden, do: shown, else: shown + 1
         max = Render.max_step(slide)
+        first_step = Render.first_step(slide)
         labels = (slide.metadata || %{})[:labels] || %{}
 
         steps =
-          for step <- 1..max//1 do
-            %{slide: place, step: step, steps: max, label: labels[step], hidden: hidden}
-            |> Map.merge(%{number: number, advance: advance(deck, slide, step)})
+          for step <- Render.steps(slide) do
+            %{slide: place, step: step, first_step: first_step, last: max}
+            |> Map.merge(%{label: labels[step], hidden: hidden, number: number})
+            |> Map.put(:advance, advance(deck, slide, step - first_step))
           end
 
         {steps, number}
@@ -181,8 +188,11 @@ defmodule Expresso.Steps do
 
   A map holds:
 
-    * `first` - the index of step 1 of the slide in the list of `entries/1`.
-    * `steps` - the number of steps of the slide.
+    * `first` - the index of the first entry of the slide in the list of
+      `entries/1`. This entry is step 0 or step 1.
+    * `first_step` - the number of the first step of the slide: 0 or 1.
+    * `steps` - the number of entries of the slide. The last step number of
+      the slide is `first_step + steps - 1`.
     * `transition` - the kind of the transition into the slide, such as
       `"fade"` or `"wipe-down"`. The option of the slide comes first, then the
       option of the deck, then `"fade"`. `kind/1` gives the name.
@@ -197,9 +207,14 @@ defmodule Expresso.Steps do
   def slides(%Deck{slides: slides} = deck) do
     {list, _next} =
       Enum.map_reduce(slides, {0, 0}, fn slide, {first, shown} ->
-        steps = Render.max_step(slide)
+        first_step = Render.first_step(slide)
+        steps = Render.max_step(slide) - first_step + 1
         {number, shown} = if Slide.hidden?(slide), do: {nil, shown}, else: {shown + 1, shown + 1}
-        entry = %{first: first, steps: steps, transition: transition(deck, slide), number: number}
+        entry = %{first: first, first_step: first_step, steps: steps}
+
+        entry =
+          Map.merge(entry, %{transition: transition(deck, slide), number: number})
+
         {Map.put(entry, :name, name(slide)), {first + steps, shown}}
       end)
 
@@ -242,6 +257,7 @@ defmodule Expresso.Steps do
         Enum.map(slides(deck), fn slide ->
           %{
             "first" => slide.first,
+            "first_step" => slide.first_step,
             "name" => slide.name,
             "number" => slide.number,
             "steps" => slide.steps,
@@ -267,17 +283,18 @@ defmodule Expresso.Steps do
   defp position(%{hidden: true, number: number}, count),
     do: "Hidden slide after slide #{number} of #{count}"
 
-  defp step_part(%{steps: 1}), do: ""
-  defp step_part(%{step: step, steps: steps}), do: ", step #{step} of #{steps}"
+  defp step_part(%{first_step: first, last: first}), do: ""
+  defp step_part(%{step: step, last: last}), do: ", step #{step} of #{last}"
 
   # The time of a step of a slide: the option of the slide, then the option
   # of the deck. The value `false` of a slide gives no time. A list gives the
-  # time of each step, and a step after its end takes its last time.
-  defp advance(deck, slide, step) do
+  # time of each step from the first step of the slide, and a step after its
+  # end takes its last time. `index` is the place of the step in the slide.
+  defp advance(deck, slide, index) do
     case Map.fetch(slide.metadata || %{}, :advance) do
       {:ok, false} -> nil
       {:ok, time} when is_integer(time) and time > 0 -> time
-      {:ok, [_time | _rest] = times} -> positive(Enum.at(times, step - 1, List.last(times)))
+      {:ok, [_time | _rest] = times} -> positive(Enum.at(times, index, List.last(times)))
       _no_option -> positive(deck.metadata[:advance])
     end
   end

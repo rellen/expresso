@@ -32,7 +32,7 @@ end
 | Option | Value | Effect |
 | --- | --- | --- |
 | `ordered` | `true` or `false` | Gives a number to each item. The default is `false`, which gives a bullet. |
-| `reveal` | `true` or `false` | Shows each item at its own step. The default is `false`. See [the overlay options](overlay-options.md#reveal). |
+| `reveal` | `true` or `false` | Shows each item at its own step. The slide opens with no item, and the first item shows at step 1. The default is `false`. See [the overlay options](overlay-options.md#reveal). |
 | `dim` | `true` or `false` | Dims each item when a later item shows. The default is `false`. See [the overlay options](overlay-options.md#dim). |
 | `class` | CSS class names | See [the class option](class-option.md). |
 | `morph` | A string | A key of the morph. See [the morph option](morph-option.md). |

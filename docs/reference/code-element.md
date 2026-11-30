@@ -177,6 +177,10 @@ text of the element, with the rules of [lines from a text](#lines-from-a-text). 
 must be in the text of the element one time, and the `to` text must come after it. The forms can
 mix in one option.
 
+With `reveal`, the slide opens at step 0 with no group of lines in focus. The first group shows
+at step 1. The groups of `highlight` give no step 0. See
+[the overlay options](overlay-options.md#reveal).
+
 With `effect :type`, the lines of a `reveal` group type one after the other, one
 character at a time. See [The effect `:type`](overlay-options.md#effect-type).
 

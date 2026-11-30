@@ -39,8 +39,11 @@ These rules apply to the lines:
 | Line | Meaning |
 | --- | --- |
 | `advance 24_000` | Each step of the slide has 24 seconds. A time is a number of full seconds. |
-| `advance [12_000, 8_000]` | Step 1 has 12 seconds, and step 2 has 8 seconds. |
+| `advance [12_000, 8_000]` | The first step has 12 seconds, and the next step has 8 seconds. |
 | `advance false` | You did not show the slide while the timer ran. The slide waits for a key. |
+
+A list starts at the first step of the slide. On a slide with a step 0, the first time of the
+list is the time of step 0. The table records a time for step 0 as for each other step.
 
 A slide with `advance false` in the middle of a talk stops the deck. Give that slide a
 time, or rehearse it again.

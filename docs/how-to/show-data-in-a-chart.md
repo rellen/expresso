@@ -7,7 +7,8 @@ option, see [The chart element](../reference/chart-element.md).
 ## Draw a bar chart and show each series at a step
 
 Write a `chart` element with the kind `:bar`, a `title`, the `categories` and a `series`
-for each set of numbers. The `reveal` option shows each series at its own step:
+for each set of numbers. The `reveal` option shows each series at its own step. The slide opens
+at step 0 with the axes and no series:
 
 ```elixir
 defmodule Examples.Chart do

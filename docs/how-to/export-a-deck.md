@@ -83,7 +83,8 @@ mix expresso deck.exs --pdf handout.pdf --pdf-pages handout
 - The paper is A4. Add `--pdf-paper letter` for letter paper.
 - Each step of the example has a page, so the PDF has four pages. Write `handout :last`
   in the deck to get one page for each slide.
-- `--pdf-steps all` gives a page to each step, as the key `a` does in the handout view.
+- `--pdf-steps all` gives a page to each step, as the key `a` does in the handout view. A
+  slide with a step 0 has no page for step 0.
 
 ## Write a picture of each slide
 

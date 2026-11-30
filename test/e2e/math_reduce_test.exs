@@ -106,6 +106,9 @@ defmodule Expresso.E2E.MathReduceTest do
       "document.querySelector('.screen .math #{copy("arg-2@link-3")}').hasAttribute('data-placed')"
     )
 
+    # The slide opens at step 0 with no line, and step 1 shows the first line.
+    step(page, 1)
+
     binder = role(page, "binder")
     argument = role(page, "argument")
     refute same_color?(binder, argument)

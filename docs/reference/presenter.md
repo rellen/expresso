@@ -28,9 +28,9 @@ The present view knows these keys:
 | `j`, `→`, `↓`, `Page Down`, `Space` | Next step, or the first step of the next slide |
 | `k`, `←`, `↑`, `Page Up` | Previous step, or the last step of the previous slide |
 | `Home` | First slide |
-| `End` | Step 1 of the last slide |
+| `End` | First step of the last slide |
 | 0 to 9 | Type a slide number |
-| `Enter` | Step 1 of the slide that you typed |
+| `Enter` | First step of the slide that you typed |
 | `a` | Stop or start the clock of the steps, in the two windows. A step with a time of the advance option goes to the next step only while the clock runs. |
 | `o` | Overview of the slides. Only this window shows it. |
 | `m` | Menu of the slides and their steps. Only this window shows it. |
@@ -93,8 +93,8 @@ window shows the overview. The overview knows these keys:
 | `↑` | Select the slide above |
 | `Home` | Select the first slide |
 | `End` | Select the last slide |
-| `Enter` | Step 1 of the selected slide |
-| Click or tap a slide | Step 1 of that slide |
+| `Enter` | First step of the selected slide |
+| Click or tap a slide | First step of that slide |
 | `o`, `Esc` | Close the overview. The step does not change. |
 
 <!-- /keys -->
@@ -105,7 +105,8 @@ window shows the overview. The overview knows these keys:
 
 The menu lists each slide with a small picture of its last step, and the steps of each
 slide under it. A step shows its number and its label. See [Step labels](step-labels.md).
-A hidden slide shows a dash in the place of its number.
+A hidden slide shows a dash in the place of its number. A slide with a step 0 has a row
+for it, with the text "Step 0". See [Step 0](#step-0).
 
 `m` opens the menu with the cursor at the current step, and the step of the audience
 changes only at `Enter` or at a click. In the speaker view, only the speaker window shows
@@ -146,7 +147,10 @@ second tap closes it. Tap a step or a slide in the menu to go to it.
 The speaker view shows the current step, the next step, the notes of the current step,
 the position and a timer. The notes are the `notes` option of the slide and each `note` of
 the step, with their Markdown. See [The note element](note-element.md). The position ends
-with the label of the step, when the slide gives one.
+with the label of the step, when the slide gives one. At step 0 of the second of three
+slides, the position reads "Slide 2 of 3, step 0 of 3". The second number is the largest
+step number of the slide, and a slide with one step has no step text. A note with no `at`
+option shows at step 0, and a note with `at 1` does not.
 
 The keys operate in either window, and the two windows show the same step. `b` in the speaker
 view gives a black screen to the audience, and `w` gives a white screen. A white screen
@@ -160,9 +164,9 @@ closes it. The speaker view knows these keys:
 | `j`, `→`, `↓`, `Page Down`, `Space` | Next step, or the first step of the next slide |
 | `k`, `←`, `↑`, `Page Up` | Previous step, or the last step of the previous slide |
 | `Home` | First slide |
-| `End` | Step 1 of the last slide |
+| `End` | First step of the last slide |
 | 0 to 9 | Type a slide number |
-| `Enter` | Step 1 of the slide that you typed |
+| `Enter` | First step of the slide that you typed |
 | `a` | Stop or start the clock of the steps, in the two windows. A step with a time of the advance option goes to the next step only while the clock runs. |
 | `o` | Overview of the slides. Only this window shows it. |
 | `m` | Menu of the slides and their steps. Only this window shows it. |
@@ -201,7 +205,8 @@ more time than the steps before the current step get.
 
 ## Handout view
 
-The handout view shows one page for each step of each slide. A printer gets this view with
+The handout view shows one page for each step of each slide, from step 1. It has no page for
+step 0. A printer gets this view with
 no key. In this view, only these keys operate, so the other keys scroll the pages:
 
 <!-- keys handout -->
@@ -232,8 +237,8 @@ also go in a list, such as `[2, :last]`. Write `handout :last` in the deck to gi
 last step of each slide that has no `handout` option. The handout view on a screen shows the
 same pages as the paper. The speaker view still shows each step.
 
-`a` shows each step of each slide, whatever the `handout` options select. A print or a PDF
-from that window gets the same pages. A second `a` shows the selection again.
+`a` shows each step of each slide from step 1, whatever the `handout` options select. A
+print or a PDF from that window gets the same pages. A second `a` shows the selection again.
 
 The command line writes the same PDF with no window:
 `mix expresso deck.exs --pdf handout.pdf --pdf-pages handout`. See
@@ -251,6 +256,7 @@ parameters:
 | Part | Example | Effect |
 | --- | --- | --- |
 | `#<slide>.<step>` | `deck.html#4.2` | Step 2 of slide 4. A reload shows the same step. The slide is the place of the slide in the deck, so a hidden slide counts. |
+| `#<slide>` | `deck.html#4` | The first step of slide 4. |
 | `?scheme=` | `deck.html?scheme=dark` | The `dark` or the `light` variant of a theme. See [Give a deck a light and a dark variant](../how-to/give-a-deck-two-variants.md). |
 | `?duration=` | `deck.html?duration=15` | The length of the talk in minutes. It replaces the `duration` option of the deck. |
 | `?all` | `deck.html?all` | The handout view with each step, as after `a`. |
@@ -260,6 +266,16 @@ parameters:
 
 A step that the slide does not have shows the nearest step of that slide. Thus an old link
 still opens the correct slide after the slide loses a step.
+
+## Step 0
+
+A slide with a step 0 opens with no child of `reveal` on it, and its address is `#3.0`.
+`#3.0` goes to step 0 of a slide that has one, and to step 1 of a slide that has none. A
+click on a page of the overview, `Enter` in the overview, a typed slide number and the key
+for the last slide go to the first step of the slide. The key for the previous step at
+step 1 goes to step 0, and at step 0 it goes to the last step of the slide before. The
+progress bar counts step 0 as a step. The handout view, a print and the exports have no page
+for step 0. See [the reveal_with_slide option](reveal-with-slide-option.md).
 
 ## Clock of the steps
 
@@ -397,7 +413,7 @@ These rules apply:
 ## Progress bar
 
 A thin bar at the bottom of the present view shows the part of the talk that is done. Each
-step in each slide of the talk counts one time, and a hidden slide does not count. Write
+step in each slide of the talk counts one time, step 0 also, and a hidden slide does not count. Write
 `progress false` in the deck to hide the bar at the start. The key `g` can still show it.
 
 ![The bar at the bottom grows with each step](https://raw.githubusercontent.com/rellen/expresso/media/present-progress.gif)

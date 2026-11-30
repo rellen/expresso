@@ -93,7 +93,7 @@ defmodule Expresso.E2E.GotoTest do
 
   test "Tab and Enter on a link go to its slide", %{page: page} do
     page |> press("Tab")
-    assert js(page, "document.activeElement.getAttribute('href')") == "#3.1"
+    assert js(page, "document.activeElement.getAttribute('href')") == "#3"
 
     page |> press("Enter")
     assert position(page) == "3.1"

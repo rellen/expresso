@@ -64,7 +64,7 @@ rules apply to the example:
 - The deck has `loop true`, so the title shows again after the last slide.
 
 The time is the time of one step. A slide with three steps and `advance 20_000` shows for
-one minute.
+one minute. Step 0 of a slide is a step too, so it also has the time.
 
 ## Stop the clock during a talk
 

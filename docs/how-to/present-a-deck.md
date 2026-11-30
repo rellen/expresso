@@ -13,6 +13,9 @@ document that `mix expresso` makes and a browser. Each key of each view is in
 A presentation remote sends `Page Down` and `Page Up`, so it works with the deck. A click on
 the right two thirds of the window also goes to the next step.
 
+A slide with a `reveal` element opens at step 0 with no child of it. The first press of `j`
+shows the first child. See [The reveal_with_slide option](../reference/reveal-with-slide-option.md).
+
 ## Use the speaker view on a second screen
 
 The speaker view shows the current step, the next step, the notes of the current step and
@@ -109,7 +112,7 @@ When you open the list the next time, it shows each row again.
 
 1. Press `p` for the handout view. It shows one page for each step that the `handout`
    options select.
-2. To print each step, press `a`.
+2. To print each step, press `a`. The handout view has no page for step 0.
 3. Print the page from the browser, or save it as a PDF.
 
 A browser with no window can make the PDF with no key. `?all` at the end of the address

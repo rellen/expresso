@@ -40,7 +40,7 @@ defmodule Expresso.TocElementTest do
     document = document(deck)
     links = LazyHTML.query(document, "#slide-1 .toc a.goto")
 
-    assert LazyHTML.attribute(links, "href") == ["#2.1", "#3.1", "#5.1"]
+    assert LazyHTML.attribute(links, "href") == ["#2", "#3", "#5"]
     assert LazyHTML.attribute(links, "data-link") == ["0", "1", "2"]
 
     assert document |> LazyHTML.query("#expresso-links") |> LazyHTML.text() |> JSON.decode!() ==
@@ -161,5 +161,27 @@ defmodule Expresso.TocElementTest do
     document = document(deck)
     assert texts(document, "#slide-1 .toc-link") == ["<b>A</b>"]
     assert count(document, "#slide-1 .toc-link:not(:has(b))") == 1
+  end
+
+  test "a toc link goes to step 0 of a slide that has a step 0" do
+    list = Builder.list(reveal: true, elements: [Builder.item("A"), Builder.item("B")])
+
+    deck =
+      Builder.deck(
+        [
+          Builder.slide("contents", elements: [Builder.toc()]),
+          Builder.slide("part", section: "Part", elements: [list])
+        ],
+        name: "zero"
+      )
+
+    document = document(deck)
+    [link] = document |> LazyHTML.query("#slide-1 .toc a.goto") |> Enum.to_list()
+
+    assert LazyHTML.attribute(link, "href") == ["#2"]
+
+    # Slide 1 has index 0, and slide 2 has the indexes 1, 2 and 3 from step 0.
+    assert document |> LazyHTML.query("#expresso-links") |> LazyHTML.text() |> JSON.decode!() ==
+             [[["goto", 1]]]
   end
 end

@@ -29,6 +29,7 @@ end
 | `handout :last` | The pages of the handout view: `:last` or `:all`. |
 | `print_notes false` | Leave the notes out of the handout view and of the print. The speaker view shows them. See [The note element](note-element.md). |
 | `handout_hidden true` | Show each hidden slide in the handout view and on paper, in its place. The default leaves the hidden slides out. See [the hidden option](hidden-option.md). |
+| `reveal_with_slide true` | Show the first child of `reveal` together with its slide, with no step 0. The default is `false`. A slide can replace it. See [the reveal_with_slide option](reveal-with-slide-option.md). |
 | `background color: :code_background` | The background of each slide that has no `background` option: an image, a color or a gradient. See [the background option](background-option.md). |
 | `description "A talk about supervision trees."` | A summary of the deck for a search engine. See [the description and author options](description-option.md). |
 | `author "Ada Lovelace"` | The name of the deck's author, for a search engine. |
@@ -55,5 +56,6 @@ end
 
 An option on a slide replaces the option of the deck for that slide. The `template` option of a
 slide replaces `slide_template`, and its `meta` option gives values of your own to the
-templates.
+templates. The option `reveal_with_slide` of a slide replaces the option of the deck, and a
+slide with no option takes the option of the deck.
 

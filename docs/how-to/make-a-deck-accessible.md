@@ -75,7 +75,8 @@ title.
 
 The `labels` option of a slide names its steps. The menu shows each name, and a screen
 reader reads it after the number of the step, such as "Step 1 The crash". A step without a
-name is only "Step 2". See [Step labels](../reference/step-labels.md).
+name is only "Step 2". The slide "restart" opens at step 0, which has no name: a screen reader
+reads "Step 0 of 2". See [Step labels](../reference/step-labels.md).
 
 ## Give each picture a text
 

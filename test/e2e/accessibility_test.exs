@@ -144,15 +144,20 @@ defmodule Expresso.E2E.AccessibilityTest do
 
     assert announced.() == ""
 
+    # The list builds, so the slide opens at step 0.
     press(page, "j")
-    assert announced.() == "Slide 2 of 3, step 1 of 2: The detail"
+    assert announced.() == "Slide 2 of 3, step 0 of 2: The detail"
+
+    press(page, "j")
+    assert announced.() == "Step 1 of 2"
 
     press(page, "j")
     assert announced.() == "Step 2 of 2"
 
     press(page, "End")
     assert announced.() == "Slide 3 of 3, step 1 of 2: numbers"
-    assert js(page, "document.getElementById('progress').getAttribute('aria-valuenow')") == "75"
+    # The deck has six steps with step 0 of slide 2, so the progress is 4 of 5.
+    assert js(page, "document.getElementById('progress').getAttribute('aria-valuenow')") == "80"
   end
 
   test "the live region tells the opening of the overview and each selected slide", %{
@@ -162,8 +167,8 @@ defmodule Expresso.E2E.AccessibilityTest do
     page = open(page, render(Deck, tmp_dir))
     announced = fn -> js(page, "document.getElementById('announce').textContent") end
 
-    # The overview shows the last step of each slide, and Enter goes to step 1,
-    # so the name of a selected slide has no step.
+    # The overview shows the last step of each slide, and Enter goes to the
+    # first step, so the name of a selected slide has no step.
     press(page, "o")
     assert announced.() == "Overview. Slide 1 of 3: Hello"
 
@@ -178,8 +183,8 @@ defmodule Expresso.E2E.AccessibilityTest do
     assert position(page) == "1.1"
 
     page |> press("o") |> press("ArrowRight") |> press("Enter")
-    assert announced.() == "Slide 2 of 3, step 1 of 2: The detail"
-    assert position(page) == "2.1"
+    assert announced.() == "Slide 2 of 3, step 0 of 2: The detail"
+    assert position(page) == "2.0"
   end
 
   test "the open menu has the focus, and its cursor is the selected option", %{

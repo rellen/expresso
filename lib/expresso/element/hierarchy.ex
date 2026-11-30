@@ -819,7 +819,7 @@ defmodule Expresso.Element.Hierarchy do
   # The layout, the colors and the steps of each frame of a tree. Each layout
   # is at the center of the size of the largest frame, as the layouts of
   # `reflow` are. The first frame shows at each step at which no later frame
-  # shows.
+  # shows, and at step 0 of a slide that has one.
   @spec frame_layouts(t()) :: [map()]
   def frame_layouts(%__MODULE__{timeline: timeline} = tree) do
     trees = Enum.map(timeline, &prepared(%__MODULE__{tree | elements: &1.elements}))
@@ -845,7 +845,7 @@ defmodule Expresso.Element.Hierarchy do
         Layout.layout(root, sizes(tree), Keyword.put(layout_options(tree), :offset, offset))
 
       {colors, _legend} = colors(%__MODULE__{tree | elements: [root]}, legend)
-      steps = if i == 0, do: Enum.to_list(1..last) -- later, else: frame.steps || []
+      steps = if i == 0, do: Enum.to_list(0..last) -- later, else: frame.steps || []
 
       %{
         label: frame.label,
