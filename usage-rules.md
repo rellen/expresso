@@ -70,8 +70,8 @@ mix expresso talk.exs talk.html --card card.png # the picture of a link preview,
 
 ## Steps of a slide
 
-An overlay divides a slide into steps. Step 1 is the first step, and the key `j` goes to
-the next step.
+An overlay divides a slide into steps. The key `j` goes to the next step. A slide with a
+`reveal` element opens at step 0, with no child of it. The first child shows at step 1.
 
 ```elixir
 defmodule Steps do
@@ -111,8 +111,15 @@ end
 | `on 3, set: [x: "4rem", y: "0", scale: 1.5, rotate: "-8deg", opacity: 0.3, color: "#c92a2a"]` | A move, a size, a turn, an opacity or a color at step 3. |
 | `effect :fly_up` | How the element shows, such as `:fade`, `:grow`, `:fly_up`, `:wipe`, `:blur` or `:type`. |
 | `auto_reveal true` on a slide | Each element of the slide gets a step of its own. |
+| `reveal_with_slide true` on a slide or in the deck | The first child of `reveal` shows with the slide, with no step 0. The default is `false`. |
 
-- Do not use step 0. The first step is step 1.
+- A slide has a step 0 when a child of `reveal`, or an element of `auto_reveal`, takes step 1.
+  At step 0, only the elements with no steps show, such as the heading.
+- Do not write `pause()` to open a slide with no item. Step 0 does that.
+- Do not write step 0. No option takes it, and `at 0` is an error. An element with no `at`
+  option shows at step 0. `at from: 1` does not.
+- A step number does not change with step 0. The items of a list with `reveal true` take
+  steps 1, 2 and 3.
 - A child shows only at the steps of its parent.
 - Use `reveal true` for a list. Do not give each item its own `at`.
 

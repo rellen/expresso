@@ -23,7 +23,7 @@ attributes:
 | --- | --- |
 | `role` | `group` |
 | `aria-roledescription` | `slide` |
-| `aria-label` | The position and the name of the slide, such as `Slide 2 of 3: A restart`. A page of the handout view also gives its step when its slide has more than one, such as `Slide 2 of 3, step 1 of 2: A restart`. |
+| `aria-label` | The position and the name of the slide, such as `Slide 2 of 3: A restart`. A page of the handout view also gives its step when its slide has more than one, such as `Slide 2 of 3, step 1 of 2: A restart`. A slide with a step 0 also has a page for step 0 in the document, because the speaker view reads the notes from it. The handout view and paper never show that page. |
 
 The name is the `heading` of the slide. Without a heading, it is the name of the slide.
 Without both, the label has the position only.
@@ -52,9 +52,9 @@ does not stop what it reads. The screen and paper do not show it.
 | Move | Text |
 | --- | --- |
 | To a different slide | The name of the slide, with its step when it has more than one step, such as `Slide 2 of 3, step 1 of 2: A restart`. |
-| To a different step of the same slide | The step, such as `Step 2 of 2`. |
+| To a different step of the same slide | The step, such as `Step 2 of 2`. The second number is the largest step number of the slide. At step 0, the text is `Step 0 of 2`. |
 | `o` opens the overview | The word "Overview" and the name of the selected slide, such as `Overview. Slide 1 of 3: The start`. |
-| A different slide in the overview | The name of the selected slide with no step, such as `Slide 2 of 3: A restart`. Enter goes to step 1 of that slide. |
+| A different slide in the overview | The name of the selected slide with no step, such as `Slide 2 of 3: A restart`. Enter goes to the first step of that slide. |
 | The overview closes with no move | The name of the current slide and its step, as for a move to a different slide. |
 | A key with no move | No new text. |
 

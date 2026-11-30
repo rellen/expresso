@@ -506,7 +506,8 @@ defmodule Expresso.E2E.ForcedColorsTest do
 
       # A box with the state `dim` gets the opacity from the rule of the
       # elements, and not two times.
-      page |> keys(["j", "j"]) |> wait_for_position("2.2")
+      # Slide 2 opens at step 0, with no box.
+      page |> keys(["j", "j", "j"]) |> wait_for_position("2.2")
       assert [["Ana", "1", filter], ["Ben", "1", _], ["Eve", "1", _]] = boxes.()
       assert filter =~ "opacity(0.6)"
     end
@@ -524,7 +525,8 @@ defmodule Expresso.E2E.ForcedColorsTest do
         )
         |> open(render(MarkDeck, tmp_dir))
 
-      page |> keys(["j", "j", "j"]) |> wait_for_position("3.1")
+      # Slide 2 opens at step 0, with no box.
+      page |> keys(["j", "j", "j", "j"]) |> wait_for_position("3.1")
       page |> press("j") |> wait_for_position("3.2")
 
       wait_for(page, """
@@ -608,7 +610,15 @@ defmodule Expresso.E2E.ForcedColorsTest do
         |> new_page(forced_colors: "active", color_scheme: unquote(scheme))
         |> open(render(unquote(deck), tmp_dir))
 
-      {slide, keys} = if unquote(deck) == MarkDeck, do: {4, 5}, else: {2, 1}
+      # The browser loads the audio file when a key goes to the slide, so the
+      # test goes there with the key of the next step. The list of the steps
+      # gives the number of key presses.
+      slide = if unquote(deck) == MarkDeck, do: 4, else: 2
+      {:ok, built} = Expresso.to_deck(unquote(deck))
+
+      keys =
+        Enum.find_index(Expresso.Steps.entries(built), &(&1.slide == slide and &1.step == 1))
+
       page |> keys(List.duplicate("j", keys)) |> wait_for_position("#{slide}.1")
 
       wait_for(page, "document.querySelector('#slide-#{slide} audio').readyState >= 1")

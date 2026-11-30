@@ -131,6 +131,15 @@ defmodule Expresso.E2E.CheckTest do
     assert String.ends_with?(output, "\nNo problems.\n")
   end
 
+  test "--check=a11y finds no problem in a good deck with a slide that has a step 0", %{
+    tmp_dir: dir
+  } do
+    {status, output} = check(dir, @good, :a11y)
+
+    assert {status, output} == {0, output}
+    assert String.ends_with?(output, "\nNo problems.\n")
+  end
+
   test "a failed launch of the browser stops Playwright, so the next run starts", %{
     tmp_dir: dir
   } do

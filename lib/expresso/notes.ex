@@ -148,7 +148,7 @@ defmodule Expresso.Notes do
         %{html: "<p>Three</p>", label: nil}
       ]
   """
-  @spec of_page(notes(), pos_integer(), [pos_integer()]) :: [entry()]
+  @spec of_page(notes(), non_neg_integer(), [pos_integer()]) :: [entry()]
   def of_page(notes, step, printed) do
     earlier = earlier(step, printed)
 

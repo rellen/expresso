@@ -24,9 +24,9 @@ defmodule Expresso.Overlay do
   @type pair :: {first(), last()}
 
   @typedoc "The struct of a specification"
-  @type t :: %__MODULE__{pairs: [pair()]}
+  @type t :: %__MODULE__{pairs: [pair()], implicit: boolean()}
 
-  defstruct pairs: []
+  defstruct pairs: [], implicit: false
 
   @doc """
   Return the overlay fields of an element struct
@@ -109,6 +109,22 @@ defmodule Expresso.Overlay do
   """
   @spec from_next() :: t()
   def from_next, do: %__MODULE__{pairs: [{:next, :max}]}
+
+  @doc """
+  Return the specification `[from: :next]` with the mark `implicit`
+
+  The `auto_reveal` option and the `reveal` option write this specification,
+  and the author does not. `Expresso.Overlay.Expand.slide/2` reads the mark
+  to find the first step of a slide, and it clears the mark afterward.
+  """
+  @spec implicit_next() :: t()
+  def implicit_next, do: %__MODULE__{pairs: [{:next, :max}], implicit: true}
+
+  @doc """
+  Remove the mark `implicit` from a specification
+  """
+  @spec clear(t()) :: t()
+  def clear(%__MODULE__{} = overlay), do: %__MODULE__{overlay | implicit: false}
 
   @doc """
   Tell whether a specification reads the counter

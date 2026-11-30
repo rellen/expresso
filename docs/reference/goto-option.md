@@ -35,14 +35,15 @@ end
 
 | Value | Target |
 | --- | --- |
-| `[slide: 5]` | Step 1 of slide 5. |
+| `[slide: 5]` | The first step of slide 5. This is step 0 for a slide with a step 0, and step 1 for each other slide. |
 | `[slide: 5, step: 2]` | Step 2 of slide 5. |
-| `[slide: "end"]` | Step 1 of the slide with the name `"end"`. |
+| `[slide: "end"]` | The first step of the slide with the name `"end"`. |
 | `[slide: "end", step: 2]` | Step 2 of the slide with the name `"end"`. |
 
 The slide is a positive integer or the name of a slide. The first slide is slide 1. The
 name of a slide is the first argument of `slide`, such as `slide "end" do`. The step is a
-positive integer.
+positive integer, so a link cannot go to step 0. A link with no step goes to the first step of
+its slide.
 
 A number is the place of the slide in the deck, and a slide with
 [the hidden option](hidden-option.md) has a place too. Thus in a deck with a hidden slide,
@@ -67,7 +68,7 @@ The deck must have the slide and the step:
 | --- | --- |
 | The present view | The presenter goes to the slide and the step of the link. The browser history gets no entry, and the address shows the new step. |
 | A black screen or the list of keys | The click closes the black screen or the list, and it does nothing more. |
-| The overview | The click goes to step 1 of the slide that the page shows, as a click on each other part of the page does. |
+| The overview | The click goes to the first step of the slide that the page shows, as a click on each other part of the page does. |
 | The speaker view | The click goes to the next step or to the previous step, as a click on each other part of the page does. |
 | The handout view | The browser follows the link. The address then shows the slide and the step of the link. |
 
@@ -76,7 +77,8 @@ button go to the browser.
 
 ## Keyboard and a screen reader
 
-The link is an HTML link with the address of its step, such as `#5.2`. `Tab` moves to the
+The link is an HTML link with the address of its step, such as `#5.2`. A link with no step has the address of its slide,
+such as `#5`. `Tab` moves to the
 link, and `Enter` goes to its step. A screen reader reads the link as a link, with the
 text or the `alt` text of the element as its name.
 

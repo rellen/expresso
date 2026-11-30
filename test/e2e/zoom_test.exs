@@ -276,7 +276,8 @@ defmodule Expresso.E2E.ZoomTest do
       end
     end
 
-    audience |> open(render(Later, tmp_dir, "later"))
+    audience |> open(render(Later, tmp_dir, "later")) |> press("j")
+    wait_for_position(audience, "1.1")
     audience |> alt_click_at(center(audience, "#{@screen} .list li"))
     wait_for(audience, @zoomed)
 

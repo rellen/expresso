@@ -181,11 +181,12 @@ defmodule Expresso.Renderer do
         ol role: "listbox", aria_label: "Slides and steps", tabindex: "0" do
           for {slide, %{first: first, steps: steps}} <-
                 Enum.zip(@deck.slides, Expresso.Steps.slides(@deck)),
+              first_step = Expresso.Overlay.Render.first_step(slide),
               labels = slide.metadata[:labels] || %{} do
             li class: "menu-group", role: "none", data_hidden: Expresso.Slide.hidden?(slide) do
               div class: "menu-slide", data_commands: menu_commands(first) do
                 section class: Expresso.Element.classes("menu-thumb", slide.metadata[:class]),
-                        data_step: steps,
+                        data_step: Expresso.Overlay.Render.max_step(slide),
                         aria_hidden: "true",
                         inert: true do
                   c(&slide_parts/1, deck: @deck, slide: slide)
@@ -216,17 +217,17 @@ defmodule Expresso.Renderer do
               ol class: "menu-steps",
                  role: "group",
                  aria_labelledby: "menu-name-#{slide.metadata.slide_number}" do
-                for step <- 1..steps//1 do
+                for step <- Expresso.Overlay.Render.steps(slide) do
                   li class: "menu-step",
-                     id: "menu-step-#{first + step - 1}",
+                     id: "menu-step-#{first + step - first_step}",
                      role: "option",
                      aria_selected: "false",
                      aria_labelledby:
                        (steps == 1 and labels[step] == nil) &&
                          "menu-name-#{slide.metadata.slide_number}",
-                     data_index: first + step - 1,
+                     data_index: first + step - first_step,
                      data_single: steps == 1 and labels[step] == nil,
-                     data_commands: menu_commands(first + step - 1) do
+                     data_commands: menu_commands(first + step - first_step) do
                     span class: "menu-number" do
                       span class: "menu-hidden" do
                         "Step "
@@ -389,8 +390,13 @@ defmodule Expresso.Renderer do
 
     position =
       case step do
-        {step, max} when max > 1 -> "#{position}, step #{step} of #{max}"
-        _single -> position
+        {step, max} ->
+          if Expresso.Overlay.Render.first_step(slide) < max,
+            do: "#{position}, step #{step} of #{max}",
+            else: position
+
+        _single ->
+          position
       end
 
     case slide.metadata[:heading] || slide.name do
@@ -454,9 +460,14 @@ defmodule Expresso.Renderer do
   # The value of `data-omit` on a page of the handout view. A page of a hidden
   # slide gets "hidden", and the key `a` does not show it. The deck option
   # `handout_hidden true` gives a hidden slide the pages of its handout option.
+  # The page of step 0 also gets "hidden", because paper and the exports have
+  # no step 0, also with the key `a` and with `--pdf-steps all`.
   defp omit(deck, slide, step, printed) do
     cond do
       Expresso.Slide.hidden?(slide) and (deck.metadata || %{})[:handout_hidden] != true ->
+        "hidden"
+
+      step == 0 ->
         "hidden"
 
       step not in printed ->
@@ -1044,7 +1055,7 @@ defmodule Expresso.Renderer do
                         role: "group",
                         aria_roledescription: "slide",
                         aria_label: slide_label(@deck, slide, nil),
-                        data_step: 1,
+                        data_step: Expresso.Overlay.Render.first_step(slide),
                         data_max_step: Expresso.Overlay.Render.max_step(slide),
                         data_morph: morph(@deck, slide),
                         style:
@@ -1064,22 +1075,23 @@ defmodule Expresso.Renderer do
               # and the overview shows it with a mark. `omit/4` tells when the
               # handout view and paper leave it out. That page also holds the name of its slide
               # with no step in `data-overview-label`, because Enter in the
-              # overview goes to step 1. The script tells a screen reader that
+              # overview goes to the first step. The script tells a screen reader that
               # name when the overview selects the slide. `data-index` is the
               # index of the step in the list of the steps, and the speaker view
               # marks pages by it.
-              for {slide, %{first: first}} <- Enum.zip(@deck.slides, Expresso.Steps.slides(@deck)),
+              for {slide, %{first: first, first_step: first_step}} <-
+                    Enum.zip(@deck.slides, Expresso.Steps.slides(@deck)),
                   printed <- [Expresso.Handout.printed(@deck, slide)],
                   notes <- [Expresso.Notes.of_slide(slide)],
                   max = Expresso.Overlay.Render.max_step(slide),
-                  step <- 1..max//1 do
+                  step <- Expresso.Overlay.Render.steps(slide) do
                 section class: Expresso.Element.classes("handout-page", slide.metadata[:class]),
                         role: "group",
                         aria_roledescription: "slide",
                         aria_label: slide_label(@deck, slide, {step, max}),
                         data_step: step,
                         data_slide: slide.metadata.slide_number,
-                        data_index: first + step - 1,
+                        data_index: first + step - first_step,
                         data_omit: omit(@deck, slide, step, printed),
                         data_hidden: Expresso.Slide.hidden?(slide),
                         data_thumbnail: step == max,

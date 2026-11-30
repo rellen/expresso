@@ -296,7 +296,10 @@ defmodule Expresso.Check.Session do
     program = Program.compile(Definition.presenter(), deck)
     steps = deck |> Expresso.Steps.entries() |> Enum.map(&"#{&1.slide}.#{&1.step}")
 
-    problems = walk(frame, steps, key(program, :present, {:step, 1})) ++ views(frame, program)
+    problems =
+      walk(frame, steps, key(program, :present, {:step, 1})) ++
+        views(frame, program, List.first(steps, "1.1"))
+
     problems ++ Enum.map(js(frame, "window.__expressoErrors"), &"The script: #{&1}")
   end
 
@@ -327,11 +330,11 @@ defmodule Expresso.Check.Session do
   defp shown(frame), do: js(frame, @position) || "no slide"
 
   # Open each view with its key, and close it again. The present view shows
-  # step 1 again first, because the walk ends at the last step.
-  defp views(frame, program) do
+  # the first step again first, because the walk ends at the last step.
+  defp views(frame, program, start) do
     first = key(program, :present, {:goto, 0})
     press(frame, first)
-    _shown = wait(frame, "#{@position} === '1.1'")
+    _shown = wait(frame, "#{@position} === #{JSON.encode!(start)}")
 
     [
       view(frame, "the menu", key(program, :present, {:set, :menu, true}), "menu", "#menu"),

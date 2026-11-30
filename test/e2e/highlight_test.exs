@@ -130,7 +130,7 @@ defmodule Expresso.E2E.HighlightTest do
     page = open(page, render(ListDeck, tmp_dir))
     first = "getComputedStyle(document.querySelector('.screen .item')).color"
 
-    press(page, "j")
+    page |> keys(["j", "j"])
     dimmed = js(page, first)
     assert rgb(dimmed) != "rgb(0, 0, 0)"
 

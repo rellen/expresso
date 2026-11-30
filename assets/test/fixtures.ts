@@ -29,9 +29,9 @@ export const raw: Raw = JSON.parse(
 
 // The key of a deck in the fixture file, such as `1,3,2`, `1,2 fade,zoom`,
 // `1,3,2 hidden 2` for a deck whose slide 2 is hidden, or `2,1 loop` for a
-// deck with the option `loop`.
+// deck with the option `loop`. A count `0-3` is a slide with the steps 0 to 3.
 export function key(
-  counts: readonly number[],
+  counts: readonly (number | string)[],
   kinds: readonly string[] = [],
   hidden: readonly number[] = [],
   loop = false,

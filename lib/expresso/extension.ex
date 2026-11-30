@@ -1710,6 +1710,11 @@ defmodule Expresso.Extension do
         default: false,
         doc: "Show each element of the slide one after the other. See docs/overlays.md."
       ],
+      reveal_with_slide: [
+        type: :boolean,
+        doc:
+          "Show the first child of reveal together with the slide, so the slide has no step 0. The default is the option of the deck. See docs/reveal-first-step.md."
+      ],
       background: [
         type: {:custom, Expresso.Background, :option, []},
         doc:
@@ -1910,6 +1915,12 @@ defmodule Expresso.Extension do
         default: true,
         doc:
           "Show the progress bar in the present view at the start. The key `g` shows or hides it during the talk."
+      ],
+      reveal_with_slide: [
+        type: :boolean,
+        default: false,
+        doc:
+          "Show the first child of reveal together with the slide, so a slide has no step 0. A slide can replace it. See docs/reveal-first-step.md."
       ],
       slide_numbers: [
         type: :boolean,

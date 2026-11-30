@@ -455,6 +455,12 @@ defmodule Expresso.E2E.TreeTest do
     text = rgb(property(page, "--text"))
     dimmed = rgb(property(page, "--text-dim"))
 
+    # The slide opens at step 0, and no box shows.
+    wait_for_position(page, "1.0")
+    assert page |> boxes() |> Map.values() |> Enum.map(&hd/1) |> Enum.uniq() == [0]
+
+    press(page, "j")
+    wait_for_position(page, "1.1")
     at_1 = boxes(page)
     assert {at_1["Ana"] |> Enum.take(2), at_1["Ben"] |> hd()} == {[1, text], 0}
 
@@ -469,6 +475,8 @@ defmodule Expresso.E2E.TreeTest do
   test "reflow moves a box when a later branch shows, and grow draws each line",
        %{page: page, tmp_dir: tmp_dir} do
     page = page |> open(render(StepsDeck, tmp_dir) <> "#2") |> slow_motion(0)
+    wait_for_position(page, "2.0")
+    press(page, "j")
     wait_for_position(page, "2.1")
     press(page, "j")
     wait_for_position(page, "2.2")

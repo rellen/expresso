@@ -130,8 +130,12 @@ defmodule Expresso.Presenter.Default do
     key "ArrowUp", select_by(columns(-1)), "Select the slide above"
     key "Home", select(1), "Select the first slide"
     key "End", select(last_slide()), "Select the last slide"
-    key "Enter", [goto_slide(:selected), set(:overview, false)], "Step 1 of the selected slide"
-    event :element, [], "Step 1 of that slide", label: "Click or tap a slide"
+
+    key "Enter",
+        [goto_slide(:selected), set(:overview, false)],
+        "First step of the selected slide"
+
+    event :element, [], "First step of that slide", label: "Click or tap a slide"
     key ["o", "Escape"], set(:overview, false), "Close the overview. The step does not change."
   end
 
@@ -168,14 +172,14 @@ defmodule Expresso.Presenter.Default do
         group: @move
 
     key "Home", goto(first_slide()), "First slide", group: @move
-    key "End", goto(last_slide()), "Step 1 of the last slide", group: @move
+    key "End", goto(last_slide()), "First step of the last slide", group: @move
 
     key @digits, append(:digits), "Type a slide number",
       label: "0 to 9",
       each: false,
       group: @move
 
-    key "Enter", go_typed(), "Step 1 of the slide that you typed", each: false, group: @move
+    key "Enter", go_typed(), "First step of the slide that you typed", each: false, group: @move
     key "a", toggle(:paused), @clock, group: @move
 
     key "o",
@@ -249,14 +253,14 @@ defmodule Expresso.Presenter.Default do
         group: @move
 
     key "Home", goto(first_slide()), "First slide", group: @move
-    key "End", goto(last_slide()), "Step 1 of the last slide", group: @move
+    key "End", goto(last_slide()), "First step of the last slide", group: @move
 
     key @digits, append(:digits), "Type a slide number",
       label: "0 to 9",
       each: false,
       group: @move
 
-    key "Enter", go_typed(), "Step 1 of the slide that you typed", each: false, group: @move
+    key "Enter", go_typed(), "First step of the slide that you typed", each: false, group: @move
     key "a", toggle(:paused), @clock, group: @move
 
     key "o",

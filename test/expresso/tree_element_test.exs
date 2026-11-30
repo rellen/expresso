@@ -1043,6 +1043,45 @@ defmodule Expresso.TreeElementTest do
                ["2", "2", "2", "3", "3", "3", "3", "3"]
     end
 
+    test "reflow has a layout for step 0 from the boxes that show, and none when no box shows" do
+      sizes = [%{width: 100, height: 40}]
+      full = %{width: 224, height: 40}
+      shown = %Node{name: "A", elements: [%Node{name: "B", steps: [1, 2]}, %Node{name: "C"}]}
+      hidden = %Node{name: "A", steps: [1, 2], elements: [%Node{name: "B"}]}
+      plain = %Node{name: "A"}
+
+      layouts = &Hierarchy.Steps.layouts(&1, sizes, [], full)
+      assert shown |> layouts.() |> Enum.map(&elem(&1, 0)) == [0, 1, 2]
+      assert hidden |> layouts.() |> Enum.map(&elem(&1, 0)) == [1, 2]
+      assert layouts.(plain) == []
+    end
+
+    test "a slide with a step 0 gets the move rules of step 0, and a slide without it keeps those of step 1" do
+      tree =
+        Builder.tree(
+          title: "T",
+          reflow: true,
+          elements: [
+            Builder.node("A", elements: [Builder.node("B", at: 2), Builder.node("C")])
+          ]
+        )
+
+      list = Builder.list(reveal: true, elements: [Builder.item("A"), Builder.item("B")])
+
+      [%{elements: [_list, with_zero]} = slide] =
+        (one_slide([list, tree]) |> Expresso.Overlay.Render.identify()).slides
+
+      assert Expresso.Overlay.Render.first_step(slide) == 0
+      assert with_zero |> Hierarchy.rules() |> Enum.any?(&(&1 =~ ~s(section[data-step="0"])))
+
+      [%{elements: [without]} = slide] =
+        (one_slide(tree) |> Expresso.Overlay.Render.identify()).slides
+
+      assert Expresso.Overlay.Render.first_step(slide) == 1
+      # The rule of step 0 can never match here, because no slide shows step 0.
+      assert without |> Hierarchy.rules() |> Enum.any?(&(&1 =~ ~s(section[data-step="1"])))
+    end
+
     test "a tree without reflow and a tree without steps have no rules" do
       assert Hierarchy.rules(expanded(staff(reveal: :levels))) == []
       assert Hierarchy.rules(expanded(staff(reflow: true))) == []
@@ -1232,7 +1271,29 @@ defmodule Expresso.TreeElementTest do
 
     test "the first frame shows at each step at which no later frame shows" do
       frames = Hierarchy.frame_layouts(identified(reorg()))
-      assert Enum.map(frames, &{&1.label, &1.steps}) == [{"Before", [1]}, {"After", [2]}]
+      assert Enum.map(frames, &{&1.label, &1.steps}) == [{"Before", [0, 1]}, {"After", [2]}]
+    end
+
+    test "a slide with a step 0 shows the first frame at step 0, and a rule moves the later box" do
+      list = Builder.list(reveal: true, elements: [Builder.item("A"), Builder.item("B")])
+      deck = one_slide([list, reorg()])
+      [slide] = deck.slides
+      assert Expresso.Overlay.Render.first_step(slide) == 0
+
+      html = deck |> Expresso.Deck.render() |> LazyHTML.from_document()
+      figure = html |> screen("figure.tree") |> only!()
+
+      lines = LazyHTML.query(figure, "figure.tree > svg > g path.tree-line")
+
+      assert LazyHTML.attribute(lines, "data-on") ==
+               List.duplicate("0 1 2 3", 5) ++ List.duplicate("4", 6)
+
+      assert LazyHTML.attribute(LazyHTML.query(figure, "p.tree-frame-label"), "data-on") == [
+               "0 1 2 3",
+               "4"
+             ]
+
+      assert Expresso.Deck.render(deck) =~ ~s(section[data-step="0"] [data-on~="0"])
     end
 
     test "each node has one box, and a box shows at the steps of the frames that hold it" do
@@ -1253,7 +1314,7 @@ defmodule Expresso.TreeElementTest do
         LazyHTML.query(figure, "figure.tree > svg > foreignObject .tree-stack") |> Enum.to_list()
 
       cards = LazyHTML.query(stack, ".tree-box")
-      assert Enum.map(cards, &LazyHTML.attribute(&1, "data-on")) == [["1"], ["2"]]
+      assert Enum.map(cards, &LazyHTML.attribute(&1, "data-on")) == [["0 1"], ["2"]]
       assert texts(stack, ".tree-detail") == ["Quality", "Quality and paint"]
       assert count(figure, "figure.tree > svg > foreignObject .tree-stack") == 1
     end
@@ -1264,11 +1325,11 @@ defmodule Expresso.TreeElementTest do
       assert figure
              |> LazyHTML.query("figure.tree > svg > g path.tree-line")
              |> LazyHTML.attribute("data-on") ==
-               List.duplicate("1", 5) ++ List.duplicate("2", 6)
+               List.duplicate("0 1", 5) ++ List.duplicate("2", 6)
 
       labels = LazyHTML.query(figure, "p.tree-frame-label")
       assert texts(figure, "p.tree-frame-label") == ["Before", "After"]
-      assert LazyHTML.attribute(labels, "data-on") == ["1", "2"]
+      assert LazyHTML.attribute(labels, "data-on") == ["0 1", "2"]
     end
 
     test "a box at a different place in a later frame moves at the steps of that frame" do

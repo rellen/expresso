@@ -531,7 +531,8 @@ html               lang "en", and data-variants for a theme with two variants
       main           the main landmark, class "views", with no box
       div            the present view, class "screen"
         section      one for each slide, class "slide", id "slide-<number>",
-                     data-step "1", data-max-step from the slide, data-morph
+                     data-step the first step of the slide (0 or 1),
+                     data-max-step from the slide, data-morph
                      from the slide or the deck, role "group",
                      aria-roledescription "slide" and aria-label
           div        the background of the slide, class "slide-background", with
@@ -550,7 +551,7 @@ html               lang "en", and data-variants for a theme with two variants
                      data-step from the step, data-slide from the slide,
                      data-index from the index of the step in the list of the
                      steps, data-omit when the handout option does not select
-                     the step, data-thumbnail and data-commands on the page of
+                     the step, and always for step 0 of a slide, data-thumbnail and data-commands on the page of
                      the last step of the slide
           div        the same parts as a slide of the present view
           aside      the notes of the page, class "notes", when the step has notes,
@@ -2367,7 +2368,8 @@ block, is lost before the check, with no error.
 `docs/overlays.md` gives the meaning of each of these options:
 
 - Each element has an `at` option.
-- A slide has a `steps` option and an `auto_reveal` option.
+- A slide has a `steps` option, an `auto_reveal` option and a `reveal_with_slide` option.
+  The deck has a `reveal_with_slide` option too. See "Step 0".
 - A list, a table, a chart and a toc have a `reveal` option and a `dim` option.
 - A code element has a `reveal` option with a list of lines, and a `dim` option.
 
@@ -2384,6 +2386,29 @@ To add an overlay option, do these steps:
 2. Add its field to `Expresso.Overlay.fields/0`.
 3. Read the field in `Expresso.Overlay.Render`, and write its attribute or its rule.
 4. Give its meaning in `docs/overlays.md` and in `docs/reference/overlay-options.md`.
+
+### Step 0
+
+A slide has a step 0 when a child of `reveal`, or an element that gets its step from
+`auto_reveal`, takes step 1. `docs/reveal-first-step.md` gives the design.
+
+- `Expresso.Overlay.implicit_next/0` returns the specification `[from: :next]` with the mark
+  `implicit`. `auto_reveal`, the `reveal` option, `Expresso.Element.Code.build/1`,
+  `Expresso.Element.Math` and the groups of a tree write it. A specification of the author
+  has no mark.
+- `Expresso.Overlay.Expand.slide/2` takes the option `reveal_with_slide` of the deck. When a
+  marked specification takes step 1, it writes `first_step: 0` into the metadata of the
+  slide, and it clears the marks. The counter walk still starts at 1. A `reveal` element
+  under `auto_reveal` takes the counter value and no step of its own.
+- `Expresso.Overlay.Render.first_step/1` returns 0 or 1, and `Render.steps/1` returns the
+  range of the steps of a slide. `Render.reveals/1` writes the rule for step 0 only for a
+  deck that has a slide with a step 0.
+- An element cannot read the metadata of its slide. The first frame of a tree, the layouts
+  of `reflow` and the wait of a copy therefore cover step 0 on each slide.
+- The document holds a page of the handout view for step 0, because the speaker view reads
+  the notes and the name of a step from the page of that step. `omit/4` in
+  `Expresso.Renderer` gives that page the value `"hidden"`, so the handout view, a print,
+  the key `a` and the exports never show it.
 
 A slide also has a `heading` option, a `notes` option and a `handout` option, and
 `Expresso.Slide.put_options_in_metadata/1` puts each into the metadata of the slide. The
@@ -2448,7 +2473,8 @@ The extension imports nothing, and it lists seven transformers and four verifier
   entries into each `toc`. It runs before the overlay transformer. See "Table of
   contents".
 - `Expresso.Overlay.Transformer` expands the overlay specifications of each slide at
-  compile time.
+  compile time. It passes the option `reveal_with_slide` of the deck to
+  `Expresso.Overlay.Expand.slide/2`. See "Step 0".
 - `Expresso.VerifierTransformer` runs the four checks that give only errors. It runs last,
   and it changes nothing. The four checks follow this list.
 - `Expresso.Overlay.PropertyVerifier` gives a warning for a custom property that neither
@@ -2593,12 +2619,17 @@ deck:
   and `next`, and `advance`. The position text ends with the label of the step, when the
   step has one. `advance` is the time of the step in milliseconds, from the `advance`
   option of the slide or of the deck, or `null` for a step that waits for a key.
-- `slides` has one object for each slide. It gives the index of step 1 of the slide in
-  `steps`, the number of steps, the kind of the transition, the number of the slide in
+- `slides` has one object for each slide. It gives `first`, the index of the first entry of
+  the slide in `steps`, `first_step`, which is 0 for a slide with a step 0 and 1 for each
+  other slide, `steps`, the number of entries (the last step number is
+  `first_step + steps - 1`), the kind of the transition, the number of the slide in
   the talk, or `null` for a hidden slide, and the name of the slide.
 - `duration_ms` gives the length of the talk in milliseconds, or `null`.
 
-The state holds the index of the current step in `steps`. A move forward goes to the index
+The two interpreters find the index of a step with the rule `first + step - first_step`.
+A command that goes to a slide with no step goes to the first step of the slide, so a
+click on a page of the overview, a typed slide number and the key for the last slide use
+`first`. The state holds the index of the current step in `steps`. A move forward goes to the index
 in `next` of the current entry, and a move back goes to the index in `previous`. In a deck
 with no hidden slide, they are the index plus 1 and the index minus 1. A hidden slide is
 not a part of the talk, so `previous` and `next` go around it, and `fraction`, `done` and
@@ -2872,8 +2903,9 @@ or by name. The verifier refuses a name that no slide has or that two slides hav
 `Expresso.Goto.resolve/1` replaces each name with the number of its slide.
 
 The render function of the element puts its content into an `a` element with the class
-`goto`. The `href` attribute holds the fragment of the step, such as `#5.2`.
-`Expresso.Goto.resolve/1` gives each link its number in the deck, in document order, from
+`goto`. The `href` attribute holds the fragment of the step, such as `#5.2`. A link with
+no step has the fragment of its slide, such as `#5`, and it goes to the first step of the
+slide. `Expresso.Goto.resolve/1` gives each link its number in the deck, in document order, from
 0, and its commands, such as `[["goto",7]]`. The number 7 is the index of the step in the
 list of the steps. The link holds its number in `data-link`, and each copy of the link
 holds the same number. `Expresso.Goto.json/1` writes the commands of each link one time
@@ -3265,8 +3297,9 @@ two windows then sent the two positions to each other with no end.
 The fragment of the address holds the slide and the step, such as `#4.2`. `main.ts` reads
 it at load and at each `hashchange` event. It writes the fragment with
 `history.replaceState` after each change, so the history of the browser gets no entry for
-a step. A fragment that gives no slide and step of the deck has no effect. `#4` is step 1
-of slide 4.
+a step. A fragment that gives no slide and step of the deck has no effect. `#4` is the
+first step of slide 4. `#4.0` is step 0 of a slide that has one, and step 1 of a slide that
+has none. A slide with a step 0 opens at `#4.0`.
 
 The query of the address gives options of the window: `?speaker`, `?all`, `?check`,
 `?duration=` and `?scheme=`. `main.ts` reads them at load only, and it does not write them.

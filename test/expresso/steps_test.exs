@@ -103,6 +103,83 @@ defmodule Expresso.StepsTest do
     end
   end
 
+  # Slide 2 has the steps 0 to 3, so it has four entries.
+  defp zero_deck(metadata \\ %{}) do
+    slides = [
+      slide("one", %{max_step: 1}),
+      slide("two", %{max_step: 3, first_step: 0}),
+      slide("three", %{max_step: 2})
+    ]
+
+    "deck" |> Deck.new(metadata, slides) |> Deck.number_slides()
+  end
+
+  describe "a slide with a step 0" do
+    test "entries/1 gives the steps from 0" do
+      assert Enum.map(Steps.entries(zero_deck()), &{&1.slide, &1.step}) ==
+               [{1, 1}, {2, 0}, {2, 1}, {2, 2}, {2, 3}, {3, 1}, {3, 2}]
+    end
+
+    test "slides/1 gives the first entry, the first step and the number of entries" do
+      assert Enum.map(Steps.slides(zero_deck()), &{&1.first, &1.first_step, &1.steps}) ==
+               [{0, 1, 1}, {1, 0, 4}, {5, 1, 2}]
+    end
+
+    test "the position reads step 0 of the largest step number" do
+      assert Enum.map(Steps.entries(zero_deck()), & &1.position) == [
+               "Slide 1 of 3",
+               "Slide 2 of 3, step 0 of 3",
+               "Slide 2 of 3, step 1 of 3",
+               "Slide 2 of 3, step 2 of 3",
+               "Slide 2 of 3, step 3 of 3",
+               "Slide 3 of 3, step 1 of 2",
+               "Slide 3 of 3, step 2 of 2"
+             ]
+    end
+
+    test "a slide with one entry has no step text" do
+      assert [%{position: "Slide 1 of 1", step: 1}] = Steps.entries(deck([1]))
+    end
+
+    test "the list of the advance option starts at the first step of the slide" do
+      slides = [slide("one", %{max_step: 2, first_step: 0, advance: [3_000, 4_000]})]
+      deck = "deck" |> Deck.new(%{advance: 20_000}, slides) |> Deck.number_slides()
+
+      assert Enum.map(Steps.entries(deck), & &1.advance) == [3_000, 4_000, 4_000]
+    end
+
+    test "previous and next go through step 0" do
+      entries = Steps.entries(zero_deck(%{loop: true}))
+
+      assert Enum.map(entries, & &1.next) == [1, 2, 3, 4, 5, 6, 0]
+      assert Enum.map(entries, & &1.previous) == [nil, 0, 1, 2, 3, 4, 5]
+    end
+
+    test "json/1 writes first_step and the step 0" do
+      json = JSON.decode!(Steps.json(zero_deck()))
+
+      assert Enum.at(json["slides"], 1) == %{
+               "first" => 1,
+               "first_step" => 0,
+               "name" => "two",
+               "number" => 2,
+               "steps" => 4,
+               "transition" => "fade"
+             }
+
+      assert Enum.at(json["steps"], 1) == [
+               2,
+               0,
+               0.1667,
+               0.1429,
+               "Slide 2 of 3, step 0 of 3",
+               0,
+               2,
+               nil
+             ]
+    end
+  end
+
   describe "duration/1" do
     test "gives the minutes of the deck in milliseconds" do
       assert Steps.duration(Deck.new("deck", %{duration: 20})) == 1_200_000
@@ -320,6 +397,7 @@ defmodule Expresso.StepsTest do
                "slides" => [
                  %{
                    "first" => 0,
+                   "first_step" => 1,
                    "name" => "slide 1",
                    "number" => 1,
                    "steps" => 1,
@@ -327,6 +405,7 @@ defmodule Expresso.StepsTest do
                  },
                  %{
                    "first" => 1,
+                   "first_step" => 1,
                    "name" => "slide 2",
                    "number" => 2,
                    "steps" => 2,
@@ -339,7 +418,7 @@ defmodule Expresso.StepsTest do
 
     test "gives the keys of each object in alphabetical order" do
       assert Steps.json(deck([1])) ==
-               ~s({"duration_ms":null,"slides":[{"first":0,"name":"slide 1","number":1,"steps":1,) <>
+               ~s({"duration_ms":null,"slides":[{"first":0,"first_step":1,"name":"slide 1","number":1,"steps":1,) <>
                  ~s("transition":"fade"}],"steps":[[1,1,0.0,0.0,"Slide 1 of 1",null,null,null]]})
     end
 

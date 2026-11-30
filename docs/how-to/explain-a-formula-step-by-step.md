@@ -86,6 +86,8 @@ Examples.MathLines
 
 ![The derivation of a quadratic equation, one line at each step](https://raw.githubusercontent.com/rellen/expresso/media/math-lines.gif)
 
+The slide opens at step 0 with the heading and no line. The first line shows at step 1.
+
 The lines align on their relations, and the reasons are in a column at the right. Each line
 is a part with the name `line1`, `line2` and so on. Thus a `part` entity with that name can
 give the line an `on` entity.
@@ -407,8 +409,8 @@ Examples.MathLink
 
 ![The redex has its colors, then a copy of the argument moves into each hole of the next line, then the relation and the reason show](https://raw.githubusercontent.com/rellen/expresso/media/math-link.gif)
 
-1. At step 1, the redex shows, with the binder, the bound variables and the argument in
-   their colors.
+1. At step 0, only the heading shows. At step 1, the redex shows, with the binder, the bound
+   variables and the argument in their colors.
 2. At step 2, a copy of `g` moves into each hole of the second line. A copy of `(` and of
    `x)` moves down from the body.
 3. At step 3, the relation and the reason of the second line show, because the line has

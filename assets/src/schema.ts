@@ -330,11 +330,12 @@ export const decodeWrittenProgram: Decoder<WrittenProgram> = /* @__PURE__ */ obj
 export type Kind = string;
 export const decodeKind: Decoder<Kind> = /* @__PURE__ */ string(/^[A-Za-z0-9-]+$/);
 
-// One slide of the deck: the index of its step 1, its number of steps, the
-// transition into it, its number in the talk, or null for a hidden slide, and
-// its name, or null.
+// One slide of the deck: the index of its first entry, the number of its first
+// step (0 or 1), its number of entries, the transition into it, its number in
+// the talk, or null for a hidden slide, and its name, or null.
 export type Slide = Readonly<{
   first: number;
+  first_step: number;
   steps: number;
   transition: Kind;
   number: number | null;
@@ -342,6 +343,7 @@ export type Slide = Readonly<{
 }>;
 export const decodeSlide: Decoder<Slide> = /* @__PURE__ */ object({
   first: /* @__PURE__ */ integer(0),
+  first_step: /* @__PURE__ */ integer(0),
   steps: /* @__PURE__ */ integer(1),
   transition: decodeKind,
   number: /* @__PURE__ */ nullable(/* @__PURE__ */ integer(1)),
@@ -353,7 +355,7 @@ export const decodeSlide: Decoder<Slide> = /* @__PURE__ */ object({
 // the step after it in the talk, or null, and the time of the step in
 // milliseconds, or null for a step that waits for a key.
 export type WrittenEntry = readonly [number, number, number, number, string, number | null, number | null, number | null];
-export const decodeWrittenEntry: Decoder<WrittenEntry> = /* @__PURE__ */ tuple(/* @__PURE__ */ integer(1), /* @__PURE__ */ integer(1), /* @__PURE__ */ number(0, 1), /* @__PURE__ */ number(0, 1), /* @__PURE__ */ string(), /* @__PURE__ */ nullable(/* @__PURE__ */ integer(0)), /* @__PURE__ */ nullable(/* @__PURE__ */ integer(0)), /* @__PURE__ */ nullable(/* @__PURE__ */ integer(1)));
+export const decodeWrittenEntry: Decoder<WrittenEntry> = /* @__PURE__ */ tuple(/* @__PURE__ */ integer(1), /* @__PURE__ */ integer(0), /* @__PURE__ */ number(0, 1), /* @__PURE__ */ number(0, 1), /* @__PURE__ */ string(), /* @__PURE__ */ nullable(/* @__PURE__ */ integer(0)), /* @__PURE__ */ nullable(/* @__PURE__ */ integer(0)), /* @__PURE__ */ nullable(/* @__PURE__ */ integer(1)));
 export type Entry = Readonly<{
   slide: number;
   step: number;

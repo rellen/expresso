@@ -33,14 +33,15 @@ end
 | The deck | `advance 20_000` | Each step of each slide has 20 seconds. The time is in milliseconds. |
 | The deck | No option | A step has no time, and it waits for a key. This is the default. |
 | A slide | `advance 10_000` | Each step of the slide has 10 seconds. It replaces the time of the deck. |
-| A slide | `advance [12_000, 8_000]` | Step 1 of the slide has 12 seconds, and step 2 has 8 seconds. |
+| A slide | `advance [12_000, 8_000]` | The first step of the slide has 12 seconds, and the next step has 8 seconds. |
 | A slide | `advance false` | The slide has no time, so it waits for a key. |
 | A slide | No option | The slide has the time of the deck. |
 
 The time is the time of one step. A slide with three steps and `advance 10_000` shows for
 30 seconds.
 
-A list gives the time of each step in sequence. A step after the end of the list takes
+A list gives the time of each step in sequence, from the first step of the slide. On a slide
+with a step 0, the first time of the list is the time of step 0. A step after the end of the list takes
 the last time of the list, and a time after the last step has no effect. The speaker view
 makes such lines from a rehearsal. See
 [Rehearse a talk and record the time of each slide](../how-to/rehearse-a-talk.md).
@@ -49,7 +50,7 @@ makes such lines from a rehearsal. See
 
 | Value | Effect |
 | --- | --- |
-| `loop true` | The step after the last step of the talk is step 1 of the talk's first slide. The clock and the keys of the next step go to it. |
+| `loop true` | The step after the last step of the talk is the first step of the talk's first slide. The clock and the keys of the next step go to it. |
 | No option, or `loop false` | The last step of the talk has no step after it. This is the default. |
 
 The key of the previous step does not go from the first slide to the last slide. A
@@ -106,7 +107,7 @@ Press `a` to start the clock. The time of the step starts then.
 | `mix expresso <input> --check=layout` and `--check=a11y` | The check shows each step itself, so the page has no clock. |
 | `mix expresso <input> --check=browser` | The check opens the document with `?paused`. |
 | `mix expresso <input> --pdf` and `--png` | The export opens the document with `?paused`. A picture of a step shows that step. |
-| The handout view and paper | They show each step, as for each deck. |
+| The handout view and paper | They show each step from step 1, as for each deck. |
 
 ## Custom property
 

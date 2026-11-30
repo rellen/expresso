@@ -33,7 +33,7 @@ end
 | `caption_hidden` | `true` or `false` | Hides the caption from the eye and not from a screen reader. The table needs the `caption` option. The default is `false`. |
 | `header` | `true` or `false` | Makes the first row the header of the table. The default is `false`. |
 | `row_header` | `true` or `false` | Makes the first cell of each row after the header the header of its row. The default is `false`. |
-| `reveal` | `true` or `false` | Shows each row at its own step. The header shows with the table. The default is `false`. See [the overlay options](overlay-options.md#reveal). |
+| `reveal` | `true` or `false` | Shows each row at its own step. The header shows with the table, also at step 0. The first row shows at step 1. The default is `false`. See [the overlay options](overlay-options.md#reveal). |
 | `dim` | `true` or `false` | Dims each row when a later row shows. The header does not dim. The default is `false`. See [the overlay options](overlay-options.md#dim). |
 | `class` | CSS class names | See [the class option](class-option.md). |
 | `morph` | A string | A key of the morph. See [the morph option](morph-option.md). |

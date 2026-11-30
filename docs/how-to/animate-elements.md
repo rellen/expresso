@@ -504,6 +504,11 @@ Examples.OverlayDiagram
 Write `reveal true` in the list. Each item shows at its own step. A table takes the same
 option, and each row then shows at its own step.
 
+The slide opens with no item, at step 0. The heading shows, and the first item shows after
+one press of `j`, at step 1. To show the first item with the slide, write
+`reveal_with_slide true` in the slide. See
+[The `reveal_with_slide` option](../reference/reveal-with-slide-option.md).
+
 ```elixir
 defmodule Examples.OverlayList do
   use Expresso
@@ -669,7 +674,7 @@ Examples.OverlayDimCode
 ## Name the steps of a slide
 
 Write `labels` in the slide, with one name for each step. The speaker view shows the name
-of the current step after the position. A `pause` takes a name with `label`. See
+of the current step after the position. Step 0 has no name. A `pause` takes a name with `label`. See
 [Step labels](../reference/step-labels.md).
 
 ```elixir

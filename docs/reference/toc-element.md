@@ -75,6 +75,8 @@ color of the text, whatever the value of `progress`.
 Without `reveal`, the entries show at each step at which the toc shows. With `reveal`, the
 first entry shows at the first step of the toc, and each later entry takes the next step.
 Each entry stays after its step. With `dim`, an entry dims at the step of the next entry.
+A slide with a `toc` that has `reveal` opens at step 0 with no entry. The first entry shows at
+step 1. See [the overlay options](overlay-options.md#reveal).
 
 The `dim` option and the `progress` option are independent. On a recap slide, `progress`
 marks the current section. On an agenda that shows its entries one after the other, `dim`
@@ -89,8 +91,7 @@ entry. Each `li` has the class `toc-entry` and one of `toc-earlier`, `toc-curren
 `aria-current="location"`, so a screen reader names it.
 
 Each title is a link of the [goto option](goto-option.md) with the class `toc-link`. A
-click on it in the present view goes to the first slide of its section, at step 1. The title
-is text, and not HTML.
+click on it in the present view goes to the first slide of its section, at its first step. The title is text, and not HTML.
 
 ## Errors
 

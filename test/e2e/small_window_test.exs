@@ -123,8 +123,8 @@ defmodule Expresso.E2E.SmallWindowTest do
             else: {:cont, [position | positions]}
         end)
 
-      # The deck has three slides, and slide 2 has two steps.
-      assert Enum.reverse(positions) == ["", "#2.1", "#2.2", "#3.1"]
+      # The deck has three slides, and slide 2 has the steps from 0 to 2.
+      assert Enum.reverse(positions) == ["", "#2.0", "#2.1", "#2.2", "#3.1"]
     end
   end
 
@@ -183,7 +183,7 @@ defmodule Expresso.E2E.SmallWindowTest do
 
     moved = fn width, height ->
       page = browser |> new_page(viewport: %{width: width, height: height}) |> open(address)
-      page |> press("j") |> wait_for_position("2.1")
+      page |> keys(["j", "j"]) |> wait_for_position("2.1")
       before = js(page, left)
       page |> press("j") |> wait_for_position("2.2")
       js(page, left) - before
@@ -369,8 +369,8 @@ defmodule Expresso.E2E.SmallWindowTest do
   test "a tap goes to the next step on a phone", %{browser: browser, tmp_dir: tmp_dir} do
     page = browser |> phone(390, 844) |> open(render(Deck, tmp_dir))
 
+    page |> tap(300, 400) |> wait_for_position("2.0")
     page |> tap(300, 400) |> wait_for_position("2.1")
-    page |> tap(300, 400) |> wait_for_position("2.2")
   end
 
   test "the user can still zoom the page" do

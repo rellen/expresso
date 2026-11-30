@@ -303,8 +303,10 @@ export function announce(
     region.textContent = page?.getAttribute("aria-label") ?? "";
     return;
   }
-  const max = deck.slides[entry.slide - 1]?.steps ?? 1;
-  region.textContent = max > 1 ? `Step ${entry.step} of ${max}` : "";
+  const found = deck.slides[entry.slide - 1];
+  const last = (found?.first_step ?? 1) + (found?.steps ?? 1) - 1;
+  region.textContent =
+    (found?.steps ?? 1) > 1 ? `Step ${entry.step} of ${last}` : "";
 }
 
 // Tell a screen reader the slide that the overview selects, such as

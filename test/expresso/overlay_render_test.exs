@@ -159,6 +159,22 @@ defmodule Expresso.Overlay.RenderTest do
                  ~s|animation-name: var(--enter-animation); }|
     end
 
+    test "writes the reveal rule of step 0 only when a slide has a step 0" do
+      zero = %Slide{elements: [], metadata: %{slide_number: 1, max_step: 2, first_step: 0}}
+      one = %Slide{elements: [], metadata: %{slide_number: 2, max_step: 3}}
+
+      steps = fn slides ->
+        style = Render.style(%Deck{name: "d", metadata: %{}, slides: slides})
+
+        ~r/section\[data-step="(\d)"\] \[data-on~="\d"\]/
+        |> Regex.scan(style)
+        |> Enum.map(fn [_, step] -> step end)
+      end
+
+      assert steps.([zero, one]) == ["0", "1", "2", "3"]
+      assert steps.([one]) == ["1", "2", "3"]
+    end
+
     test "writes one rule for each on entity, in document order, with a selector for each step" do
       elements = [
         %TextBox{

@@ -207,7 +207,8 @@ each box the steps of its node, or of the nearest node above it with steps. Thus
 node shows the node and the nodes under it at that step, unless they have their own `at`. The
 line to a node shows with the node.
 
-The `reveal` option of the tree gives the steps for the usual orders:
+The `reveal` option of the tree gives the steps for the usual orders. The slide opens at
+step 0 with no box on it, and the first group shows at step 1:
 
 | Value | The steps |
 | --- | --- |

@@ -66,7 +66,12 @@ defmodule Expresso.Presenter.Interpreter do
   def run(program, state, {:hash, fragment}) do
     case Regex.run(~r/^#(\d+)(?:\.(\d+))?$/, fragment) do
       [_all, slide] ->
-        {position(program, state, number(slide), 1, %{blank: false, white: false}), []}
+        slide = number(slide)
+
+        {position(program, state, slide, in_slide(program, slide, 0), %{
+           blank: false,
+           white: false
+         }), []}
 
       [_all, slide, step] ->
         slide = number(slide)
@@ -121,7 +126,7 @@ defmodule Expresso.Presenter.Interpreter do
   @doc """
   Return the slide and the step of the current state, or nil for a deck with no slide
   """
-  @spec entry(Program.t(), state()) :: {pos_integer(), pos_integer()} | nil
+  @spec entry(Program.t(), state()) :: {pos_integer(), non_neg_integer()} | nil
   def entry(program, state) do
     if state.index < tuple_size(program.steps), do: elem(program.steps, state.index)
   end
@@ -129,7 +134,8 @@ defmodule Expresso.Presenter.Interpreter do
   @doc """
   Return the fragment of the address for a state, such as `#4.2`
 
-  For a deck with no slide, the function returns `#1.1`.
+  For a deck with no slide, the function returns `#1.1`. A slide with a step 0
+  has the address `#4.0` at that step.
   """
   @spec hash(Program.t(), state()) :: String.t()
   def hash(program, state) do
@@ -282,7 +288,7 @@ defmodule Expresso.Presenter.Interpreter do
     end
   end
 
-  # Go to step 1 of the slide of the talk with a number. A hidden slide has no
+  # Go to the first step of the slide of the talk with a number. A hidden slide has no
   # number, and a number that no slide has makes no change.
   defp goto_number(program, state, number) do
     program.slides
@@ -315,22 +321,28 @@ defmodule Expresso.Presenter.Interpreter do
   end
 
   # A step of a fragment that the slide does not have becomes its nearest step:
-  # step 1 for 0, and the last step for a number past the last step. An old
-  # bookmark then shows the right slide after the slide loses a step.
+  # the first step for a smaller number, and the last step for a number past
+  # the last step. Thus `#3.0` goes to step 1 of a slide with no step 0, and an
+  # old bookmark shows the right slide after the slide loses a step.
   defp in_slide(program, slide, step) do
     if slide >= 1 and slide <= tuple_size(program.slides) do
-      step |> max(1) |> min(elem(program.slides, slide - 1).steps)
+      %{first_step: first_step, steps: steps} = elem(program.slides, slide - 1)
+      step |> max(first_step) |> min(first_step + steps - 1)
     else
       step
     end
   end
 
-  defp first_index(program, slide), do: index_of(program, slide, 1)
+  # The index of the first entry of a slide, or nil.
+  defp first_index(program, slide) do
+    if slide >= 1 and slide <= tuple_size(program.slides),
+      do: elem(program.slides, slide - 1).first
+  end
 
   defp index_of(program, slide, step) do
     if slide >= 1 and slide <= tuple_size(program.slides) do
-      %{first: first, steps: steps} = elem(program.slides, slide - 1)
-      if step >= 1 and step <= steps, do: first + step - 1
+      %{first: first, first_step: first_step, steps: steps} = elem(program.slides, slide - 1)
+      if step >= first_step and step < first_step + steps, do: first + step - first_step
     end
   end
 
