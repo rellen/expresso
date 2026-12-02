@@ -121,6 +121,27 @@ test("toHash returns the slide and the step, and #1.1 for a deck with no slide",
   assert.equal(toHash(empty.program.state, empty.deck), "#1.1");
 });
 
+// The fixture decks have 8 slides or less, so this deck gives a slide and a
+// step of two digits. Slide 3 has 12 steps, and slide 12 has 3 steps.
+test("fromHash goes to a slide and a step of two digits", () => {
+  const deck = deckOf([1, 1, 12, 1, 1, 1, 1, 1, 1, 1, 1, 3]);
+  const { program } = load("1,2");
+  const start = at(deck, 1, 1);
+
+  for (const [hash, slide, step] of [
+    ["#12", 12, 1],
+    ["#12.3", 12, 3],
+    ["#3.10", 3, 10],
+  ] as const) {
+    assert.deepEqual(
+      fromHash(program, start, hash, deck),
+      at(deck, slide, step),
+      hash,
+    );
+  }
+  assert.equal(fromHash(program, start, "##12", deck), start);
+});
+
 test("helpMode returns the mode under the list of keys", () => {
   const { program } = load("1,2");
   const help = { ...program.state, help: true };

@@ -301,6 +301,17 @@ defmodule Expresso.Presenter.InterpreterTest do
       assert run(@three, at(2, 2), {:hash, "#1.2"}) == at(1, 1)
     end
 
+    # Slide 3 has 12 steps, and slide 12 has 3 steps.
+    test "a fragment goes to a slide and a step of two digits" do
+      twelve = program([1, 1, 12, 1, 1, 1, 1, 1, 1, 1, 1, 3])
+      start = Model.at(twelve, 1, 1)
+
+      assert run(twelve, start, {:hash, "#12"}) == Model.at(twelve, 12, 1)
+      assert run(twelve, start, {:hash, "#12.3"}) == Model.at(twelve, 12, 3)
+      assert run(twelve, start, {:hash, "#3.10"}) == Model.at(twelve, 3, 10)
+      assert run(twelve, start, {:hash, "##12"}) == start
+    end
+
     test "a fragment removes a black screen and the digits" do
       assert run(@three, %{at(1, 1) | blank: true, digits: "3"}, {:hash, "#2"}) == at(2, 1)
     end
