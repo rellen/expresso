@@ -80,9 +80,13 @@ npm run lint           # oxlint with the type-aware rules
 npm run format:check   # prettier --check, which changes no file
 npm run format         # prettier --write, which formats each file
 npm test               # node --test, which runs a .ts file directly
+npm run audit          # npm audit, the advisories of the packages in package-lock.json
 ```
 
-`mix check` runs each of these commands except `npm run format`.
+`mix check` runs each of these commands except `npm run format`. `npm run audit` reads only
+`package-lock.json` and needs the network. It covers the development dependencies too,
+such as Pele and Temml, which Node runs when a deck renders, and Playwright.
+`dependencies.md` tells how to act on an advisory.
 
 `npm test` gives each test 30 seconds. A test that does not end in that time fails, and
 the output gives the name of the test. The option `--test-force-exit` then ends the run,

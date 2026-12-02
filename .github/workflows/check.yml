@@ -14,8 +14,8 @@
 # - e2e: `mix test --only e2e`, the browser tests, in three partitions
 # - dependency: `mix test --only dependency`, the test of Expresso as a
 #   dependency
-# - presenter: `npm run check`, `npm run lint`, `npm run format:check` and
-#   `npm test`
+# - presenter: `npm run check`, `npm run lint`, `npm run format:check`,
+#   `npm test` and `npm run audit`
 # - gifs: `mix expresso.gifs`, the GIFs and the stills of the example decks
 #   of the guides and of the presenter pages
 # - binary: `mix release expresso_cli_app` for Linux on x86_64 and on
@@ -24,8 +24,9 @@
 # No job runs on macOS, because a macOS runner costs more than a Linux runner.
 # `docs/development/ci.md` tells how to check the project on a Mac.
 #
-# `.github/workflows/audit.yml` also runs `mix hex.audit` on main each day, so
-# an advisory that Hex publishes after a merge fails a run of main.
+# `.github/workflows/audit.yml` also runs `mix hex.audit` and `npm audit` on
+# main each day, so an advisory that Hex or npm publishes after a merge fails a
+# run of main.
 #
 # After a push to main, the job `media` puts the GIFs on the branch `media`,
 # and the guides of `docs/` show them from there. The branch holds the GIFs of
@@ -277,6 +278,8 @@ jobs:
         run: npm run format:check
       - if: ${{ !cancelled() }}
         run: npm test
+      - if: ${{ !cancelled() }}
+        run: npm run audit
 
   # The GIFs of the example decks. The job records them for each pull request
   # too, so an example that does not render fails the check. The artifact

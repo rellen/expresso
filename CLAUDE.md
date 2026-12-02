@@ -160,6 +160,7 @@ npm run check
 npm run lint
 npm run format:check
 npm test
+npm run audit
 mix test --only e2e
 mix test --only graphviz --only d2 --only mermaid --only temml
 mix test --only dependency
@@ -183,8 +184,8 @@ block of a guide and of a reference page. Add
 maintainer in the pull request that you ran these commands only.
 
 Each command above passes at this time, and `mix check` passes as a whole. Keep them so. The
-four `npm` commands need Node and `npm install`, and the hook runs `npm install`. `mix compile`
-does not need Node. It needs Zig, because Zigler compiles the GIF encoder of `tools/` in
+first four `npm` commands need Node and `npm install`, and the hook runs `npm install`.
+`mix compile` does not need Node. It needs Zig, because Zigler compiles the GIF encoder of `tools/` in
 dev and in test.
 
 `mix check` runs each command above. It runs the formatter with `--check-formatted`. It makes the binary for the target of the computer, and it runs
@@ -222,7 +223,9 @@ installs it. `mix test` excludes these tests. `docs/development/release.md` give
 
 `mix hex.audit` fails for a dependency with a security advisory or a retirement on Hex.
 `mix deps.get` writes a warning for the same advisory, and the session start hook runs it,
-so read its output. `docs/development/dependencies.md` tells how to act on an advisory.
+so read its output. `npm run audit` fails for an npm package of `package-lock.json` with a
+security advisory, such as Pele, Temml or Playwright. The two audits need the network.
+`docs/development/dependencies.md` tells how to act on an advisory.
 
 These results come from Erlang/OTP 29.1, Elixir 1.20.5, Node 24.20.0 and Zig 0.16.0, which
 `.tool-versions` gives. The hook installs these versions, the Nix shell gives them, and the

@@ -19,6 +19,7 @@ npm run check                  # tsc, the type check of the presenter script
 npm run lint                   # oxlint, see presenter-script.md
 npm run format:check           # prettier --check
 npm test                       # the tests of the presenter script
+npm run audit                  # npm audit, the advisories of the npm packages, see dependencies.md
 ```
 
 Each command above passes, and `mix check` passes as a whole. `mix doctor` passes with a
@@ -38,8 +39,9 @@ and the release tests. The tests of the graph tools need Graphviz, D2 and Node, 
 the release tests,
 it makes the binary for the target of the computer: `macos_arm`, `macos_x86`, `linux_x86`
 or `linux_arm`. `.check.exs` finds the target. Therefore `mix check` needs Node, the
-Chromium of Playwright, Zig, `xz` and `timeout`. It also runs the four `npm` commands, so it
-needs `npm install` first. The hook runs `npm install` in a remote session.
+Chromium of Playwright, Zig, `xz` and `timeout`. It also runs the five `npm` commands, so it
+needs `npm install` first. The hook runs `npm install` in a remote session. `mix hex.audit`
+and `npm run audit` need the network.
 
 The browser tests start after the unit tests. The dependency test and the release tests
 start after the browser tests, and the release tests also need a release that succeeded. `.check.exs` gives `retry: false`, so each run

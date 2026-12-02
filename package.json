@@ -8,7 +8,8 @@
     "lint": "oxlint assets/src assets/test",
     "test": "node --test --test-timeout=30000 --test-force-exit \"assets/test/**/*.test.ts\"",
     "format": "prettier --write assets",
-    "format:check": "prettier --check assets"
+    "format:check": "prettier --check assets",
+    "audit": "npm audit"
   },
   "devDependencies": {
     "@types/node": "24.19.4",

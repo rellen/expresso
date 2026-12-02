@@ -19,7 +19,8 @@ The jobs run in parallel on Linux, so the slowest of them gives their time:
   MathML of a formula in Node. See
   `graph-tools.md`.
 - `dependency`: the dependency test.
-- `presenter`: `npm run check`, `npm run lint`, `npm run format:check` and `npm test`.
+- `presenter`: `npm run check`, `npm run lint`, `npm run format:check`, `npm test` and
+  `npm run audit`.
 - `gifs`: `mix expresso.gifs`, the GIFs and the stills of the example decks. The artifact
   `gifs` holds them.
 - `binary`: the binary for Linux and the release tests, in two jobs. The job
@@ -29,7 +30,7 @@ The jobs run in parallel on Linux, so the slowest of them gives their time:
   the workflow" below tells. `.github/actions/setup-playwright` installs the headless
   Chromium, because one release test exports a deck with `--pdf`, `--png` and `--card`.
 
-Together they run each tool of `mix check`, with the four npm commands, the browser tests,
+Together they run each tool of `mix check`, with the five npm commands, the browser tests,
 the tests of the graph tools and the release tests. They make and test the binary for `linux_x86` and `linux_arm`. No job
 makes a binary for macOS.
 

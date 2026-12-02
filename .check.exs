@@ -24,6 +24,10 @@ burrito_target =
     # The security advisories and the retirements of the dependencies on Hex.
     {:hex_audit, "mix hex.audit"},
 
+    # The security advisories of the npm packages in `package-lock.json`, such
+    # as Pele and Temml, which Node runs when a deck renders.
+    {:npm_audit, "npm run audit"},
+
     # The links to the rules of the dependencies at the end of `CLAUDE.md`.
     # The tool fails when `mix usage_rules.sync` would change the file, such
     # as after a new dependency with a file `usage-rules.md`.

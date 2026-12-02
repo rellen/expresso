@@ -75,6 +75,30 @@ The job `lint` and the daily workflow use `mix deps.get --check-locked`. It fail
 `mix.lock` does not agree with `mix.exs`. Run `mix deps.get` on your machine, and commit
 the new lockfile.
 
+## Audit of the npm packages
+
+`npm run audit` runs `npm audit`, which fails for a package of `package-lock.json` with a
+security advisory. It reads only the lockfile, and it writes no file. Node runs Pele and
+Temml from `priv/` when a deck renders, and the tests use Playwright. `mix hex.audit` does
+not read these packages.
+
+The audit covers the development dependencies too, so an advisory against a tool of the
+tests also fails the check. The job `presenter` runs the audit for each pull request.
+The daily workflow `.github/workflows/audit.yml` runs it on `main` in the job `npm`. That
+job reads the version of Node from `.tool-versions`.
+
+For an advisory, do these steps:
+
+1. Read the advisory with `npm audit`, and find the fixed version on its page.
+2. Change the version in `package.json`, and run `npm install`. For a package that a
+   different package needs, run `npm audit fix`, which changes `package-lock.json`.
+3. If the package is Pele or Temml, copy the new version into `priv/` as
+   `graph-tools.md` tells.
+4. Run the checks, and commit `package.json` and `package-lock.json`.
+
+If no fixed version exists, or the advisory does not apply, tell the maintainer. `npm audit`
+has no list of advisories to ignore.
+
 ## Dependency updates
 
 `.github/dependabot.yml` tells Dependabot to open pull requests each week for three kinds

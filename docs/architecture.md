@@ -3483,8 +3483,8 @@ The commands are:
 - `mix check` runs the curated tools of `ex_check`. These include the compiler, the
   formatter, Credo, Doctor, Dialyzer, Sobelow and ExUnit. `.check.exs` gives the
   configuration. It makes a compiler warning an error, and it lets Sobelow read the skip
-  comments. It also runs `mix hex.audit` and the browser tests, and it makes the binary for
-  the target of the computer and runs the release tests.
+  comments. It also runs `mix hex.audit`, `npm run audit` and the browser tests, and it
+  makes the binary for the target of the computer and runs the release tests.
 - `mix expresso.gifs` records the GIFs and the stills of the example decks. The task,
   `Expresso.Recorder` and `Expresso.Gif` are in `tools/`, which only dev and test
   compile. `docs/development/gifs.md` gives the details.
