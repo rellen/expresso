@@ -74,7 +74,8 @@ of a chart that comes later.
 An element counts only when no element inside it goes past the same edge. Thus the report
 names the innermost element: a formula in a column, and not the column.
 
-The check gives each problem one time, at the first step that has it.
+The check gives each problem one time, at the first step that has it. Two elements with the
+same name give two problems, such as two arrows that go past the right edge.
 
 ## Report
 

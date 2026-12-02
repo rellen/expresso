@@ -197,11 +197,16 @@ function kind(element: Element): string {
   ).replace("-", " ");
 }
 
-// The name of an element for the report. The content of an element takes the
-// name of its element. An image gives its alt text, and a diagram gives the
-// title of its SVG.
+// The element that the report names. The content of an element takes its
+// element.
+function named(measured: Element): Element {
+  return measured.closest(ELEMENTS) ?? measured;
+}
+
+// The name of an element for the report. An image gives its alt text, and a
+// diagram gives the title of its SVG.
 function name(measured: Element): string {
-  const element = measured.closest(ELEMENTS) ?? measured;
+  const element = named(measured);
   const image = element.querySelector("img");
   if (image !== null) {
     return label(kind(element), image.alt);
@@ -298,7 +303,12 @@ function extent(element: Element): Box | null {
 // counts only when no element inside it goes past the same edge, so the
 // report names the innermost element. The height of a line comes from
 // `offsetHeight`, which does not change when an `on` entity turns the code.
-function measure(slide: HTMLElement, number: number, step: number): Problem[] {
+// Each problem comes with the element that the report names.
+function measure(
+  slide: HTMLElement,
+  number: number,
+  step: number,
+): [Element, Problem][] {
   const area: Box = {
     left: 0,
     top: 0,
@@ -314,7 +324,7 @@ function measure(slide: HTMLElement, number: number, step: number): Problem[] {
       outside.set(element, found);
     }
   }
-  const problems: Problem[] = [];
+  const problems: [Element, Problem][] = [];
   for (const [element, { edge, amount }] of outside) {
     const inner = Array.from(outside).some(
       ([other, found]) =>
@@ -322,12 +332,10 @@ function measure(slide: HTMLElement, number: number, step: number): Problem[] {
     );
     if (!inner) {
       const problem = { kind: "outside", edge, amount } as const;
-      problems.push({
-        slide: number,
-        step,
-        ...problem,
-        element: name(element),
-      });
+      problems.push([
+        named(element),
+        { slide: number, step, ...problem, element: name(element) },
+      ]);
     }
   }
   // A code element with `wrap` breaks its long lines on purpose.
@@ -342,29 +350,35 @@ function measure(slide: HTMLElement, number: number, step: number): Problem[] {
       .map((line) => (line as HTMLElement).offsetHeight);
     const amount = broken(heights, lineHeight);
     if (amount > 0) {
-      problems.push({
-        slide: number,
-        step,
-        kind: "wrap",
-        edge: null,
-        amount,
-        element: name(code),
-      });
+      problems.push([
+        named(code),
+        {
+          slide: number,
+          step,
+          kind: "wrap",
+          edge: null,
+          amount,
+          element: name(code),
+        },
+      ]);
     }
   }
   const limit = legible(window.innerHeight);
   for (const svg of Array.from(slide.querySelectorAll(SCALED)).filter(shown)) {
     const amount = smallest(sizes(svg), limit);
     if (amount !== null) {
-      problems.push({
-        slide: number,
-        step,
-        kind: "small",
-        edge: null,
-        amount,
-        limit,
-        element: scaledName(svg),
-      });
+      problems.push([
+        named(svg),
+        {
+          slide: number,
+          step,
+          kind: "small",
+          edge: null,
+          amount,
+          limit,
+          element: scaledName(svg),
+        },
+      ]);
     }
   }
   return problems;
@@ -428,22 +442,22 @@ function scaledName(svg: Element): string {
   return name(svg);
 }
 
-// Keep the first step of each problem. Two problems are the same problem when
-// they have the slide, the kind, the edge and the element.
-export function first(problems: readonly Problem[]): Problem[] {
-  const kept = new Map<string, Problem>();
-  for (const problem of problems) {
-    const key = [
-      problem.slide,
-      problem.kind,
-      problem.edge,
-      problem.element,
-    ].join("|");
-    if (!kept.has(key)) {
-      kept.set(key, problem);
+// Keep the first step of each problem. Each problem comes with its element.
+// Two problems are the same problem when they have the element, the slide,
+// the kind and the edge. Two elements with the same name stay two problems.
+export function first<K>(found: readonly (readonly [K, Problem])[]): Problem[] {
+  const keys = new Map<K, Set<string>>();
+  const kept: Problem[] = [];
+  for (const [element, problem] of found) {
+    const key = [problem.slide, problem.kind, problem.edge].join("|");
+    const known = keys.get(element) ?? new Set<string>();
+    if (!known.has(key)) {
+      known.add(key);
+      keys.set(element, known);
+      kept.push(problem);
     }
   }
-  return Array.from(kept.values());
+  return kept;
 }
 
 // Show each step with `show`, and measure the slide of the step. `steps`
@@ -456,7 +470,7 @@ export function audit(
   const root = document.documentElement.style;
   root.setProperty("--dur", "0s");
   root.setProperty("--motion", "0");
-  const problems: Problem[] = [];
+  const problems: [Element, Problem][] = [];
   try {
     steps.forEach(({ slide, step }, index) => {
       show(index);

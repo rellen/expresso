@@ -204,9 +204,32 @@ test("sentence tells the slide, the step and the problem", () => {
 test("first keeps the first step of each problem", () => {
   const later = { ...outside, step: 4, amount: 130 };
   const other = { ...outside, edge: "bottom" as const };
-  assert.deepEqual(first([outside, later, wrap, other]), [
-    outside,
-    wrap,
-    other,
-  ]);
+  assert.deepEqual(
+    first([
+      ["math", outside],
+      ["math", later],
+      ["code", wrap],
+      ["math", other],
+    ]),
+    [outside, wrap, other],
+  );
+});
+
+test("first keeps the problems of two elements with the same name", () => {
+  const arrow: Problem = {
+    slide: 3,
+    step: 1,
+    kind: "outside",
+    edge: "right",
+    amount: 40,
+    element: label("shape", ""),
+  };
+  const far = { ...arrow, amount: 220 };
+  assert.deepEqual(
+    first([
+      [{}, arrow],
+      [{}, far],
+    ]),
+    [arrow, far],
+  );
 });

@@ -3406,7 +3406,8 @@ gives what it finds. These are the reasons for its design:
   measures the text of an earlier step, such as `0` for a stat that counts.
 - **It measures each step.** An `on` entity can move an element past an edge at one step
   only. A hidden element keeps its space, so most problems show at each step. The report
-  gives each problem at its first step only.
+  gives each problem at its first step only. A problem of one element is one problem, and
+  two elements with the same name, such as two arrows, give two problems.
 - **It names the innermost element.** A formula that is too wide also makes its column
   and its `columns` element too wide. The innermost element is the one to correct.
 - **It reads `offsetHeight` for a line of code.** An `on` entity can turn a code element,
