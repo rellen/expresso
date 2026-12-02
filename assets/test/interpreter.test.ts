@@ -2,7 +2,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   border,
-  follow,
   fromHash,
   helpMode,
   prevented,
@@ -10,58 +9,11 @@ import {
   toHash,
   transition,
 } from "../src/interpreter.ts";
-import type { Event, Result } from "../src/interpreter.ts";
-import type { Deck } from "../src/deck.ts";
-import type { Command, Program, Region } from "../src/program.ts";
+import type { Command } from "../src/program.ts";
 import type { State } from "../src/state.ts";
-import { load, raw, stateOf } from "./fixtures.ts";
+import { apply, load, raw, stateOf } from "./fixtures.ts";
 import { at, deckOf } from "./decks.ts";
 import { nth } from "./nth.ts";
-
-// One event of the fixture file, through the functions that `main.ts` calls
-// for it.
-function apply(
-  program: Program,
-  deck: Deck,
-  state: State,
-  event: unknown[],
-): Result {
-  const [kind, first, second, third] = event;
-  switch (kind) {
-    case "key":
-      return run(program, deck, state, { kind: "key", key: first as string });
-    case "click": {
-      const input: Event = {
-        kind: "click",
-        region: first as Region,
-        element: second as Command[] | null,
-      };
-      return run(program, deck, state, input);
-    }
-    case "swipe":
-      return run(program, deck, state, {
-        kind: "swipe",
-        direction: first as "left" | "right",
-      });
-    case "hash":
-      return {
-        state: fromHash(program, state, first as string, deck),
-        effects: [],
-      };
-    case "message": {
-      const data = {
-        expresso: "position",
-        slide: first,
-        step: second,
-        fields: third,
-        scheme: null,
-        time: 1,
-      };
-      return { state: follow(program, state, data, deck), effects: [] };
-    }
-  }
-  throw new Error(`An unknown event: ${String(kind)}`);
-}
 
 test("the TypeScript interpreter returns the result of the Elixir interpreter for each event of the fixtures", () => {
   let events = 0;

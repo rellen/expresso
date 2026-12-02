@@ -1,7 +1,8 @@
 defmodule Expresso.Presenter.InterpreterPropertyTest do
-  # This module holds the properties of `assets/test/state_property.test.ts`, for
-  # the model in Elixir. The properties of `accepts`, `stamp`, `side` and `swipe`
-  # stay in TypeScript only, because the model does not hold that code.
+  # This module holds the properties of the Elixir interpreter.
+  # `assets/test/interpreter_property.test.ts` runs some of them on the TypeScript
+  # interpreter. The properties of `accepts`, `stamp`, `side` and `swipe` stay in
+  # TypeScript only, because the model does not hold that code.
   use ExUnit.Case, async: true
   use ExUnitProperties
 

@@ -2673,6 +2673,7 @@ only. Only this module uses the DSL, and a deck cannot change the keys. The Type
 interpreter must return the result of the Elixir interpreter.
 `assets/test/interpreter.test.ts` runs the fixtures of the Elixir interpreter, and
 `docs/development/presenter-script.md` tells how to write them again.
+`assets/test/interpreter_property.test.ts` runs random events on the fixture decks.
 `docs/research/elixir-presenter-report.md` gives the reason for the design.
 
 The script trusts the program, because the renderer writes the program and the script

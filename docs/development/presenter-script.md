@@ -33,6 +33,9 @@ run its type check and its lint.
   `Expresso.Assets` gave a reference.
 - `assets/test/interpreter.test.ts` — the test that runs the fixtures of the Elixir
   interpreter. "Fixtures of the interpreter" below tells how to write them again.
+- `assets/test/interpreter_property.test.ts` — the property tests of the TypeScript
+  interpreter. They run random events on the fixture decks, and they make sure that each
+  state stays inside the deck.
 - `assets/test/validate.ts` — examines a program of the presenter and a list of the
   steps with the decoders of `schema.ts`. `assets/test/program.test.ts` and
   `assets/test/deck.test.ts` run it on each program and each list of the fixture file.
@@ -108,19 +111,20 @@ code. Each property of the presenter script gets `RUNS`, which is 500, as
 `config/config.exs` gives each property of `stream_data`. Thus a property gets the same
 number of runs in the two languages.
 
-Two files hold the properties of the presenter script:
+Three files hold the properties of the presenter script:
 
 - `assets/test/state_property.test.ts` generates times, stamps, the positions of clicks and
   the distances of swipes.
 - `assets/test/speaker_property.test.ts` generates the times of the speaker view and the
   values of its address parameters.
+- `assets/test/interpreter_property.test.ts` generates a sequence of 0 to 60 keys, clicks,
+  swipes, fragments and messages on each fixture deck.
 
-No property of the presenter script generates a sequence of events. The properties of the
-keys, the clicks and the messages are in
-`test/expresso/presenter/interpreter_property_test.exs`, and they test the Elixir
-interpreter. The TypeScript interpreter gets fixed events from the
-[fixtures of the interpreter](#fixtures-of-the-interpreter). For each event, it must return
-the result of the Elixir interpreter.
+An array of events gets `size: "max"`, because `fast-check` makes approximately 10 items or
+fewer without it. `test/expresso/presenter/interpreter_property_test.exs` holds the same
+properties and more for the Elixir interpreter. The TypeScript interpreter also gets fixed
+events from the [fixtures of the interpreter](#fixtures-of-the-interpreter). For each event,
+it must return the result of the Elixir interpreter.
 
 When a property fails, `fast-check` gives a `seed` and a `path`. Give both to `fc.assert`
 as parameters to get the same value again.

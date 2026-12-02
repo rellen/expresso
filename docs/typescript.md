@@ -294,8 +294,8 @@ bytes:
 The libraries give two useful things: the properties of the functional style, and strict
 types. The project gets both at no cost to the bundle:
 
-- `fast-check` is a development dependency, and it tests the properties of `state.ts` and
-  `speaker.ts`.
+- `fast-check` is a development dependency, and it tests the properties of `state.ts`,
+  `speaker.ts` and `interpreter.ts`.
 - `assets/tsconfig.json` has more strict options, and the types of `state.ts` are
   readonly.
 - The switches of the actions are exhaustive, so a new action is an error of the type

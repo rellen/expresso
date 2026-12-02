@@ -7,8 +7,10 @@
 import { readFileSync } from "node:fs";
 import { parse as parseDeck } from "../src/deck.ts";
 import type { Deck } from "../src/deck.ts";
+import { follow, fromHash, run } from "../src/interpreter.ts";
+import type { Event, Result } from "../src/interpreter.ts";
 import { parse as parseProgram } from "../src/program.ts";
-import type { Program } from "../src/program.ts";
+import type { Command, Program, Region } from "../src/program.ts";
 import type { State } from "../src/state.ts";
 
 type Raw = {
@@ -70,4 +72,49 @@ export function stateOf(values: readonly unknown[]): State {
   return Object.fromEntries(
     raw.fields.map((field, index) => [field, values[index]]),
   ) as State;
+}
+
+// One event of the fixture file, through the functions that `main.ts` calls
+// for it.
+export function apply(
+  program: Program,
+  deck: Deck,
+  state: State,
+  event: readonly unknown[],
+): Result {
+  const [kind, first, second, third] = event;
+  switch (kind) {
+    case "key":
+      return run(program, deck, state, { kind: "key", key: first as string });
+    case "click": {
+      const input: Event = {
+        kind: "click",
+        region: first as Region,
+        element: second as Command[] | null,
+      };
+      return run(program, deck, state, input);
+    }
+    case "swipe":
+      return run(program, deck, state, {
+        kind: "swipe",
+        direction: first as "left" | "right",
+      });
+    case "hash":
+      return {
+        state: fromHash(program, state, first as string, deck),
+        effects: [],
+      };
+    case "message": {
+      const data = {
+        expresso: "position",
+        slide: first,
+        step: second,
+        fields: third,
+        scheme: null,
+        time: 1,
+      };
+      return { state: follow(program, state, data, deck), effects: [] };
+    }
+  }
+  throw new Error(`An unknown event: ${String(kind)}`);
 }
