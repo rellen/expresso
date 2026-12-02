@@ -237,7 +237,9 @@ let state: State = {
 
 // The other window. The speaker view gets it from `window.opener`, and the
 // present view gets it from `window.open`.
-let partner: Window | null = isSpeaker ? window.opener : null;
+let partner: Window | null = isSpeaker
+  ? (window.opener as Window | null)
+  : null;
 
 // The target origin of each message to the other window. A page of a
 // different site can load into that window, and it then gets no message. A
@@ -1245,7 +1247,7 @@ function opened(source: Window | null): boolean {
 // partner, and the next message of the speaker view makes the connection
 // again. The present view answers a request of the speaker view with its full
 // state and its own time.
-window.addEventListener("message", (event: MessageEvent) => {
+window.addEventListener("message", (event: MessageEvent<unknown>) => {
   const source = event.source as Window | null;
   // A page of a different site in the other window keeps the identity of
   // that window, so the source alone does not identify the other window.

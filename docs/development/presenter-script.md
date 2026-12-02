@@ -148,6 +148,26 @@ error. A promise whose error is not important gets `void`, with a comment that t
 `main.ts` writes an error of the layout check to the console, as the check writes each
 problem.
 
+An override for `assets/src/**` also turns on the five rules that refuse a value of type
+`any` with no guard:
+
+- `typescript/no-unsafe-argument`
+- `typescript/no-unsafe-assignment`
+- `typescript/no-unsafe-call`
+- `typescript/no-unsafe-member-access`
+- `typescript/no-unsafe-return`
+
+A message from the other window, `window.opener`, and `JSON.parse` of the storage or of
+the address have the type `any`. The script must examine such a value before it reads a
+field. The handler of the messages takes a `MessageEvent<unknown>`, so `tsc` also refuses a
+read of `event.data` with no type guard, such as `isRequest` of `state.ts`.
+
+`deck.ts`, `program.ts`, `chart.ts`, `embed.ts`, `media.ts` and the line of `window.opener`
+in `main.ts` trust a value. They read the JSON text that the renderer writes, or the window
+that opened the speaker view.
+Each gives its value a type with an explicit `as` assertion. Give a new trusted value an
+assertion in the same way. Give a value from a different source a decoder or a type guard.
+
 These are the reasons for the choice of the tools:
 
 - **oxlint, and not ESLint.** The rules that need the types come from `tsgolint`, which

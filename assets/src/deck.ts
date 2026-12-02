@@ -48,7 +48,7 @@ export function fromWritten({ steps, slides, duration_ms }: WrittenDeck): Deck {
 
 // Read the JSON text of the list.
 export function parse(text: string): Deck {
-  return fromWritten(JSON.parse(text));
+  return fromWritten(JSON.parse(text) as WrittenDeck);
 }
 
 // The index of a slide and a step in `steps`, or undefined for a slide or a
