@@ -63,7 +63,7 @@ apply:
 
 | Event | Effect on the clock |
 | --- | --- |
-| A different step shows, from the clock or from a key | The time of the new step starts from zero. |
+| A different step shows, from the clock or from a key | The time of the new step starts from zero. After a move of the clock, the time starts when the step before it ended, so the steps keep their pace. |
 | The key `a` | The clock stops, in the two windows. The step waits. A second `a` starts the clock, and the step continues its time. |
 | A black screen or a white screen | The clock stops until the slide shows again. |
 | The handout view of the present view | The clock stops until the present view shows again. |

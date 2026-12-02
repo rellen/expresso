@@ -86,6 +86,12 @@ The code follows the plan, with these changes:
    `{:advance, milliseconds}` moved the clock for the timer of the speaker view. It now
    also waits for a different step in the present view, and it takes the frames of the
    change.
+6. **The next step starts its time when the step before it ended.** Issue #664 found
+   this defect. A look at the clock sees the end of a step up to 250 milliseconds late.
+   The next step started its time at that look, so each step showed longer, and a
+   PechaKucha talk ended some seconds late. `ended` in `advance.ts` now returns the end
+   of the step. A delay of 250 milliseconds or more, such as from a clip or from a
+   stopped window, does not count, and the next step starts its time at the move.
 
 `docs/reference/advance-option.md` gives the options, and
 `docs/how-to/run-a-deck-by-time.md` gives the steps.

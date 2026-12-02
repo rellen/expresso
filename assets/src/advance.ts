@@ -89,6 +89,19 @@ export function left(
   return Math.max(0, entry.advance - used(clock, now));
 }
 
+// The time in milliseconds between two looks of the present view at the
+// clock.
+export const LOOK = 250;
+
+// The start of the next step after the clock ended a step. A look sees the
+// end up to one look late, so the next step starts at the end of the step,
+// and the steps do not get longer. A longer delay, such as from a clip or a
+// stopped window, gives a start at `now`.
+export function ended(clock: Clock, entry: Entry, now: number): number {
+  const late = used(clock, now) - (entry.advance ?? 0);
+  return late > 0 && late < LOOK ? now - late : now;
+}
+
 // Tell if the time of the step ended while the clock runs.
 export function due(
   clock: Clock,

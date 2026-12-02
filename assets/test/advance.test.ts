@@ -1,8 +1,18 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { due, left, runs, start, text, update, used } from "../src/advance.ts";
+import {
+  due,
+  ended,
+  left,
+  runs,
+  start,
+  text,
+  update,
+  used,
+} from "../src/advance.ts";
 import { deckOf } from "./decks.ts";
 import { load } from "./fixtures.ts";
+import { nth } from "./nth.ts";
 
 const state = load("1,2").program.state;
 
@@ -123,6 +133,21 @@ test("due is false while the clock does not run, and for a step that waits for a
   assert.equal(due(stopped, deck.steps[1], 9000), false);
   assert.equal(due(start(0, true, 0), deck.steps[0], 99_000), false);
   assert.equal(due(start(3, true, 0), deck.steps[3], 99_000), false);
+});
+
+test("ended returns the end of a step that a look saw late", () => {
+  const clock = start(1, true, 1000);
+
+  assert.equal(ended(clock, nth(deck.steps, 1), 6000), 6000);
+  assert.equal(ended(clock, nth(deck.steps, 1), 6010), 6000);
+  assert.equal(ended(clock, nth(deck.steps, 1), 6249), 6000);
+});
+
+test("ended returns the time of the move for a delay of one look or more", () => {
+  const clock = start(1, true, 1000);
+
+  assert.equal(ended(clock, nth(deck.steps, 1), 6250), 6250);
+  assert.equal(ended(clock, nth(deck.steps, 1), 11_000), 11_000);
 });
 
 test("text gives the time left, up to the next full second", () => {

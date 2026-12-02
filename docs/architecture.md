@@ -2840,7 +2840,8 @@ The tables do not give these rules:
   false in the present view or in the speaker view. The present view calls `advance` four
   times each second. When the time of the step ended, and no video or sound of the slide
   plays, the function goes to the `next` of the entry with `fromHash`, as a fragment of
-  the address does. The speaker view writes the time left into the element
+  the address does. `ended` in `advance.ts` returns the time when the step ended, and
+  the clock of the next step starts at that time. The speaker view writes the time left into the element
   `speaker-advance`. `docs/timed-advance.md` gives the design.
 
 ### List of keys

@@ -128,6 +128,8 @@ import { measure } from "./background.ts";
 import { clock, left, pace, talkLength } from "./speaker.ts";
 import {
   due,
+  ended,
+  LOOK,
   left as stepTime,
   runs,
   start as startClock,
@@ -300,17 +302,24 @@ function tick(): void {
 // moves. The move is the move of a fragment of the address, so it gives each
 // field of the option `reset` its first value, as each change of the step
 // does. A step does not end while a video or a sound of its slide plays, so
-// a clip that is longer than the time of its step plays to its end.
+// a clip that is longer than the time of its step plays to its end. The next
+// step starts its time when the step ended, so a late look adds no time.
 function advance(): void {
   const entry = current(state, deck);
   const next = entry?.next == null ? undefined : deck.steps[entry.next];
+  const now = Date.now();
   if (
     entry !== undefined &&
     next !== undefined &&
-    due(stepClock, entry, Date.now()) &&
+    due(stepClock, entry, now) &&
     !mediaPlays(entry.slide)
   ) {
-    show(fromHash(program, state, `#${next.slide}.${next.step}`, deck));
+    const at = ended(stepClock, entry, now);
+    show(
+      fromHash(program, state, `#${next.slide}.${next.step}`, deck),
+      true,
+      at,
+    );
   }
 }
 
@@ -352,8 +361,9 @@ function morphs(before: State, after: State): Pair[] {
 // message holds only the position, the fields of the option `sync` and the
 // variant of the theme. A change to other data, such as the overview, sends no
 // message. The state of the address at the load shows at once, with no
-// transition and no text in the live region.
-function show(changed: State, local = true): void {
+// transition and no text in the live region. `at` is the time for the clock
+// of the steps.
+function show(changed: State, local = true, at = Date.now()): void {
   if (changed === state) {
     return;
   }
@@ -365,7 +375,7 @@ function show(changed: State, local = true): void {
   const change = loaded ? transition(state, changed, deck) : null;
   const pairs = change === null ? [] : morphs(state, changed);
   state = changed;
-  stepClock = updateClock(stepClock, state.index, runs(state), Date.now());
+  stepClock = updateClock(stepClock, state.index, runs(state), at);
   if (moved) {
     times = moveTimes(times, state.index, Date.now());
   }
@@ -541,7 +551,7 @@ if (
   !parameters.has("check") &&
   deck.steps.some((step) => step.advance !== null)
 ) {
-  setInterval(advance, 250);
+  setInterval(advance, LOOK);
 }
 
 // The first application of the state gives the progress bar its width. The
