@@ -6,7 +6,7 @@ deck in a browser. Each topic has a page in `docs/development/`:
 | Page | Topic |
 | --- | --- |
 | [The toolchain](development/toolchain.md) | The versions of the tools, on your machine and in a Claude Code session on the web |
-| [The checks](development/checks.md) | Each command of `mix check`, what it needs, and flaky tests |
+| [The checks](development/checks.md) | Each command of `mix check`, what it needs, the warnings that make `mix test` fail, and flaky tests |
 | [The unit tests](development/unit-tests.md) | Property tests, and the HTML of a deck in a unit test |
 | [The browser tests](development/browser-tests.md) | The tests in Chromium, and how to look at a deck in a browser |
 | [The graph tools](development/graph-tools.md) | Graphviz and D2 for the diagrams from the source of a graph, and their tests |

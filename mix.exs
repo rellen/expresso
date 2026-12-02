@@ -11,10 +11,8 @@ defmodule Expresso.MixProject do
       elixirc_paths: elixirc_paths(Mix.env()),
       deps: deps(),
       releases: releases(),
-      # MDEx has `runtime: false`, so it is not an application of Expresso.
-      # The compiler then writes a warning for a call to it, and Dialyzer does
-      # not know it. `Expresso.Notes` makes sure that MDEx is available.
-      elixirc_options: [no_warn_undefined: [MDEx]],
+      aliases: aliases(),
+      elixirc_options: elixirc_options(Mix.env()),
       dialyzer: [plt_core_path: "_build/#{Mix.env()}", plt_add_apps: [:mix, :mdex]],
       docs: docs(),
       usage_rules: usage_rules()
@@ -159,6 +157,17 @@ defmodule Expresso.MixProject do
   defp elixirc_paths(:test), do: ["lib", "tools", "test/support"]
   defp elixirc_paths(:dev), do: ["lib", "tools"]
   defp elixirc_paths(_env), do: ["lib"]
+
+  # MDEx has `runtime: false`, so it is not an application of Expresso.
+  # The compiler then writes a warning for a call to it, and Dialyzer does
+  # not know it. `Expresso.Notes` makes sure that MDEx is available.
+  #
+  # A warning of the compiler makes `mix test` fail. See "Warnings in
+  # `mix test`" in `docs/development/checks.md`.
+  defp elixirc_options(:test), do: [warnings_as_errors: true] ++ elixirc_options(:dev)
+  defp elixirc_options(_env), do: [no_warn_undefined: [MDEx]]
+
+  defp aliases, do: [test: "test --warnings-as-errors"]
 
   # Run `mix help compile.app` to read about applications.
   def application do
