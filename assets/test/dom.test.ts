@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { apply, deck } from "../src/dom.ts";
+import { apply, deck, mediaPlays } from "../src/dom.ts";
 import type { Deck } from "../src/deck.ts";
 import type { State, View } from "../src/state.ts";
 import { at as atIn, deckOf, json } from "./decks.ts";
@@ -26,7 +26,11 @@ type FakeElement = {
   // The attributes with no value that `toggleAttribute` wrote.
   flags?: Set<string>;
   toggleAttribute?: (name: string, on: boolean) => void;
+  querySelectorAll?: (selector: string) => FakeMedium[];
 };
+
+// The parts of a video or of a sound that `mediaPlays` reads.
+type FakeMedium = { paused: boolean; ended: boolean; loop: boolean };
 
 type FakeDocument = {
   body: FakeBody;
@@ -232,4 +236,41 @@ test("apply writes the part of the deck before the current step into --fraction"
   const empty = fakeDocument([]);
   apply({ ...at(list, 1, 1), index: 0 }, deckOf([]), program);
   assert.equal(empty.body.style.properties["--fraction"], "0");
+});
+
+// A document whose slide 1 holds the media, for `mediaPlays`.
+function slideWith(media: FakeMedium[]): void {
+  const doc = fakeDocument([1]);
+  nth(doc.slides, 0).querySelectorAll = (selector) =>
+    selector === "video, audio" ? media : [];
+}
+
+const playing: FakeMedium = { paused: false, ended: false, loop: false };
+
+test("mediaPlays is true while a medium of the slide plays", () => {
+  slideWith([playing]);
+
+  assert.equal(mediaPlays(1), true);
+});
+
+test("mediaPlays is false for a medium that is paused or that ended", () => {
+  slideWith([
+    { ...playing, paused: true },
+    { ...playing, ended: true },
+  ]);
+
+  assert.equal(mediaPlays(1), false);
+});
+
+test("mediaPlays is false for a medium with the loop option", () => {
+  slideWith([{ ...playing, loop: true }]);
+
+  assert.equal(mediaPlays(1), false);
+});
+
+test("mediaPlays is false for a slide with no medium or no section", () => {
+  slideWith([]);
+
+  assert.equal(mediaPlays(1), false);
+  assert.equal(mediaPlays(2), false);
 });
