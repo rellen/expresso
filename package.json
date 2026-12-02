@@ -1,6 +1,7 @@
 {
   "name": "expresso-assets",
   "private": true,
+  "type": "module",
   "description": "The tools for the presenter script. mix compile does not need them.",
   "scripts": {
     "check": "tsc -p assets && tsc -p assets/test",

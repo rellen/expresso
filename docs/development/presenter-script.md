@@ -116,6 +116,12 @@ Node runs the test files with no build step. Node 24 reads a `.ts` file
 directly when the file uses only erasable syntax, and `erasableSyntaxOnly` in
 `tsconfig.json` makes the compiler refuse other syntax.
 
+`package.json` gives `"type": "module"`. Thus Node reads each `.ts` file as an ES module
+at once. Without the field, Node parses each file two times and writes a
+`MODULE_TYPELESS_PACKAGE_JSON` warning for it. `assets/test/module_type.test.ts` makes
+sure that Node writes no such warning. `priv/pele`, `priv/temml` and Playwright have their
+own `package.json`, so the field does not change them.
+
 `assets/tsconfig.json` has more options than the plan of `docs/typescript.md` gives.
 `isolatedModules` and `verbatimModuleSyntax` refuse syntax that esbuild cannot compile one
 file at a time. These options refuse code that is unused, unreachable or incomplete:
