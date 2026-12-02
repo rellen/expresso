@@ -870,23 +870,28 @@ function ignores(event: MouseEvent): boolean {
   if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) {
     return true;
   }
-  const target = event.target as Element | null;
-  // A click inside the list of keys goes to the browser. A click on its
-  // backdrop has the dialog itself as its target, and it closes the list.
+  if (browserTarget(event.target as Element | null)) {
+    return true;
+  }
+  return window.getSelection?.()?.isCollapsed === false;
+}
+
+// True for a target whose click or swipe goes to the browser: an element
+// inside the list of keys, the table of the times or an interactive element.
+function browserTarget(target: Element | null): boolean {
+  // The backdrop of the list of keys has the dialog itself as its target, and
+  // a click or a swipe there closes the list.
   const list = target?.closest?.("#help");
   if (list && list !== target) {
     return true;
   }
-  // A click in the table of the times selects its text, and a click on its
-  // backdrop closes it. The two do not change the step.
+  // A click in the table of the times selects its text, and a swipe scrolls
+  // its lines. The two do not change the step.
   if (target?.closest?.("#times")) {
     return true;
   }
   const interactive = target?.closest?.(INTERACTIVE);
-  if (interactive && !interactive.matches(LINK)) {
-    return true;
-  }
-  return window.getSelection?.()?.isCollapsed === false;
+  return interactive != null && !interactive.matches(LINK);
 }
 
 // The commands of the nearest element under a click that holds commands, or
@@ -1159,7 +1164,8 @@ document.addEventListener("click", (event: MouseEvent) => {
 });
 
 // The start of a movement of one finger, or null. A second finger, as for a
-// zoom, stops the swipe.
+// zoom, stops the swipe. A movement that starts on a target of the browser,
+// such as a slider or the lines of the table of the times, is not a swipe.
 let touched: { x: number; y: number } | null = null;
 
 document.addEventListener(
@@ -1167,7 +1173,9 @@ document.addEventListener(
   (event: TouchEvent) => {
     const finger = event.touches[0];
     touched =
-      event.touches.length === 1 && finger !== undefined
+      event.touches.length === 1 &&
+      finger !== undefined &&
+      !browserTarget(event.target as Element | null)
         ? { x: finger.clientX, y: finger.clientY }
         : null;
   },

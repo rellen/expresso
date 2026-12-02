@@ -70,7 +70,9 @@ A presentation remote sends `Page Down` and `Page Up`, so it works with the deck
 
 A click or a tap on the right two thirds of the window goes to the next step. A click or a
 tap on the left third goes to the previous step. On a touch screen, swipe left for the next
-step. Swipe right for the previous step. A click on a link of the `goto` option goes to its
+step. Swipe right for the previous step. A swipe does not change the step when it starts
+on a button, a form field, a video or an audio element. The same rule applies to a link,
+but not to a link of the `goto` option. A click on a link of the `goto` option goes to its
 slide and step. A click on another link goes to the link. While the laser pointer or the
 drawing is on, a click on a link does not go to the link.
 

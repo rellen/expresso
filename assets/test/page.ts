@@ -196,8 +196,10 @@ export type FakePage = {
   // Give one click to `main.ts`. The result tells if `main.ts` stopped the
   // default operation of the browser, such as the address of a link.
   click: (click: number | Click) => boolean;
-  // Give a movement of one finger from `start` to `end` to `main.ts`.
-  swipe: (start: Point, end: Point) => void;
+  // Give a movement of one finger from `start` to `end` to `main.ts`. The
+  // movement starts on an element that `closest` finds for the selector
+  // `inside`, or on no element.
+  swipe: (start: Point, end: Point, inside?: string) => void;
   // The text of the selection of the page.
   selection: string;
   // True while the document is in full screen.
@@ -675,8 +677,14 @@ export function fakePage(
       });
       return stopped;
     },
-    swipe: (start, end) => {
-      call("touchstart", { touches: [touch(start)] });
+    swipe: (start, end, inside) => {
+      const target = {
+        closest: (selector: string) =>
+          inside !== undefined && selector.includes(inside)
+            ? { matches: () => false }
+            : null,
+      };
+      call("touchstart", { touches: [touch(start)], target });
       call("touchend", { touches: [], changedTouches: [touch(end)] });
     },
     selection: "",

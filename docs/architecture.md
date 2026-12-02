@@ -2900,6 +2900,11 @@ cases:
 - it is on a link, a button or a form field. A link of the `goto` option is not such a
   link, and the next section gives its rules.
 
+A click inside the list of keys or inside the table of the times also goes to the browser.
+`browserTarget` in `main.ts` holds this rule for the target. A swipe that starts on such a
+target goes to the browser too. Thus a swipe on a video or on the lines of the table does
+not change the step. Chrome sends no touch event for a drag on the controls of a video.
+
 A touch screen has no key `m`, so the present view has the button of the menu,
 `button#menu-button`, in its top right corner. The style sheet shows it only with
 `(pointer: coarse)`, and not on a black screen, in the overview, in the other views or on
