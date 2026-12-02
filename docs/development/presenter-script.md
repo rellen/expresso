@@ -232,8 +232,8 @@ These are the reasons for the choice of the tools:
 - **oxlint, and not ESLint.** The rules that need the types come from `tsgolint`, which
   is built on TypeScript 7.0.2, the version of `package.json`. `typescript-eslint` does not
   support TypeScript 7, because TypeScript 7.0 has no programmatic API. The version of
-  `oxlint-tsgolint` follows the version of TypeScript: 7.0.2003 is the fourth release for
-  TypeScript 7.0.2. Change the two versions together.
+  `oxlint-tsgolint` follows the version of TypeScript, and `package.json` gives the two
+  versions. Change the two versions together.
 - **Few rules.** The category `suspicious` reported each type assertion of the document,
   such as the result of `querySelector`, and `strict` with the other options of
   `tsconfig.json` already refuses most of the defects of the other categories. A rule
