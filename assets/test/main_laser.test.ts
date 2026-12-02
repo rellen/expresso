@@ -1,13 +1,6 @@
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
-import {
-  element,
-  fakePage,
-  fakeWindow,
-  last,
-  SCREEN_BOX,
-  SPEAKER_BOX,
-} from "./page.ts";
+import { element, fakePage, fakeWindow, last, SPEAKER_BOX } from "./page.ts";
 import { position } from "./messages.ts";
 
 // The speaker view of a deck with two slides. Slide 1 has two steps. The
@@ -198,5 +191,4 @@ test("the list of keys shows the key of the pointer", () => {
   assert.ok(
     row?.text.startsWith("Laser pointer on or off, in the two windows."),
   );
-  assert.deepEqual(SCREEN_BOX.width, 1200);
 });
