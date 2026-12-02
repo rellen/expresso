@@ -576,6 +576,7 @@ html               lang "en", and data-variants for a theme with two variants
           div        one for each group of bindings, class "help-set"
             ul
               li     one for each binding, data-words with the words of the search
+        p            the result of the search, id "help-status", role "status"
       dialog         the time of each slide, id "times", with an empty table and
                      an empty code element. The key e of the speaker view fills
                      them.
@@ -2871,6 +2872,9 @@ script operates it with little code:
 - `search.ts` hides each row whose `data-words` does not hold the typed text, and opens
   each section with a match. The style sheet hides a group or a section with no row that
   shows, and shows the line "No key matches the search." when no row shows.
+- `search.ts` also writes the number of rows that show into `p#help-status`, which has
+  the role `status`, so a screen reader reads the result. An empty search writes no text.
+  The region is in the dialog, because `showModal()` makes the rest of the page inert.
 - The keydown handler of `main.ts` ignores a key in an `input`, a `textarea`, a `select`
   or an element with `contenteditable`. Thus the text in the field does not operate the
   deck.

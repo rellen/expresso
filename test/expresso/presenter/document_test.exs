@@ -114,6 +114,17 @@ defmodule Expresso.Presenter.DocumentTest do
       assert Enum.all?(sections, &(LazyHTML.attribute(&1, "open") == []))
     end
 
+    test "holds an empty live region for the result of the search" do
+      # `showModal` makes each element outside the dialog inert, so the
+      # region must be in it.
+      assert [status] =
+               with_steps()
+               |> LazyHTML.query("dialog#help p#help-status[role=status]")
+               |> Enum.to_list()
+
+      assert LazyHTML.text(status) == ""
+    end
+
     test "holds the rows of Help.groups/1, with a heading for each group and the words of each row" do
       sections = LazyHTML.query(with_steps(), "details[data-mode]")
       modes = Help.groups(Definition.presenter())

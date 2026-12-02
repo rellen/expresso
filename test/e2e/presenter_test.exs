@@ -156,6 +156,9 @@ defmodule Expresso.E2E.PresenterTest do
 
       assert shown(page) == []
       assert js(page, "getComputedStyle(document.querySelector('.help-none')).display") == "block"
+
+      assert js(page, "document.getElementById('help-status').textContent") ==
+               "No key matches the search."
     end
 
     test "Esc closes it at the same step, and the next ? opens it with an empty search", %{

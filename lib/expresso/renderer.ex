@@ -822,6 +822,10 @@ defmodule Expresso.Renderer do
           end
         end
 
+        # The script writes the number of matches here for a screen reader.
+        # It is in the dialog, because `showModal` makes the rest inert.
+        p id: "help-status", role: "status", class: "help-hidden"
+
         p class: "help-footer" do
           kbd(do: "Esc")
           " closes the list."

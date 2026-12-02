@@ -60,6 +60,19 @@ does not stop what it reads. The screen and paper do not show it.
 
 The region is empty at load.
 
+### Search of the list of keys
+
+`p#help-status` in `dialog#help` has the role `status`. It is in the dialog, because the
+modal dialog makes each element outside it inert. The screen does not show it.
+
+| Search | Text |
+| --- | --- |
+| One or more rows match | The number of rows, such as `3 keys match the search.` or `1 key matches the search.` |
+| No row matches | `No key matches the search.` |
+| The field is empty | No text. |
+
+The region is empty when the list opens.
+
 ## Menu
 
 | Element | Role | State |
