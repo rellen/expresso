@@ -62,9 +62,11 @@ this.
 
 esbuild makes one script from the modules. It reads `main.ts`, it follows each `import`,
 it strips the types, and it writes one file in the IIFE format with `--minify`. The
-target is `ES2020`. `docs/overlays.md` commits to Chrome 85, Safari 16.4 and Firefox 128
-for the `@property` at-rule, and each of these browsers runs ES2020. Chrome 85 does not
-run each ES2022 construction.
+target is `ES2020`. The floor of the browsers is a date, and not a browser version:
+`docs/overlays.md` puts it at July 2024. Chrome 126, Safari 17.5 and Firefox 128 are the
+browsers of that date. Each of these browsers runs ES2020, so `ES2020` is a conservative
+target. The script can call an API that each engine gave before July 2024, such as
+`replaceChildren`, with no guard.
 
 The IIFE format gives a classic script with no module statement. Therefore the `script`
 element of the renderer keeps its form, and the script runs at the same point in the
