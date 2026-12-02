@@ -888,7 +888,15 @@ function ignores(event: MouseEvent): boolean {
   if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) {
     return true;
   }
-  if (browserTarget(event.target as Element | null)) {
+  // A browser that does not know `closedby` does not close the table of the
+  // times at a click on its backdrop, so the script closes it. A click on the
+  // padding also has the dialog as its target.
+  const target = event.target as Element | null;
+  const table = target?.closest?.("#times");
+  if (table && table === target && outside(table, event)) {
+    (table as HTMLDialogElement).close();
+  }
+  if (browserTarget(target)) {
     return true;
   }
   return window.getSelection?.()?.isCollapsed === false;
@@ -903,13 +911,25 @@ function browserTarget(target: Element | null): boolean {
   if (list && list !== target) {
     return true;
   }
-  // A click in the table of the times selects its text, and a swipe scrolls
-  // its lines. The two do not change the step.
+  // A click in the table of the times selects its text, and a click on its
+  // backdrop closes it. A swipe scrolls its lines. These do not change the
+  // step.
   if (target?.closest?.("#times")) {
     return true;
   }
   const interactive = target?.closest?.(INTERACTIVE);
   return interactive != null && !interactive.matches(LINK);
+}
+
+// True for a click outside the box of an element, such as on a backdrop.
+function outside(element: Element, event: MouseEvent): boolean {
+  const box = element.getBoundingClientRect();
+  return (
+    event.clientX < box.left ||
+    event.clientX > box.right ||
+    event.clientY < box.top ||
+    event.clientY > box.bottom
+  );
 }
 
 // The commands of the nearest element under a click that holds commands, or

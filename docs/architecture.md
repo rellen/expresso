@@ -3285,6 +3285,11 @@ renderer writes the dialog into each document, as it writes the list of keys. `?
 in the address gives the present view no clock of the steps, and the speaker view then
 shows a text in `speaker-advance`. `docs/rehearsal.md` gives the design.
 
+A browser that does not know `closedby` does not close the dialog `times` at a click
+outside it. `ignores` in `main.ts` then closes the dialog when the target of the click is
+the dialog and the point is outside its box. The target of a click on the padding is also
+the dialog, and such a click does not close it.
+
 The pace compares the time used with the `done` of the current entry: the part of the
 steps before the current step. The speaker is `behind` when the time used is more than one minute longer than
 that part of the time. `done` is not `fraction`, because `fraction` is 1 at the last step,

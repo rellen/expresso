@@ -157,6 +157,34 @@ defmodule Expresso.E2E.RehearsalTest do
     assert position(speaker) == "1.2"
   end
 
+  # A browser with no `closedby` does not close the dialog, so the script
+  # closes it. A click on the padding of the dialog also has the dialog as its
+  # target, and it does not close the table.
+  test "with no closedby, a click outside the table closes it, and a click on its padding does not",
+       context do
+    {_audience, speaker} = windows(context, "?rehearse")
+
+    js(speaker, "document.getElementById('times').removeAttribute('closedby')")
+    speaker |> press("j") |> press("e")
+    wait_for(speaker, @open)
+
+    [x, y] =
+      js(speaker, """
+      (() => {
+        const box = document.getElementById("times").getBoundingClientRect();
+        return [box.left + box.width / 2, box.top + 4];
+      })()
+      """)
+
+    assert js(speaker, "document.elementFromPoint(#{x}, #{y}).id") == "times"
+    speaker |> click(x, y)
+    assert js(speaker, @open)
+
+    speaker |> click(5, 5)
+    wait_for(speaker, "!#{@open}")
+    assert position(speaker) == "1.2"
+  end
+
   test "one click on the lines selects each of them", context do
     {_audience, speaker} = windows(context, "?rehearse")
 
