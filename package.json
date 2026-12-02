@@ -6,7 +6,7 @@
   "scripts": {
     "check": "tsc -p assets && tsc -p assets/test",
     "lint": "oxlint assets/src assets/test",
-    "test": "node --test --test-timeout=30000 --test-force-exit \"assets/test/**/*.test.ts\"",
+    "test": "c8 node --test --test-timeout=30000 --test-force-exit \"assets/test/**/*.test.ts\"",
     "format": "prettier --write assets",
     "format:check": "prettier --check assets",
     "audit": "npm audit"
@@ -14,6 +14,7 @@
   "devDependencies": {
     "@types/node": "24.19.4",
     "axe-core": "4.14.1",
+    "c8": "12.0.0",
     "fast-check": "4.11.0",
     "oxlint": "1.95.0",
     "oxlint-tsgolint": "7.0.2008",

@@ -20,7 +20,8 @@ The jobs run in parallel on Linux, so the slowest of them gives their time:
   `graph-tools.md`.
 - `dependency`: the dependency test.
 - `presenter`: `npm run check`, `npm run lint`, `npm run format:check`, `npm test` and
-  `npm run audit`.
+  `npm run audit`. `npm test` also fails when the coverage of the presenter script is less
+  than its limits.
 - `gifs`: `mix expresso.gifs`, the GIFs and the stills of the example decks. The artifact
   `gifs` holds them.
 - `binary`: the binary for Linux and the release tests, in two jobs. The job

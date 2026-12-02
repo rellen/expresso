@@ -47,6 +47,7 @@ run its type check and its lint.
 - `assets/test/tsconfig.json` — the options of the type check of the tests. It extends
   `assets/tsconfig.json` and adds the types of Node.
 - `.oxlintrc.json` — the rules of the lint.
+- `.c8rc.json` — the files and the limits of the coverage.
 - `package.json` — the tools, with a pinned version of each.
 - `Mix.Tasks.Compile.Presenter` in `mix.exs` — the compiler that makes the bundle, with the esbuild version and profile.
 
@@ -79,7 +80,7 @@ npm run check          # tsc, the type check
 npm run lint           # oxlint with the type-aware rules
 npm run format:check   # prettier --check, which changes no file
 npm run format         # prettier --write, which formats each file
-npm test               # node --test, which runs a .ts file directly
+npm test               # node --test under c8, which also measures the coverage
 npm run audit          # npm audit, the advisories of the packages in package-lock.json
 ```
 
@@ -153,13 +154,14 @@ The tests run in Node, so `assets/test/tsconfig.json` adds `"types": ["node"]`.
 
 ## Lint and format of the script
 
-Three tools check the presenter script, and each has one job:
+Four tools check the presenter script, and each has one job:
 
 | Tool | Command | Its job |
 | --- | --- | --- |
 | `tsc` of TypeScript 7 | `npm run check` | The types, and the options of `assets/tsconfig.json` and `assets/test/tsconfig.json`. |
 | `oxlint` with `oxlint-tsgolint` | `npm run lint` | Defects that the types allow, such as a promise that nothing handles. |
 | Prettier | `npm run format:check` | The layout of `assets/`. `.prettierignore` names the files of a generator. |
+| `c8` | `npm test` | The coverage floor: the lowest part of `assets/src` that the tests of `assets/test` must run. |
 
 `.oxlintrc.json` turns on the category `correctness` and the plugin `import`. A list of
 plugins replaces the default list, so the file also names `typescript`, `unicorn` and
@@ -229,6 +231,42 @@ These are the reasons for the choice of the tools:
   approximately 30 times faster. On 2026-10-10 it was at version 0.72, and with a width of
   80 it changed the layout of 3 files. Prettier takes approximately one second for
   `assets/`. Look at oxfmt again after its version 1.0.
+
+## Coverage of the script
+
+`npm test` runs `node --test` under `c8`, which measures the coverage of `assets/src` from
+V8. `.c8rc.json` gives these global limits:
+
+| Measure | Limit | Value on 2026-12-03 |
+| --- | --- | --- |
+| Lines | 88% | 88.5% |
+| Branches | 92% | 92.61% |
+| Functions | 86% | 87.1% |
+
+`npm test` fails when the coverage is less than a limit. The option `all` also counts a
+module that no test imports, at 0%. When the pattern of the test files finds no file, each
+module counts at 0%, and `npm test` fails. `node --test` alone passes with `tests 0`.
+
+The text report shows the coverage of each module after the tests. The temporary files go in
+`node_modules/.cache/c8`, and `.gitignore` ignores that directory.
+
+Raise a limit after new tests make the coverage larger. Keep each limit a little below the
+value, because a small change to the code can change the value. Do not lower a limit to make
+`npm test` pass. Add a test for the new code.
+
+`move.ts`, `background.ts` and `layout.ts` have a low coverage, approximately 47% to 60%. They
+need the real layout of a browser, and the browser tests of `test/e2e` cover them. For this
+reason, `.c8rc.json` gives global limits, and no limit for each file.
+
+`c8`, and not the coverage of Node, measures the coverage. `node --test
+--experimental-test-coverage` showed three defects in Node 24:
+
+- The merge of the coverage of the test processes counted some lines that no test runs.
+- Two identical runs gave different values.
+- A module that no test imports did not show, and a pattern that found no file passed.
+
+The line count of `c8` counts a comment line as covered. Thus the line value is a little
+larger than the real value. This is acceptable for a floor.
 
 ## Schema of the presenter
 

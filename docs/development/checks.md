@@ -18,7 +18,7 @@ mix test --only graphviz --only d2 --only mermaid --only temml   # the graph too
 npm run check                  # tsc, the type check of the presenter script
 npm run lint                   # oxlint, see presenter-script.md
 npm run format:check           # prettier --check
-npm test                       # the tests of the presenter script
+npm test                       # the tests and the coverage of the presenter script
 npm run audit                  # npm audit, the advisories of the npm packages, see dependencies.md
 ```
 

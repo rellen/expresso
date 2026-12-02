@@ -34,9 +34,9 @@ burrito_target =
     {:usage_rules, "mix usage_rules.sync --check"},
 
     # The presenter script in TypeScript: the type check, the lint, the format
-    # and the tests of `assets/test`. They need Node and `npm install`, as the
-    # browser tests do. `docs/development/presenter-script.md` gives the
-    # details.
+    # and the tests of `assets/test`, with the coverage floor of `c8`. They need
+    # Node and `npm install`, as the browser tests do.
+    # `docs/development/presenter-script.md` gives the details.
     {:tsc, "npm run check"},
     {:oxlint, "npm run lint"},
     {:prettier, "npm run format:check"},
