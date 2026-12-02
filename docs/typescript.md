@@ -334,5 +334,7 @@ go from 8,979 to 9,846 bytes minified, and from 3,702 to 4,054 bytes gzipped.
 
 On 2026-10-10, `npm run lint` added oxlint with the type-aware rules of `tsgolint`, and
 `mix check` began to run the four `npm` commands. The first run found one promise that
-nothing handled: the layout check in `main.ts`. "Lint and format of the script" in
+nothing handled: the layout check in `main.ts`. Issue #688 added the rules for a value of
+type `any`. Issue #705 added the rules for import cycles and for the imports and globals in
+the modules of the state. "Lint and format of the script" in
 `docs/development/presenter-script.md` gives the rules and the reasons.

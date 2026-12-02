@@ -157,8 +157,9 @@ Three tools check the presenter script, and each has one job:
 | `oxlint` with `oxlint-tsgolint` | `npm run lint` | Defects that the types allow, such as a promise that nothing handles. |
 | Prettier | `npm run format:check` | The layout of `assets/`. `.prettierignore` names the files of a generator. |
 
-`.oxlintrc.json` turns on the category `correctness` and these rules, which need the
-types:
+`.oxlintrc.json` turns on the category `correctness` and the plugin `import`. A list of
+plugins replaces the default list, so the file also names `typescript`, `unicorn` and
+`oxc`. These rules apply to `assets/src` and to `assets/test`:
 
 - `typescript/no-floating-promises` — each promise is awaited, ends with `.catch`, or has
   `void`. A call of `test` or `describe` of `node:test` returns a promise that Node
@@ -166,20 +167,36 @@ types:
 - `typescript/no-misused-promises` — a promise does not go where a value or a function
   with no promise goes, such as the condition of an `if`.
 - `typescript/await-thenable` — `await` gets a promise.
+- `typescript/only-throw-error` and `typescript/prefer-promise-reject-errors` — the code
+  throws an `Error`, and a promise rejects with an `Error`.
+- `typescript/switch-exhaustiveness-check` — a `switch` on a union has a `case` for each
+  member, or a `default` branch. The option `considerDefaultExhaustiveForUnions` accepts
+  the `default` branch.
+- `import/no-cycle` — no module imports itself through other modules.
+
+These rules apply to `assets/src` only:
+
+- `typescript/no-unsafe-argument`, `no-unsafe-assignment`, `no-unsafe-call`,
+  `no-unsafe-member-access` and `no-unsafe-return` — the code does not use a value of type
+  `any` with no guard. Examples are `MessageEvent.data`, `window.opener` and the result of
+  `JSON.parse`.
+- `no-restricted-imports` — the bundle imports only the modules of `assets/src`, and no
+  npm package.
+
+The modules of the state are `state.ts`, `interpreter.ts`, `deck.ts`, `program.ts`,
+`decode.ts`, `speaker.ts`, `advance.ts` and `rehearse.ts`. They do not touch the document,
+so two more rules apply to them:
+
+- `no-restricted-imports` — they do not import `dom.ts` or `main.ts`.
+- `no-restricted-globals` — they do not read `document`, `window`, `location`, `history`,
+  `navigator`, `localStorage` or `sessionStorage`.
+
+When you add a module of the state, add it to the `files` list of this override.
 
 To fix a finding of `no-floating-promises`, give the promise a `.catch` that handles the
 error. A promise whose error is not important gets `void`, with a comment that tells why.
 `main.ts` writes an error of the layout check to the console, as the check writes each
 problem.
-
-An override for `assets/src/**` also turns on the five rules that refuse a value of type
-`any` with no guard:
-
-- `typescript/no-unsafe-argument`
-- `typescript/no-unsafe-assignment`
-- `typescript/no-unsafe-call`
-- `typescript/no-unsafe-member-access`
-- `typescript/no-unsafe-return`
 
 A message from the other window, `window.opener`, and `JSON.parse` of the storage or of
 the address have the type `any`. The script must examine such a value before it reads a
