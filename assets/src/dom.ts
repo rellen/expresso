@@ -78,11 +78,13 @@ const owners = new WeakMap<Element, number>();
 // reduced motion. The kind and the direction go on the `html` element, and
 // the style sheet gives each kind its animation.
 //
-// The pairs of the morph get their names: an element of the old slide that
-// shows before the change, and its partner after the update when the partner
-// shows. A change with a pair fades the rest of the slide, whatever its kind,
-// because a slide or a zoom would move against the pairs. The names go away
-// at the end of the transition.
+// The function `pairs` returns the pairs of the morph. `animate` calls it only
+// for a transition that runs, because the pairs of two codes cost time. The
+// pairs get their names: an element of the old slide that shows before the
+// change, and its partner after the update when the partner shows. A change
+// with a pair fades the rest of the slide, whatever its kind, because a slide
+// or a zoom would move against the pairs. The names go away at the end of the
+// transition.
 //
 // A key press during a transition starts a second transition, and the browser
 // stops the first one. The second transition can name the partners of the
@@ -91,7 +93,7 @@ const owners = new WeakMap<Element, number>();
 export function animate(
   change: Transition | null,
   update: () => void,
-  pairs: readonly Pair[] = [],
+  pairs: () => readonly Pair[] = () => [],
 ): void {
   const reduced = window.matchMedia?.(
     "(prefers-reduced-motion: reduce)",
@@ -104,7 +106,7 @@ export function animate(
     update();
     return;
   }
-  const named = pairs.filter((pair) => visible(pair.from));
+  const named = pairs().filter((pair) => visible(pair.from));
   document.documentElement.dataset.transition =
     named.length > 0 ? "fade" : change.kind;
   document.documentElement.dataset.direction = change.direction;

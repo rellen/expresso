@@ -373,7 +373,6 @@ function show(changed: State, local = true, at = Date.now()): void {
     current(changed, deck)?.slide !== current(state, deck)?.slide;
   const sent = synced(program, state, changed);
   const change = loaded ? transition(state, changed, deck) : null;
-  const pairs = change === null ? [] : morphs(state, changed);
   state = changed;
   stepClock = updateClock(stepClock, state.index, runs(state), at);
   if (moved) {
@@ -388,7 +387,7 @@ function show(changed: State, local = true, at = Date.now()): void {
       count();
       place();
     },
-    pairs,
+    () => morphs(before, changed),
   );
   if (moved && loaded) {
     announce(state, deck, slideChanged);

@@ -3070,8 +3070,12 @@ of the slide that gives the kind of the transition: the slide with the higher nu
 first slide for the move of the loop. `morphs` in `main.ts` gives that slide to `modeOf`,
 which reads its mode. So the mode and the kind come from the same slide.
 
-`morphs` in `main.ts` computes the pairs before `show` applies the new state, and it gives
-them to `animate` in `dom.ts`. `animate` keeps the pairs whose old element shows. When a
+`show` in `main.ts` gives `animate` in `dom.ts` a function that calls `morphs`, and
+`morphs` returns the pairs. `animate` calls this function only when a transition runs. The
+browser must have the View Transitions API, and the reader must not ask for reduced motion.
+Thus no other slide change computes the token pairs of two codes, which cost time. The
+function runs before the update, so it reads the old slide and the new slide before
+`show` applies the new state. `animate` keeps the pairs whose old element shows. When a
 pair stays, it sets the kind `fade` and names each old element. Inside the update, it
 removes the old names, applies the state and names each new element that shows. The browser
 then takes the new boxes. When the transition ends, it removes the new names. Therefore no
