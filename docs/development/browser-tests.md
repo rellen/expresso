@@ -145,7 +145,6 @@ await browser.close();
 
 Look at these cases after a change to the theme or to the presenter:
 
-- A deck with no slide. Each key must give no error in the console.
 - A word that is longer than the slide. The document must not become wider than the
   screen, and `document.documentElement.scrollWidth` gives that answer.
 - A heading of many words, and a slide of many elements.
