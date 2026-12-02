@@ -2875,6 +2875,10 @@ script operates it with little code:
   dialog with `Esc` or a click outside it (`closedby="any"`).
 - The `close` event of the dialog sets `help` to `false`, so the state agrees with the
   browser.
+- The option `sync` does not name `help`. Thus a message from the other window can start
+  a black screen while the list of keys is open. The mode `help` comes before the
+  mode `blank`, so the next key or click closes only the list. The black screen stays in
+  the two windows, as it does after `Esc`.
 - `search.ts` hides each row whose `data-words` does not hold the typed text, and opens
   each section with a match. The style sheet hides a group or a section with no row that
   shows, and shows the line "No key matches the search." when no row shows.
@@ -2956,7 +2960,7 @@ A click on an element with commands runs the commands only in a mode with the op
 
 | Mode | Effect of a click on a link |
 | --- | --- |
-| `blank` and `help` | The `any` commands close the black screen or the list of keys. |
+| `help` and `blank` | The `any` commands close the list of keys or the black screen. |
 | `overview` | The style sheet stops a click on the content of a page, so the click finds the page and runs the commands of the page. |
 | `present` | The commands of the link, after the command that removes the typed digits. |
 | `speaker` | The mode has no option `element`, so the click moves one step. |

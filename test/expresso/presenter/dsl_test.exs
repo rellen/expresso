@@ -99,7 +99,7 @@ defmodule Expresso.Presenter.DslTest do
 
     test "Expresso.Presenter.Default holds each mode of the presenter" do
       assert Enum.map(Definition.presenter().modes, & &1.name) ==
-               [:blank, :help, :overview, :menu, :present, :speaker, :handout]
+               [:help, :blank, :overview, :menu, :present, :speaker, :handout]
     end
   end
 

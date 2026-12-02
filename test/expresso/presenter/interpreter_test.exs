@@ -208,6 +208,19 @@ defmodule Expresso.Presenter.InterpreterTest do
         assert key(open, key) == at(2, 2), key
       end
     end
+
+    # The field `help` is not synced, so a black screen of the other window
+    # can come while the list of keys is open.
+    test "over a black screen, the next event closes only the list of keys" do
+      covered = run(@three, key(at(2, 2, :speaker), "?"), message(2, 2, true))
+      assert covered == %{at(2, 2, :speaker) | help: true, blank: true}
+
+      for event <- [{:key, "j"}, {:key, "b"}, {:click, :right}, {:swipe, :left}] do
+        assert Interpreter.run(@three, covered, event) ==
+                 {%{at(2, 2, :speaker) | blank: true}, []},
+               inspect(event)
+      end
+    end
   end
 
   describe "the built-in functions" do
