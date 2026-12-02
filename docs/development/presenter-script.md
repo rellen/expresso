@@ -84,6 +84,11 @@ npm test               # node --test, which runs a .ts file directly
 
 `mix check` runs each of these commands except `npm run format`.
 
+`npm test` gives each test 30 seconds. A test that does not end in that time fails, and
+the output gives the name of the test. The option `--test-force-exit` then ends the run,
+also when a timer of the test stays active. Without the two options, a promise that never
+settles stops `npm test` and `mix check` with no time limit.
+
 `fast-check` gives the property tests. It is a development dependency, and the bundle does
 not import it. [Property tests](unit-tests.md#property-tests) tells how `stream_data` does the same for the Elixir
 code. Each property of the presenter script gets `RUNS`, which is 500, as
