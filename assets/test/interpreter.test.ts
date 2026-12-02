@@ -113,6 +113,24 @@ test("a state with no change is the same object", () => {
   assert.equal(prevented(state, result), false);
 });
 
+test("j at the last step and k at the first step keep the cursor of the menu", () => {
+  const { deck, program } = load("1,2");
+  assert.equal(deck.steps.length, 3);
+  const menu = { ...program.state, menu: true };
+  const cursor = (state: State, key: string) =>
+    run(program, deck, state, { kind: "key", key }).state.cursor;
+
+  const last = { ...menu, cursor: 2 };
+  assert.equal(run(program, deck, last, { kind: "key", key: "j" }).state, last);
+  const first = { ...menu, cursor: 0 };
+  assert.equal(
+    run(program, deck, first, { kind: "key", key: "k" }).state,
+    first,
+  );
+  assert.equal(cursor({ ...menu, cursor: 1 }, "k"), 0);
+  assert.equal(cursor({ ...menu, cursor: 1 }, "j"), 2);
+});
+
 test("toHash returns the slide and the step, and #1.1 for a deck with no slide", () => {
   const { deck, program } = load("1,2");
   assert.equal(toHash({ ...program.state, index: 2 }, deck), "#2.2");
