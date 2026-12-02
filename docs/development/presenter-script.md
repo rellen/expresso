@@ -87,9 +87,22 @@ npm test               # node --test, which runs a .ts file directly
 `fast-check` gives the property tests. It is a development dependency, and the bundle does
 not import it. [Property tests](unit-tests.md#property-tests) tells how `stream_data` does the same for the Elixir
 code. Each property of the presenter script gets `RUNS`, which is 500, as
-`config/config.exs` gives each property of `stream_data`. The generators make many forms,
-such as a state after 0 to 60 keys, clicks and messages, and 100 runs do not reach enough of
-them.
+`config/config.exs` gives each property of `stream_data`. Thus a property gets the same
+number of runs in the two languages.
+
+Two files hold the properties of the presenter script:
+
+- `assets/test/state_property.test.ts` generates times, stamps, the positions of clicks and
+  the distances of swipes.
+- `assets/test/speaker_property.test.ts` generates the times of the speaker view and the
+  values of its address parameters.
+
+No property of the presenter script generates a sequence of events. The properties of the
+keys, the clicks and the messages are in
+`test/expresso/presenter/interpreter_property_test.exs`, and they test the Elixir
+interpreter. The TypeScript interpreter gets fixed events from the
+[fixtures of the interpreter](#fixtures-of-the-interpreter). For each event, it must return
+the result of the Elixir interpreter.
 
 When a property fails, `fast-check` gives a `seed` and a `path`. Give both to `fc.assert`
 as parameters to get the same value again.
