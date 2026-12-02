@@ -92,15 +92,26 @@ export function player(list: string, key: string): Player {
       // each file. The browser thus runs the script before it received the
       // list. While the browser reads the document, a list that is not
       // there can still come, so the next call looks again.
-      if (element === null && document.readyState === "loading") {
-        return null;
+      const loading = document.readyState === "loading";
+      if (element === null) {
+        if (loading) {
+          return null;
+        }
+        sources = null;
+        return sources;
       }
       // The renderer writes the list and this script into the same document,
-      // so the script trusts the list, as it trusts the program.
-      sources =
-        element === null
-          ? null
-          : (JSON.parse(element.textContent ?? "[]") as readonly string[]);
+      // so the script trusts the list, as it trusts the program. While the
+      // browser reads the document, the element can hold only a part of the
+      // list, so the next call reads it again.
+      try {
+        sources = JSON.parse(element.textContent ?? "[]") as readonly string[];
+      } catch (error) {
+        if (loading) {
+          return null;
+        }
+        throw error;
+      }
     }
     return sources;
   }

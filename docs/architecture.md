@@ -598,7 +598,9 @@ video file of 20 MB is 27 MB as a data URI. A browser runs a script when it read
 the presenter starts before the browser received these elements. `media.ts` and
 `embed.ts` read an element only when a slide needs it. While the browser reads the
 document, they look again for an element that is not there, and `main.ts` plays the video
-of the current step at `DOMContentLoaded`. On 2026-11-15, a deck with a video of 20 MB
+of the current step at `DOMContentLoaded`. The browser adds the text of an element as it
+receives the text. Thus `media.ts` also reads a list again when its text is not complete
+JSON while the browser reads the document. On 2026-11-15, a deck with a video of 20 MB
 answered a key after 2.7 s on a network of 1.6 Mbit/s. With the elements in front of the
 bundle, it answered after 97.5 s.
 

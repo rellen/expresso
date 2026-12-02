@@ -54,6 +54,24 @@ test("a player looks for its list again while the browser reads the document", (
   assert.equal(medium.paused, false);
 });
 
+// The browser adds the text of the list as it receives it, so a call while the
+// browser reads the document can find a part of the list.
+test("a player looks again for a list that the browser did not read to the end", () => {
+  const medium = video();
+  const elements = page("loading", medium);
+  elements["expresso-videos"] = { textContent: '["data:video/webm;base64,AA' };
+  const play = player("expresso-videos", "video");
+
+  assert.doesNotThrow(() => play(1, 1, false));
+  assert.equal(medium.src, "");
+  assert.equal(medium.paused, true);
+
+  elements["expresso-videos"] = list;
+  play(1, 1, false);
+  assert.equal(medium.src, "data:video/webm;base64,AAAA");
+  assert.equal(medium.paused, false);
+});
+
 test("a player reads its list one time", () => {
   const medium = video();
   const elements = page("loading", medium);
