@@ -247,9 +247,10 @@ export type FakePage = {
   // the size of the window, and the page of the current step of the speaker
   // view is at `SPEAKER_BOX`.
   point: (point: Point | null) => void;
-  // Drag the mouse through the points, with the main button: a press at the
-  // first point, a move to each next point, and a release.
-  drag: (points: Point[]) => void;
+  // Drag the mouse through the points: a press at the first point, a move to
+  // each next point, and a release. The button is the main button, 0, when
+  // the drag gives no button.
+  drag: (points: Point[], button?: number) => void;
   // Send one event of a finger with an identifier at a point of the window.
   finger: (
     type: "pointerdown" | "pointermove" | "pointerup" | "pointercancel",
@@ -810,14 +811,14 @@ export function fakePage(
         target: { matches: (each: string) => each === selector },
       });
     },
-    drag: (points) => {
+    drag: (points, button = 0) => {
       const [first, ...rest] = points;
       assert.ok(first, "a drag needs a point");
       const event = (point: Point) => ({
         pointerType: "mouse",
         pointerId: 1,
         isPrimary: true,
-        button: 0,
+        button,
         clientX: point.x,
         clientY: point.y,
       });

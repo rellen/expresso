@@ -64,6 +64,16 @@ test("x turns the drawing on in the two windows", () => {
   );
 });
 
+test("a drag with a button other than the main button draws no line", () => {
+  const messages = opener.received.length;
+  // The middle button and the right button.
+  page.drag([on(0.2, 0.2), on(0.4, 0.2)], 1);
+  page.drag([on(0.2, 0.2), on(0.4, 0.2)], 2);
+
+  assert.deepEqual(paths(), []);
+  assert.equal(opener.received.length, messages);
+});
+
 test("a drag draws a line with the pen, and sends it as parts of the slide", () => {
   page.drag([on(0.25, 0.5), on(0.5, 0.5), on(0.5, 0.75)]);
 
