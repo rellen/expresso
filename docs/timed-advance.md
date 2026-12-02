@@ -92,6 +92,11 @@ The code follows the plan, with these changes:
    PechaKucha talk ended some seconds late. `ended` in `advance.ts` now returns the end
    of the step. A delay of 250 milliseconds or more, such as from a clip or from a
    stopped window, does not count, and the next step starts its time at the move.
+7. **A speaker view that loads during a step continues the clock of that step.** Before
+   this change, the speaker view started the clock of the step at its load. After a
+   reload, it showed the full time of the step, and the present view moved earlier. Now
+   the present view answers the request of the speaker view with a message `clock`. The
+   message holds the time that the step used, and the speaker view continues from it.
 
 `docs/reference/advance-option.md` gives the options, and
 `docs/how-to/run-a-deck-by-time.md` gives the steps.
@@ -100,6 +105,8 @@ The code follows the plan, with these changes:
 
 - The handout view of the present view stops the clock, and the speaker view does not
   know this. Its time left then continues to count.
+- The speaker view does not know when a video or a sound holds the step in the present
+  view. Its time left then shows `0:00` until the clip ends.
 - The option of the deck gives the same time to each step. The option of a slide also
   takes a list with a time for each step, which the rehearsal added. `docs/rehearsal.md`
   gives that design.

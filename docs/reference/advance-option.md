@@ -85,7 +85,9 @@ The speaker view shows the time left of the step under the timer:
 | No text | The step has no time. |
 
 Only the present view goes to the next step. A speaker view with no present view shows
-the time, and it does not move.
+the time, and it does not move. A speaker view that opens or loads again during a step gets
+the time that the step used from the present view. The two windows then show the same time
+left.
 
 ## Address
 
@@ -120,6 +122,8 @@ Press `a` to start the clock. The time of the step starts then.
 - A deck with one step and `loop true` has no step to go to, so its step has no time.
 - The speaker view does not know when the present view shows its handout view. Its time
   left then continues to count.
+- The speaker view does not know when a video or a sound holds the step in the present
+  view. Its time left then shows `0:00` until the clip ends.
 
 For the steps, see [Run a deck by time](../how-to/run-a-deck-by-time.md).
 `docs/timed-advance.md` gives the reasons for the design.

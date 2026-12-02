@@ -2591,8 +2591,8 @@ The TypeScript part is under `assets/src/`. It has these modules:
   scale and the move of the slide for an area, and the message `zoom` between the
   windows. It does not touch the document.
 - `advance.ts` holds the rules of the clock of the steps: the time that a step used, the
-  time left of a step with a time of the `advance` option, and the text of the speaker
-  view. It does not touch the document.
+  time left of a step with a time of the `advance` option, the text of the speaker
+  view, and the message `clock` between the windows. It does not touch the document.
 - `rehearse.ts` holds the rules of the rehearsal: the record of the time that each step
   used, the rows of the table of the slides, and the lines of the `advance` option. It
   does not touch the document.
@@ -2855,7 +2855,9 @@ The tables do not give these rules:
   plays, the function goes to the `next` of the entry with `fromHash`, as a fragment of
   the address does. `ended` in `advance.ts` returns the time when the step ended, and
   the clock of the next step starts at that time. The speaker view writes the time left into the element
-  `speaker-advance`. `docs/timed-advance.md` gives the design.
+  `speaker-advance`. A speaker view that loads during a step gets the time that the
+  step used in a message `clock`, and `resume` in `advance.ts` continues the clock.
+  `docs/timed-advance.md` gives the design.
 
 ### List of keys
 
@@ -3333,6 +3335,11 @@ sends a request, `{expresso: "request"}`, to the present view. The present view 
 with a message of its full state and its own time. Thus a reload of the speaker view does
 not remove the black screen of the present view. The old `?scheme` in the address of the
 speaker view also does not change the variant of the present view.
+
+When the step has a time of the `advance` option, the present view then sends a second
+message, `{expresso: "clock", slide, step, used}`. `used` is the time in milliseconds that
+the step used. The speaker view takes the message only for the step that it shows. Its
+time left then agrees with the clock of the present view.
 
 A window sends only the changes of its own keys and of its own address, and each message
 holds the time of the change. A window takes an incoming time only up to `DRIFT`, one

@@ -13,10 +13,14 @@
 // program sends it to the other window as it sends each field of the option
 // `sync`. Each window thus has the same clock, with the small difference of
 // the time of a message. A new step starts its time from zero, and a clock
-// that starts again continues the time of its step.
+// that starts again continues the time of its step. A speaker view that
+// loads late gets the time that the step used from the present view.
 // docs/timed-advance.md gives the design.
 
+import { is } from "./decode.ts";
 import type { Entry } from "./deck.ts";
+import { decodeStepClock } from "./schema.ts";
+import type { StepClock } from "./schema.ts";
 import { clock as time } from "./speaker.ts";
 import type { State } from "./state.ts";
 
@@ -62,6 +66,32 @@ export function update(
     return { index, spent: used(clock, now), since: null };
   }
   return clock;
+}
+
+// The clock of a step that used a time in a different window, such as the
+// present view, which answers the request of a speaker view.
+export function resume(
+  index: number,
+  spent: number,
+  running: boolean,
+  now: number,
+): Clock {
+  return { index, spent, since: running ? now : null };
+}
+
+// The message of the present view with the time that a step used.
+export function message(entry: Entry, spent: number): StepClock {
+  return {
+    expresso: "clock",
+    slide: entry.slide,
+    step: entry.step,
+    used: spent,
+  };
+}
+
+// Tell if data from the other window is the message of a clock.
+export function isClock(data: unknown): data is StepClock {
+  return is(decodeStepClock, data);
 }
 
 // The time that the step of a clock used.

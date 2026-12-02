@@ -129,12 +129,16 @@ import { clock, left, pace, talkLength } from "./speaker.ts";
 import {
   due,
   ended,
+  isClock,
   LOOK,
   left as stepTime,
+  message as clockMessage,
+  resume,
   runs,
   start as startClock,
   text as stepText,
   update as updateClock,
+  used,
 } from "./advance.ts";
 import {
   accepts,
@@ -1266,7 +1270,8 @@ function opened(source: Window | null): boolean {
 // a different origin, has no effect. After a reload, the present view has no
 // partner, and the next message of the speaker view makes the connection
 // again. The present view answers a request of the speaker view with its full
-// state and its own time.
+// state and its own time. For a step with a time, it also sends the time that
+// the step used.
 window.addEventListener("message", (event: MessageEvent<unknown>) => {
   const source = event.source as Window | null;
   // A page of a different site in the other window keeps the identity of
@@ -1295,6 +1300,14 @@ window.addEventListener("message", (event: MessageEvent<unknown>) => {
       if (zoomed !== null) {
         partner.postMessage(zoomMessage(zoomed), targetOrigin);
       }
+      const entry = current(state, deck);
+      const now = Date.now();
+      if (entry !== undefined && stepTime(stepClock, entry, now) !== null) {
+        partner.postMessage(
+          clockMessage(entry, used(stepClock, now)),
+          targetOrigin,
+        );
+      }
     }
     return;
   }
@@ -1315,6 +1328,19 @@ window.addEventListener("message", (event: MessageEvent<unknown>) => {
   // The zoom of the other window. Null shows the full slide.
   if (isZoom(event.data)) {
     zoomTo(event.data.area, false);
+    return;
+  }
+  // The time that the step of the present view used. It comes after the
+  // answer to a request, so the step of the speaker view agrees with it.
+  if (isClock(event.data)) {
+    const entry = current(state, deck);
+    if (
+      isSpeaker &&
+      entry?.slide === event.data.slide &&
+      entry.step === event.data.step
+    ) {
+      stepClock = resume(state.index, event.data.used, runs(state), Date.now());
+    }
     return;
   }
   if (!isMessage(event.data)) {

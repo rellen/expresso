@@ -486,6 +486,22 @@ export const decodeRequest: Decoder<Request> = /* @__PURE__ */ openObject({
   expresso: /* @__PURE__ */ literal("request"),
 });
 
+// The message that the present view sends after its answer to a request, when
+// the step that shows has a time. `used` is the time in milliseconds that the
+// step used. The speaker view then continues the clock of that step.
+export type StepClock = Readonly<{
+  expresso: "clock";
+  slide: number;
+  step: number;
+  used: number;
+}>;
+export const decodeStepClock: Decoder<StepClock> = /* @__PURE__ */ openObject({
+  expresso: /* @__PURE__ */ literal("clock"),
+  slide: /* @__PURE__ */ integer(),
+  step: /* @__PURE__ */ integer(),
+  used: /* @__PURE__ */ number(0, undefined),
+});
+
 // The message that one window of the presenter sends to the other window when
 // the laser pointer moves. `x` and `y` are the place of the dot as a part of
 // the width and of the height of the slide, from 0 to 1. Each is null when the
