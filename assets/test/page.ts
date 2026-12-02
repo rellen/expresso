@@ -110,6 +110,9 @@ type Click = {
   shiftKey?: boolean;
   // The selector that `closest` of the target finds, as for a click on a link.
   inside?: string;
+  // The selector that the target itself matches, as for a click on the
+  // backdrop of a dialog. Its `closest` returns the target.
+  backdrop?: string;
   // The page of the handout view under the click, as for a click on a slide
   // of the overview.
   on?: FakeElement;
@@ -704,7 +707,10 @@ export function fakePage(
         // The fake element has no kind of node, so the script finds no text
         // and no picture in it, and its own box is the box of its content.
         getBoundingClientRect: () => event.box,
-        closest: (selector: string) => {
+        closest: (selector: string): unknown => {
+          if (selector === event.backdrop) {
+            return target;
+          }
           // Compare each part of a list of selectors exactly, so that "a" does
           // not match the letter a in "textarea".
           const parts = selector.split(/,\s*/);

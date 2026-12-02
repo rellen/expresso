@@ -119,6 +119,23 @@ test("a swipe closes the list of keys, and it does nothing more", () => {
   assert.equal(page.location.hash, "#1.1");
 });
 
+test("a click inside the list of keys goes to the browser", () => {
+  page.press("?");
+  const count = page.written.length;
+  page.click({ clientX: 900, inside: "#help" });
+
+  assert.equal(body.dataset.help, "true");
+  assert.equal(page.written.length, count);
+  assert.equal(page.location.hash, "#1.1");
+});
+
+test("a click on the backdrop of the list of keys closes the list, and it does nothing more", () => {
+  page.click({ clientX: 900, backdrop: "#help" });
+
+  assert.equal(body.dataset.help, undefined);
+  assert.equal(page.location.hash, "#1.1");
+});
+
 test("a click on a link goes to its step, and the browser does not follow the link", () => {
   page.press("1");
   assert.equal(page.click({ clientX: 100, link }), true);
