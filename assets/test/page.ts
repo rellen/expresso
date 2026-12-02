@@ -209,6 +209,10 @@ export type FakePage = {
   // movement starts on an element that `closest` finds for the selector
   // `inside`, or on no element.
   swipe: (start: Point, end: Point, inside?: string) => void;
+  // Give a movement of two fingers to `main.ts`, as for a zoom. Each finger
+  // goes from its start to its end. The first finger touches first, and it
+  // lifts first.
+  pinch: (first: [Point, Point], second: [Point, Point]) => void;
   // The text of the selection of the page.
   selection: string;
   // True while the document is in full screen.
@@ -749,6 +753,20 @@ export function fakePage(
       call("document", "touchend", {
         touches: [],
         changedTouches: [touch(end)],
+      });
+    },
+    pinch: ([start, end], [other, last]) => {
+      call("document", "touchstart", { touches: [touch(start)] });
+      call("document", "touchstart", {
+        touches: [touch(start), touch(other)],
+      });
+      call("document", "touchend", {
+        touches: [touch(other)],
+        changedTouches: [touch(end)],
+      });
+      call("document", "touchend", {
+        touches: [],
+        changedTouches: [touch(last)],
       });
     },
     selection: "",

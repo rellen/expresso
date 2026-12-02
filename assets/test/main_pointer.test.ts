@@ -75,6 +75,24 @@ test("a swipe that starts on an interactive element goes to the browser", () => 
   assert.equal(page.location.hash, "#1.1");
 });
 
+test("a movement of two fingers has no effect", () => {
+  const count = page.written.length;
+  // Each finger alone moves far enough for a swipe.
+  page.pinch(
+    [
+      { x: 800, y: 300 },
+      { x: 500, y: 300 },
+    ],
+    [
+      { x: 900, y: 300 },
+      { x: 1200, y: 300 },
+    ],
+  );
+
+  assert.equal(page.written.length, count);
+  assert.equal(page.location.hash, "#1.1");
+});
+
 test("a click closes a black screen, and it does nothing more", () => {
   page.press("b");
   assert.equal(body.dataset.blank, "true");
