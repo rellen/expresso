@@ -175,6 +175,10 @@ test("s opens the speaker view at the current step, and a second s opens no seco
   assert.equal(page.opened.length, 1);
   assert.equal(nth(page.opened, 0).url, "file:///deck.html?speaker=#2.1");
   assert.equal(nth(page.opened, 0).name, "expresso-speaker");
+
+  assert.equal(page.press("s"), true);
+  assert.equal(page.opened.length, 1);
+  assert.equal(nth(page.opened, 0).window.focused, 1);
 });
 
 test("each change goes to the speaker view", () => {
