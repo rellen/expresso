@@ -800,9 +800,26 @@ function handle(input: Event, event?: UIEvent): void {
 // to a section, and `Enter` or the space bar opens it. `Escape` in the list
 // closes the dialog, and the browser then sends `close`. A key in the table
 // of the times goes to the browser too, so the step does not change under
-// the table, and `Escape` closes it.
+// the table, and `Escape` closes it. A modifier key or a lock key alone, and
+// a key while an input method composes a character, also go to the browser.
+// Thus Shift between two digits keeps the digits.
+const ALONE = new Set([
+  "Shift",
+  "CapsLock",
+  "Control",
+  "Alt",
+  "AltGraph",
+  "Meta",
+  "NumLock",
+  "Dead",
+  "Process",
+  "Unidentified",
+]);
 document.addEventListener("keydown", (event: KeyboardEvent) => {
   if (event.ctrlKey || event.altKey || event.metaKey) {
+    return;
+  }
+  if (event.isComposing || ALONE.has(event.key)) {
     return;
   }
   const target = event.target as Element | null;

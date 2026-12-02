@@ -56,7 +56,9 @@ The present view knows these keys:
 <!-- /keys -->
 
 To go to a slide, type its number. Then press `Enter`. For example, `1` `2` `Enter` goes to
-slide 12. The number shows in the top right corner until `Enter`.
+slide 12. The number shows in the top right corner until `Enter`. A modifier key or a lock
+key alone, such as `Shift` or `Caps Lock`, does not remove the number, and it does not close
+a black screen. Thus you can type each digit with `Shift`, as on a French keyboard.
 
 A slide with `hidden true` is not a part of the talk. The keys above skip it, and the
 numbers count only the slides of the talk. The overview, the menu and a link go to it. See

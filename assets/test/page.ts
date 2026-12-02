@@ -83,6 +83,8 @@ type Key = {
   ctrlKey?: boolean;
   altKey?: boolean;
   metaKey?: boolean;
+  // True while an input method composes a character.
+  isComposing?: boolean;
   // The element that has the focus, such as a field of text.
   target?: unknown;
 };

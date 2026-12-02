@@ -2789,6 +2789,10 @@ The tables do not give these rules:
   `body`, and the style sheet shows them in the top right corner. A theme can set
   `--digits-color` and `--digits-background`.
 - The key after `b` closes the black screen, and it does nothing more.
+- A modifier key or a lock key alone, such as `Shift`, `CapsLock` or `AltGraph`, does not
+  get to the program. `main.ts` gives it to the browser, and it does the same with a key
+  while an input method composes a character. Thus `Shift` between two digits keeps the
+  digits, and it does not close the black screen.
 - A second `s` shows the window of the speaker view again with `focus()`, and it opens no
   second window. It does not change the address of an open speaker view, because a new
   address loads the window again, and the timer then starts again at `0:00`. After a
@@ -3234,8 +3238,9 @@ for the marks, which have the color `--accent`.
 The handout view knows only `j`, `k`, `p`, `a`, `?` and `/`. `j` and `k` change the state, and
 `p` then shows that step in the present view. The browser keeps each other key, so the
 arrow keys and the space bar scroll the pages. A key with the Control, Alt or Meta
-modifier always goes to the browser. `main.ts` stops the default operation of a key only
-when the key changes the state or calls a built-in function.
+modifier always goes to the browser, and so does a modifier key or a lock key alone.
+`main.ts` stops the default operation of a key only when the key changes the state or calls
+a built-in function.
 
 ### Speaker view
 
