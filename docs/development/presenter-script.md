@@ -41,7 +41,11 @@ run its type check and its lint.
   property tests of the state and of the speaker view texts.
 - `assets/test/property.ts` — `RUNS`, the number of runs of each property.
 - `assets/test/nth.ts` — the item at an index, for the tests.
-- `assets/tsconfig.json` — the options of the type check.
+- `assets/test/browser_types.test.ts` — makes sure that the options of the bundle refuse
+  a global of Node.
+- `assets/tsconfig.json` — the options of the type check of `assets/src`.
+- `assets/test/tsconfig.json` — the options of the type check of the tests. It extends
+  `assets/tsconfig.json` and adds the types of Node.
 - `.oxlintrc.json` — the rules of the lint.
 - `package.json` — the tools, with a pinned version of each.
 - `Mix.Tasks.Compile.Presenter` in `mix.exs` — the compiler that makes the bundle, with the esbuild version and profile.
@@ -110,13 +114,22 @@ file at a time. These options refuse code that is unused, unreachable or incompl
 `exactOptionalPropertyTypes` refuses `undefined` for an optional property. The options do
 not change the bundle.
 
+`assets/tsconfig.json` gives `"types": []`, so `assets/src` has no types of Node. The bundle
+runs in the browser, which has no `process`, `Buffer`, `require` or `setImmediate`. esbuild
+bundles these names with no change and no warning, and the browser then throws a
+`ReferenceError`. With no types of Node, `tsc` refuses these names in `assets/src`.
+
+The tests run in Node, so `assets/test/tsconfig.json` adds `"types": ["node"]`.
+`npm run check` runs `tsc` on each of the two files. `npm run lint` gives oxlint no
+`--tsconfig`, so oxlint uses the `tsconfig.json` nearest to each file.
+
 ## Lint and format of the script
 
 Three tools check the presenter script, and each has one job:
 
 | Tool | Command | Its job |
 | --- | --- | --- |
-| `tsc` of TypeScript 7 | `npm run check` | The types, and the options of `assets/tsconfig.json`. |
+| `tsc` of TypeScript 7 | `npm run check` | The types, and the options of `assets/tsconfig.json` and `assets/test/tsconfig.json`. |
 | `oxlint` with `oxlint-tsgolint` | `npm run lint` | Defects that the types allow, such as a promise that nothing handles. |
 | Prettier | `npm run format:check` | The layout of `assets/`. `.prettierignore` names the files of a generator. |
 

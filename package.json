@@ -3,8 +3,8 @@
   "private": true,
   "description": "The tools for the presenter script. mix compile does not need them.",
   "scripts": {
-    "check": "tsc -p assets",
-    "lint": "oxlint --tsconfig assets/tsconfig.json assets/src assets/test",
+    "check": "tsc -p assets && tsc -p assets/test",
+    "lint": "oxlint assets/src assets/test",
     "test": "node --test \"assets/test/**/*.test.ts\"",
     "format": "prettier --write assets",
     "format:check": "prettier --check assets"
