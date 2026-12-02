@@ -101,6 +101,24 @@ defmodule Expresso.E2E.TwoWindowsTest do
     assert js(audience, "location.hash") == "#1.2"
   end
 
+  test "after a reload of the present view, each window follows the other again", %{
+    page: page,
+    context: context,
+    url: url
+  } do
+    audience = open(page, url)
+    speaker = speaker(context, audience)
+    audience |> press("j")
+    wait_for(speaker, "location.hash === '#1.2'")
+
+    reload(audience)
+
+    speaker |> press("j")
+    wait_for(audience, "location.hash === '#2.1'")
+    audience |> press("j")
+    wait_for(speaker, "location.hash === '#3.1'")
+  end
+
   test "a reload of the speaker view keeps the variant of the present view", %{
     page: page,
     context: context,
