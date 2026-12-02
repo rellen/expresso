@@ -102,6 +102,10 @@ The code follows the plan, with these changes:
    place outside it. A drag past an edge of that part continues along the edge. The
    layer of the drawing gets the cut of the page, so a line from before the zoom does
    not cover the notes.
+9. **The message holds the slide and the step.** Issue #667 found this defect. A window
+   applied each message `zoom` to the step that it showed. A message that the other window
+   sent before a change of the step came after that change, and the window showed a zoom
+   on the new step. A window now drops a message for a different step.
 
 `docs/reference/presenter.md` has the section "Zoom", and
 `docs/how-to/present-a-deck.md` has the section "Zoom into a part of a slide".

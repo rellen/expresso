@@ -40,9 +40,15 @@ function on(x: number, y: number): { x: number; y: number } {
 }
 
 // The lines of the last message of the drawing that the other window got.
+// Each message of these tests is for slide 1.
 function sent(): unknown {
-  const message = last(opener) as { expresso: string; lines: unknown };
+  const message = last(opener) as {
+    expresso: string;
+    slide: number;
+    lines: unknown;
+  };
   assert.equal(message.expresso, "drawing");
+  assert.equal(message.slide, 1);
   return message.lines;
 }
 
@@ -178,7 +184,7 @@ test("c removes the drawing in the two windows", () => {
 // box is on the notes or on the page of the next step.
 test("with a zoom, a drag draws only on the part of the slide that shows", () => {
   const area = { x: 0.25, y: 0.25, width: 0.5, height: 0.5 };
-  page.receive({ expresso: "zoom", area }, opener);
+  page.receive({ expresso: "zoom", slide: 1, step: 2, area }, opener);
 
   page.drag([on(0.9, 0.5), on(0.5, 0.5)]);
   assert.deepEqual(paths(), []);
@@ -186,7 +192,7 @@ test("with a zoom, a drag draws only on the part of the slide that shows", () =>
   page.drag([on(0.5, 0.5), on(0.9, 0.6)]);
   assert.deepEqual(paths(), [["drawing-highlighter", "M0.5 0.5L0.75 0.6"]]);
 
-  page.receive({ expresso: "zoom", area: null }, opener);
+  page.receive({ expresso: "zoom", slide: 1, step: 2, area: null }, opener);
   page.press("c");
 });
 
@@ -217,20 +223,30 @@ test("a message of the other window replaces the drawing", () => {
       ],
     },
   ];
-  page.receive({ expresso: "drawing", lines }, opener);
+  page.receive({ expresso: "drawing", slide: 1, lines }, opener);
 
   assert.deepEqual(paths(), [["drawing-pen", "M0 0L1 1"]]);
 
   page.receive(
-    { expresso: "drawing", lines: [{ tool: "brush", points: [] }] },
+    { expresso: "drawing", slide: 1, lines: [{ tool: "brush", points: [] }] },
     opener,
   );
-  page.receive({ expresso: "drawing", lines: [] }, fakeWindow());
+  page.receive({ expresso: "drawing", slide: 1, lines: [] }, fakeWindow());
+  page.receive({ expresso: "drawing", lines: [] }, opener);
   assert.equal(paths().length, 1);
 });
 
 test("a change of the slide removes the drawing", () => {
   page.press("j");
+
+  assert.equal(page.location.hash, "#2.1");
+  assert.deepEqual(paths(), []);
+});
+
+test("a message of the drawing for the slide before a change has no effect", () => {
+  // The other window sent this message before it got the change of the slide.
+  const lines = [{ tool: "pen", points: [[0.5, 0.5]] }];
+  page.receive({ expresso: "drawing", slide: 1, lines }, opener);
 
   assert.equal(page.location.hash, "#2.1");
   assert.deepEqual(paths(), []);

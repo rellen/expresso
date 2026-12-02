@@ -18,7 +18,7 @@
 
 import { is } from "./decode.ts";
 import { decodeZoom } from "./schema.ts";
-import type { Area, State, Zoom } from "./schema.ts";
+import type { Area, Entry, State, Zoom } from "./schema.ts";
 import type { Box, Place } from "./laser.ts";
 
 // `schema.ts` declares `Area`, and `Zoom`, the message of one window to the
@@ -149,9 +149,21 @@ export function nearestIn(place: Place, area: Area): Place {
   };
 }
 
-// The message for an area, or for the full slide.
-export function message(area: Area | null): Zoom {
-  return { expresso: "zoom", area };
+// The message for an area, or for the full slide, at the step of an entry.
+export function message(area: Area | null, entry: Entry | undefined): Zoom {
+  return {
+    expresso: "zoom",
+    slide: entry?.slide ?? 1,
+    step: entry?.step ?? 1,
+    area,
+  };
+}
+
+// Tell if a message of the zoom is for the step of an entry. The other window
+// can send a message before it gets a change of the step, and that message
+// is for the step before the change.
+export function fits(zoom: Zoom, entry: Entry | undefined): boolean {
+  return zoom.slide === entry?.slide && zoom.step === entry.step;
 }
 
 // Tell if data from the other window is a message of the zoom. The other

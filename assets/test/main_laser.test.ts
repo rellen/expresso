@@ -135,7 +135,7 @@ test("a message with a place outside the slide, or from a different window, move
 // box is on the notes or on the page of the next step.
 test("with a zoom, the dot shows only on the part of the slide that shows", () => {
   const area = { x: 0.25, y: 0.25, width: 0.5, height: 0.5 };
-  page.receive({ expresso: "zoom", area }, opener);
+  page.receive({ expresso: "zoom", slide: 1, step: 1, area }, opener);
 
   page.point(on(0.5, 0.5));
   assert.deepEqual(dot(), { left: "400px", top: "200px" });
@@ -147,7 +147,7 @@ test("with a zoom, the dot shows only on the part of the slide that shows", () =
   page.receive({ expresso: "pointer", x: 0.1, y: 0.5 }, opener);
   assert.equal(dot(), null);
 
-  page.receive({ expresso: "zoom", area: null }, opener);
+  page.receive({ expresso: "zoom", slide: 1, step: 1, area: null }, opener);
 });
 
 test("the next step turns the pointer off, and the dot goes away", () => {

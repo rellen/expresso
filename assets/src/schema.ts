@@ -529,14 +529,17 @@ export const decodeLine: Decoder<Line> = /* @__PURE__ */ object({
 });
 
 // The message that one window of the presenter sends to the other window when
-// the drawing of the current slide changes. `lines` holds each line of the
-// drawing, and an empty list removes the drawing.
+// the drawing of the current slide changes. `slide` is the number of that
+// slide, and the other window drops a message for a different slide. `lines`
+// holds each line of the drawing, and an empty list removes the drawing.
 export type Drawing = Readonly<{
   expresso: "drawing";
+  slide: number;
   lines: readonly Line[];
 }>;
 export const decodeDrawing: Decoder<Drawing> = /* @__PURE__ */ openObject({
   expresso: /* @__PURE__ */ literal("drawing"),
+  slide: /* @__PURE__ */ integer(1),
   lines: /* @__PURE__ */ list(decodeLine),
 });
 
@@ -557,14 +560,19 @@ export const decodeArea: Decoder<Area> = /* @__PURE__ */ object({
 });
 
 // The message that one window of the presenter sends to the other window when
-// the zoom of the current slide changes. `area` is the part of the slide that
-// fills the window, and null shows the full slide.
+// the zoom of the current slide changes. `slide` and `step` give the step that
+// shows, and the other window drops a message for a different step. `area` is
+// the part of the slide that fills the window, and null shows the full slide.
 export type Zoom = Readonly<{
   expresso: "zoom";
+  slide: number;
+  step: number;
   area: Area | null;
 }>;
 export const decodeZoom: Decoder<Zoom> = /* @__PURE__ */ openObject({
   expresso: /* @__PURE__ */ literal("zoom"),
+  slide: /* @__PURE__ */ integer(1),
+  step: /* @__PURE__ */ integer(0),
   area: /* @__PURE__ */ nullable(decodeArea),
 });
 

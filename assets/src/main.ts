@@ -181,6 +181,7 @@ import {
 import {
   drawing,
   extend,
+  fits as drawingFits,
   isDrawing,
   message as drawingMessage,
   nearest,
@@ -198,6 +199,7 @@ import {
 } from "./laser.ts";
 import type { Place } from "./laser.ts";
 import {
+  fits as zoomFits,
   isZoom,
   message as zoomMessage,
   nearestIn,
@@ -1003,7 +1005,10 @@ function shownLines(): readonly Line[] {
 function redraw(): void {
   showDrawing(shownLines(), state.view);
   if (partner !== null && !partner.closed) {
-    partner.postMessage(drawingMessage(shownLines()), targetOrigin);
+    partner.postMessage(
+      drawingMessage(shownLines(), current(state, deck)),
+      targetOrigin,
+    );
   }
 }
 
@@ -1094,7 +1099,7 @@ function zoomTo(area: Area | null, local = true): void {
   showZoom(area === null ? null : scaleOf(area));
   showDrawing(shownLines(), state.view);
   if (local && partner !== null && !partner.closed) {
-    partner.postMessage(zoomMessage(area), targetOrigin);
+    partner.postMessage(zoomMessage(area, current(state, deck)), targetOrigin);
   }
 }
 
@@ -1294,13 +1299,13 @@ window.addEventListener("message", (event: MessageEvent<unknown>) => {
       );
       // A speaker view that loads after a line also gets the drawing, and
       // one that loads after a zoom gets the zoom.
+      const entry = current(state, deck);
       if (shownLines().length > 0) {
-        partner.postMessage(drawingMessage(shownLines()), targetOrigin);
+        partner.postMessage(drawingMessage(shownLines(), entry), targetOrigin);
       }
       if (zoomed !== null) {
-        partner.postMessage(zoomMessage(zoomed), targetOrigin);
+        partner.postMessage(zoomMessage(zoomed, entry), targetOrigin);
       }
-      const entry = current(state, deck);
       const now = Date.now();
       if (entry !== undefined && stepTime(stepClock, entry, now) !== null) {
         partner.postMessage(
@@ -1318,16 +1323,23 @@ window.addEventListener("message", (event: MessageEvent<unknown>) => {
     return;
   }
   // The drawing of the other window. It replaces the drawing of this window,
-  // and an empty list removes it.
+  // and an empty list removes it. A message for a different slide crossed a
+  // change of the slide, so this window drops it.
   if (isDrawing(event.data)) {
+    if (!drawingFits(event.data, current(state, deck))) {
+      return;
+    }
     lines = event.data.lines;
     stroke = null;
     showDrawing(lines, state.view);
     return;
   }
-  // The zoom of the other window. Null shows the full slide.
+  // The zoom of the other window. Null shows the full slide. A message for a
+  // different step crossed a change of the step, so this window drops it.
   if (isZoom(event.data)) {
-    zoomTo(event.data.area, false);
+    if (zoomFits(event.data, current(state, deck))) {
+      zoomTo(event.data.area, false);
+    }
     return;
   }
   // The time that the step of the present view used. It comes after the

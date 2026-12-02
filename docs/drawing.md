@@ -88,6 +88,10 @@ The code follows the plan, with these changes:
    identifier of the pointer that starts the line. Only that pointer adds a point to the
    line or ends it, and a second finger or a palm starts no line while the line is open.
    Issue #652 found this defect.
+8. **The message holds the number of the slide.** Issue #667 found this defect. A window
+   applied each message `drawing` to the slide that it showed. A message that the other
+   window sent before a change of the slide came after that change, and the window showed
+   the old drawing on the new slide. A window now drops a message for a different slide.
 
 `docs/reference/presenter.md` has the section "Drawing", and
 `docs/how-to/present-a-deck.md` has the section "Draw on a slide".

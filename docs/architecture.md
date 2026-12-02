@@ -2829,10 +2829,10 @@ The tables do not give these rules:
   are in the option `sync`. While `draw` is true, a drag of the mouse or of a finger makes
   a line. `main.ts` keeps the lines of the slide that shows, and `showDrawing` in `dom.ts`
   writes a path for each line into the SVG element `drawing`, which it puts on the box of
-  the slide. Each change goes to the other window in a message `drawing` with each line.
-  A change of the slide removes the lines. As for the laser pointer, a click does not go
-  to the interpreter, and a click on a link does not go to the link. `docs/drawing.md`
-  gives the design.
+  the slide. Each change goes to the other window in a message `drawing` with each line
+  and the number of the slide. A change of the slide removes the lines. As for the laser
+  pointer, a click does not go to the interpreter, and a click on a link does not go to
+  the link. `docs/drawing.md` gives the design.
 - `c` calls the built-in function `clear_drawing`, which removes the lines in the two
   windows.
 - `z` toggles the field `zoom`, and it sets `laser` and `draw` to `false`. The field is
@@ -2842,8 +2842,9 @@ The tables do not give these rules:
   and `zoom.ts` makes an area from it, as a part of the slide. `showZoom` in `dom.ts`
   writes `data-zoomed` and the custom properties `--zoom-scale`, `--zoom-x` and
   `--zoom-y` on the `html` element, and the style sheet makes the transform of the
-  element that holds the slide. The area goes to the other window in a message `zoom`. A
-  change of the step shows the full slide. `docs/zoom.md` gives the design.
+  element that holds the slide. The area goes to the other window in a message `zoom`,
+  with the slide and the step. A change of the step shows the full slide.
+  `docs/zoom.md` gives the design.
 - `Escape` sets `zoom` to `false`, and it calls the built-in function `zoom_out`, which
   shows the full slide in the two windows.
 - `a` toggles the field `paused`, which stops the clock of the steps. The field is in the
@@ -3365,6 +3366,13 @@ changes of both, also after a reload.
 Before this rule, each window sent each position back. Two keys that came faster than a
 message then gave a loop. The echo of the first key came back after the second key. The
 two windows then sent the two positions to each other with no end.
+
+The messages `drawing` and `zoom` have no time. A message `drawing` holds the number of
+its slide, and a message `zoom` holds its slide and its step. A window drops a message
+`drawing` for a different slide, and a message `zoom` for a different step. Without this
+rule, a message that the other window sent before a change of the slide came after that
+change. The window then showed the drawing or the zoom of the old slide on the new slide.
+`fits` in `drawing.ts` and in `zoom.ts` applies the rule.
 
 ### Address
 
