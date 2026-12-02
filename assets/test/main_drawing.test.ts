@@ -121,7 +121,7 @@ test("a click on a link does not follow the link while the drawing is on", () =>
   const link = element("", "goto", { link: "0" });
 
   assert.equal(page.click({ clientX: 1000, link }), true);
-  assert.equal(page.click({ clientX: 1000, inside: "a" }), true);
+  assert.equal(page.click({ clientX: 1000, inside: "a[href]" }), true);
   assert.equal(page.location.hash, "#1.1");
 });
 

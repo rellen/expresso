@@ -701,6 +701,9 @@ export function fakePage(
         // and no picture in it, and its own box is the box of its content.
         getBoundingClientRect: () => event.box,
         closest: (selector: string) => {
+          // Compare each part of a list of selectors exactly, so that "a" does
+          // not match the letter a in "textarea".
+          const parts = selector.split(/,\s*/);
           const link =
             event.link === undefined
               ? null
@@ -717,11 +720,11 @@ export function fakePage(
           }
           if (
             link !== null &&
-            (selector.includes("a,") || selector === "a[href]")
+            (parts.includes("a") || selector === "a[href]")
           ) {
             return link;
           }
-          return event.inside !== undefined && selector.includes(event.inside)
+          return event.inside !== undefined && parts.includes(event.inside)
             ? { matches: () => false }
             : null;
         },
@@ -738,7 +741,7 @@ export function fakePage(
     swipe: (start, end, inside) => {
       const target = {
         closest: (selector: string) =>
-          inside !== undefined && selector.includes(inside)
+          inside !== undefined && selector.split(/,\s*/).includes(inside)
             ? { matches: () => false }
             : null,
       };
