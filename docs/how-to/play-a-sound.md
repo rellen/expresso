@@ -35,7 +35,11 @@ Examples.Audio
 ![The text of the slide, and the controls of the sound at the bottom](https://raw.githubusercontent.com/rellen/expresso/media/audio.png)
 
 A browser plays a sound only after the first key or click in the document. A sound on the
-first slide therefore starts at the first key.
+first slide therefore starts at the first key that does not hide it. On a first slide with
+one step, the first key goes to the next slide, and the sound does not play. Press `b` two
+times before any other key: the first `b` lets the browser play sound, and the second `b`
+starts it. [The reference](../reference/audio-element.md#when-the-sound-plays) gives the
+rules.
 
 ## Start a sound at a step
 

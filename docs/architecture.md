@@ -1674,8 +1674,10 @@ are the differences:
 
 - **It has sound.** A browser refuses to play a sound before the first key or click of the
   user in the document. The player then leaves the sound paused, and the next change of
-  the state tries again. A key of the presenter is such a change, so a sound of the first
-  slide starts at the first key.
+  the state tries again while the sound shows. A key of the presenter is such a change, so
+  a sound of the first slide starts at the first key that does not hide it. The first key
+  of a one-step first slide goes to slide 2, so the player does not try the sound again
+  there. The presenter presses `b` two times first, and the reference tells this.
 - **It shows nothing in the present view.** A sound has no picture, so the element shows
   only the controls of the browser with `controls true`. The handout view and paper cannot
   play it, and each of their pages shows the title with a note symbol, in a `figcaption`.

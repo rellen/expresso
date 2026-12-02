@@ -44,8 +44,18 @@ directory for the copy of the file.
 | The speaker view, the handout view and paper | No sound plays. The handout view and paper show the title with a note symbol. |
 
 A browser plays a sound only after the first key or click of the presenter in the document.
-A sound of the first slide therefore starts at the first key that changes the step, the
-view or the screen. A sound on a later slide starts when its step shows.
+The browser thus refuses a sound of the first slide, and the sound stays paused. The deck
+tries the sound again at each later key that changes the step, the view or the screen,
+but only while the sound shows. A sound on a later slide starts when its step shows.
+
+The first key can hide the sound before the deck tries again. Then the sound plays only
+when it shows again. Two examples are:
+
+- A sound on a first slide with one step: the first key goes to the next slide.
+- A sound that shows only at the first step: the first key goes to the next step.
+
+To play such a sound, press `b` two times before any other key. The first `b` lets the
+browser play sound, and the second `b` shows the slide and starts the sound.
 
 ## Controls
 
