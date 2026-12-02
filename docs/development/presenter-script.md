@@ -43,6 +43,8 @@ run its type check and its lint.
 - `assets/test/nth.ts` — the item at an index, for the tests.
 - `assets/test/browser_types.test.ts` — makes sure that the options of the bundle refuse
   a global of Node.
+- `assets/test/files.test.ts` — makes sure that each file of `assets/test` that imports
+  `node:test` has a name that ends in `.test.ts`.
 - `assets/tsconfig.json` — the options of the type check of `assets/src`.
 - `assets/test/tsconfig.json` — the options of the type check of the tests. It extends
   `assets/tsconfig.json` and adds the types of Node.
@@ -93,6 +95,12 @@ such as Pele and Temml, which Node runs when a deck renders, and Playwright.
 the output gives the name of the test. The option `--test-force-exit` then ends the run,
 also when a timer of the test stays active. Without the two options, a promise that never
 settles stops `npm test` and `mix check` with no time limit.
+
+`npm test` runs only the files whose names match `assets/test/**/*.test.ts`. A file with
+tests and a different name does not run, and `tsc` and `oxlint` accept it. Therefore
+`assets/test/files.test.ts` fails when a file of `assets/test` imports `node:test` and its
+name does not end in `.test.ts`. A helper file of the tests, such as `nth.ts`, must not
+import `node:test`.
 
 `fast-check` gives the property tests. It is a development dependency, and the bundle does
 not import it. [Property tests](unit-tests.md#property-tests) tells how `stream_data` does the same for the Elixir
