@@ -5,6 +5,12 @@
 // `main.ts` runs when the module loads, and it reads the page one time.
 // Therefore a test file calls `fakePage` in front of the import of `main.ts`.
 // Node runs each test file in its own process, so each file gets one page.
+//
+// The window and the document each keep a list of functions for each event,
+// as a browser does. Therefore `main.ts` can register two functions for one
+// event, such as `resize`. The document starts with the `readyState`
+// `"loading"`, as for a script in the document. `load` of the fake page then
+// gives the events of the load.
 
 import assert from "node:assert/strict";
 import type { Kind } from "../src/deck.ts";
@@ -175,6 +181,7 @@ export type FakePage = {
   location: { hash: string; search: string; readonly href: string };
   document: {
     title: string;
+    readyState: DocumentReadyState;
     documentElement: {
       dataset: Record<string, string | undefined>;
       // The custom properties that the zoom writes.
@@ -214,6 +221,12 @@ export type FakePage = {
   reduced: boolean;
   // Type a fragment into the address bar.
   navigate: (hash: string) => void;
+  // Change the size of the window. The present view gets the size of the
+  // window.
+  resize: (width: number, height: number) => void;
+  // Read the rest of the document, and then load it: the events
+  // `DOMContentLoaded` and `load`.
+  load: () => void;
   // Send a message from a window to the page. The origin of the message is
   // the origin of the page when the test gives no origin.
   receive: (data: unknown, source: FakeWindow | null, origin?: string) => void;
@@ -497,15 +510,44 @@ export function fakePage(
     ...body.children,
   ];
 
-  const listeners: Record<string, (event: unknown) => void> = {};
-  const listen = (name: string, listener: (event: unknown) => void) => {
-    listeners[name] = listener;
+  // The functions of each event of the window and of the document. A
+  // function with the option `once` runs one time.
+  type Listener = { run: (event: unknown) => void; once: boolean };
+  type Target = "window" | "document";
+  const listeners: Record<Target, Map<string, Listener[]>> = {
+    window: new Map(),
+    document: new Map(),
   };
-  const call = (name: string, event: unknown) => {
-    const listener = listeners[name];
-    assert.ok(listener, `main.ts registered no function for ${name}`);
-    listener(event);
+  const listen =
+    (target: Target) =>
+    (
+      name: string,
+      run: (event: unknown) => void,
+      options?: boolean | { once?: boolean },
+    ) => {
+      const list = listeners[target].get(name) ?? [];
+      if (list.some((each) => each.run === run)) {
+        return;
+      }
+      const once = typeof options === "object" && options.once === true;
+      listeners[target].set(name, [...list, { run, once }]);
+    };
+  const call = (target: Target, name: string, event: unknown) => {
+    const list = listeners[target].get(name) ?? [];
+    assert.ok(
+      list.length > 0,
+      `main.ts registered no function for ${name} on the ${target}`,
+    );
+    listeners[target].set(
+      name,
+      list.filter((each) => !each.once),
+    );
+    for (const each of list) {
+      each.run(event);
+    }
   };
+  // The box of the present view. It has the size of the window.
+  let screen = { ...SCREEN_BOX };
 
   const location = {
     hash: options.hash ?? "",
@@ -516,6 +558,7 @@ export function fakePage(
   };
   const doc = {
     title: "Deck",
+    readyState: "loading" as DocumentReadyState,
     body,
     getElementsByClassName: (name: string) =>
       all().filter((each) => each.className === name),
@@ -547,7 +590,7 @@ export function fakePage(
     // selector finds no element, as before this function.
     querySelector: (selector: string) => {
       if (selector === ".screen") {
-        return { getBoundingClientRect: () => SCREEN_BOX };
+        return { getBoundingClientRect: () => screen };
       }
       const current = pages.find((each) => each.dataset.speaker === "current");
       return selector === '.handout-page[data-speaker="current"]' &&
@@ -559,7 +602,7 @@ export function fakePage(
     // A path of the drawing. Its attributes `d` and `class` go into
     // `attributes`.
     createElementNS: () => element(""),
-    addEventListener: listen,
+    addEventListener: listen("document"),
     get fullscreenElement() {
       return page.fullscreen ? doc.documentElement : null;
     },
@@ -622,7 +665,10 @@ export function fakePage(
     press: (key) => {
       let stopped = false;
       const event = typeof key === "string" ? { key } : key;
-      call("keydown", { ...event, preventDefault: () => (stopped = true) });
+      call("document", "keydown", {
+        ...event,
+        preventDefault: () => (stopped = true),
+      });
       return stopped;
     },
     click: (click) => {
@@ -671,7 +717,7 @@ export function fakePage(
         },
       };
       let stopped = false;
-      call("click", {
+      call("document", "click", {
         button: 0,
         ...event,
         target,
@@ -686,8 +732,11 @@ export function fakePage(
             ? { matches: () => false }
             : null,
       };
-      call("touchstart", { touches: [touch(start)], target });
-      call("touchend", { touches: [], changedTouches: [touch(end)] });
+      call("document", "touchstart", { touches: [touch(start)], target });
+      call("document", "touchend", {
+        touches: [],
+        changedTouches: [touch(end)],
+      });
     },
     selection: "",
     fullscreen: false,
@@ -696,13 +745,25 @@ export function fakePage(
     reduced: false,
     navigate: (hash) => {
       location.hash = hash;
-      call("hashchange", {});
+      call("window", "hashchange", {});
+    },
+    resize: (width, height) => {
+      fake.innerWidth = width;
+      fake.innerHeight = height;
+      screen = { left: 0, top: 0, width, height };
+      call("window", "resize", {});
+    },
+    load: () => {
+      doc.readyState = "interactive";
+      call("document", "DOMContentLoaded", {});
+      doc.readyState = "complete";
+      call("window", "load", {});
     },
     receive: (data, source, origin = options.origin ?? "null") => {
-      call("message", { data, source, origin });
+      call("window", "message", { data, source, origin });
     },
     transition: (name, selector) => {
-      call(name, {
+      call("document", name, {
         propertyName: "transform",
         target: { matches: (each: string) => each === selector },
       });
@@ -718,14 +779,14 @@ export function fakePage(
         clientX: point.x,
         clientY: point.y,
       });
-      call("pointerdown", event(first));
+      call("document", "pointerdown", event(first));
       for (const point of rest) {
-        call("pointermove", event(point));
+        call("document", "pointermove", event(point));
       }
-      call("pointerup", event(rest[rest.length - 1] ?? first));
+      call("document", "pointerup", event(rest[rest.length - 1] ?? first));
     },
     finger: (type, id, point) => {
-      call(type, {
+      call("document", type, {
         pointerType: "touch",
         pointerId: id,
         isPrimary: id === 1,
@@ -736,9 +797,12 @@ export function fakePage(
     },
     point: (point) => {
       if (point === null) {
-        call("pointerout", { pointerType: "mouse", relatedTarget: null });
+        call("document", "pointerout", {
+          pointerType: "mouse",
+          relatedTarget: null,
+        });
       } else {
-        call("pointermove", {
+        call("document", "pointermove", {
           pointerType: "mouse",
           clientX: point.x,
           clientY: point.y,
@@ -762,9 +826,10 @@ export function fakePage(
   const named: Record<string, FakeWindow> = { ...options.windows };
   const global = globalThis as unknown as Record<string, unknown>;
   global.document = doc;
-  global.window = {
-    addEventListener: listen,
-    innerWidth: 1200,
+  const fake = {
+    addEventListener: listen("window"),
+    innerWidth: SCREEN_BOX.width,
+    innerHeight: SCREEN_BOX.height,
     getSelection: () => ({ isCollapsed: page.selection === "" }),
     matchMedia: (query: string) => ({
       matches:
@@ -794,6 +859,7 @@ export function fakePage(
       return window;
     },
   };
+  global.window = fake;
   global.location = location;
   global.history = {
     replaceState: (_data: unknown, _unused: string, url: string) => {
