@@ -80,6 +80,49 @@ export function parseColor(text: string): { rgb: Rgb; alpha: number } | null {
   return null;
 }
 
+// The part of a canvas context that `resolveColor` uses. A test gives a fake.
+export type Probe = {
+  fillStyle: string | CanvasGradient | CanvasPattern;
+  clearRect(x: number, y: number, width: number, height: number): void;
+  fillRect(x: number, y: number, width: number, height: number): void;
+  getImageData(
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+  ): { readonly data: ArrayLike<number> };
+};
+
+// A color of a computed style in sRGB. Chrome keeps a color such as
+// `oklch(0.97 0 0)` or `color(display-p3 1 1 1)` in the computed style, and
+// `parseColor` does not read it. Then a 1x1 canvas paints the color in sRGB.
+// The function returns null for a color that the canvas refuses.
+export function resolveColor(
+  text: string,
+  probe: Probe | null,
+): { rgb: Rgb; alpha: number } | null {
+  const color = parseColor(text);
+  if (color !== null || probe === null) {
+    return color;
+  }
+  // The canvas keeps its fillStyle for a value that is not a color.
+  const refused = ["#000000", "#ffffff"].every((sentinel) => {
+    probe.fillStyle = sentinel;
+    probe.fillStyle = text;
+    return probe.fillStyle === sentinel;
+  });
+  if (refused) {
+    return null;
+  }
+  probe.clearRect(0, 0, 1, 1);
+  probe.fillRect(0, 0, 1, 1);
+  const pixel = probe.getImageData(0, 0, 1, 1).data;
+  return {
+    rgb: [pixel[0] ?? 0, pixel[1] ?? 0, pixel[2] ?? 0],
+    alpha: (pixel[3] ?? 0) / 255,
+  };
+}
+
 function alpha(text: string | undefined): number {
   if (text === undefined) {
     return 1;
@@ -306,7 +349,7 @@ function nameOf(element: Element): string {
 // minimum contrast on the background of the slide. A slide with no
 // `background` option returns no name. A text that does not show, such as a
 // text with a transparent color, and a text on a background of its own, are not
-// in the result.
+// in the result. A text with a color that does not resolve is in the result.
 export function measure(slide: Element): string[] {
   const background = slide.querySelector(":scope > .slide-background");
   const area = slide.getBoundingClientRect();
@@ -324,6 +367,10 @@ export function measure(slide: Element): string[] {
   context.fillStyle = base(slide);
   context.fillRect(0, 0, canvas.width, canvas.height);
   draw(context, background, canvas.width, canvas.height);
+  const pixel = document.createElement("canvas");
+  pixel.width = 1;
+  pixel.height = 1;
+  const probe = pixel.getContext("2d", { willReadFrequently: true });
 
   const names: string[] = [];
   const range = document.createRange();
@@ -344,8 +391,8 @@ export function measure(slide: Element): string[] {
       continue;
     }
     const style = getComputedStyle(element);
-    const color = parseColor(style.color);
-    if (color === null || color.alpha === 0) {
+    const color = resolveColor(style.color, probe);
+    if (color !== null && color.alpha === 0) {
       continue;
     }
     const least = minimum(
@@ -366,6 +413,9 @@ export function measure(slide: Element): string[] {
       );
       if (right <= left || bottom <= top) {
         return false;
+      }
+      if (color === null) {
+        return true;
       }
       const pixels = context.getImageData(
         left,

@@ -10,7 +10,9 @@ import {
   parseGradient,
   parsePosition,
   placed,
+  resolveColor,
 } from "../src/background.ts";
+import type { Probe } from "../src/background.ts";
 
 // Round to two decimal places. The sum with 0 changes -0 into 0.
 function round(value: number): number {
@@ -55,6 +57,71 @@ test("parseColor reads the colors of a computed style", () => {
   });
   assert.equal(parseColor("transparent"), null);
   assert.equal(parseColor("linear-gradient(red, blue)"), null);
+});
+
+// A fake 1x1 canvas. It paints each color of `paints`, and it keeps its
+// fillStyle for each other value, as a canvas does for a value that is not a
+// color.
+function fakeProbe(
+  paints: Record<string, [number, number, number, number]>,
+): Probe & { painted: number } {
+  let style = "#000000";
+  let pixel = [0, 0, 0, 0];
+  return {
+    painted: 0,
+    get fillStyle(): string {
+      return style;
+    },
+    set fillStyle(value: unknown) {
+      if (
+        typeof value === "string" &&
+        (/^#[0-9a-f]{6}$/.test(value) || value in paints)
+      ) {
+        style = value;
+      }
+    },
+    clearRect(): void {
+      pixel = [0, 0, 0, 0];
+    },
+    fillRect(): void {
+      this.painted += 1;
+      pixel = paints[style] ?? [0, 0, 0, 255];
+    },
+    getImageData(): { data: number[] } {
+      return { data: pixel };
+    },
+  };
+}
+
+test("resolveColor paints a color in a modern color space on the canvas", () => {
+  const probe = fakeProbe({
+    "oklch(0.97 0 0)": [245, 245, 245, 255],
+    "color(display-p3 0 0 0 / 0.2)": [0, 0, 0, 51],
+  });
+  assert.deepEqual(resolveColor("oklch(0.97 0 0)", probe), {
+    rgb: [245, 245, 245],
+    alpha: 1,
+  });
+  assert.deepEqual(resolveColor("color(display-p3 0 0 0 / 0.2)", probe), {
+    rgb: [0, 0, 0],
+    alpha: 0.2,
+  });
+});
+
+test("resolveColor reads an sRGB color without the canvas", () => {
+  const probe = fakeProbe({});
+  assert.deepEqual(resolveColor("rgb(1, 2, 3)", probe), {
+    rgb: [1, 2, 3],
+    alpha: 1,
+  });
+  assert.equal(probe.painted, 0);
+});
+
+test("resolveColor returns null for a color that the canvas refuses", () => {
+  const probe = fakeProbe({});
+  assert.equal(resolveColor("not a color", probe), null);
+  assert.equal(probe.painted, 0);
+  assert.equal(resolveColor("oklch(0.97 0 0)", null), null);
 });
 
 test("placed gives the box of an image that covers its container", () => {

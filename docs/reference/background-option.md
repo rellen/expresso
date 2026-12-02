@@ -81,6 +81,9 @@ contrast. [The check](check-option.md) with `--check=a11y` measures it in the br
 
 - At each step of each slide with a background, the check compares the color of each text
   with the background behind the text.
+- The color of a text can be in each color space of CSS, such as `oklch()` in a rule of
+  [the css option](css-option.md). The check measures the color as the screen shows it.
+  A text color that the browser cannot measure is a problem.
 - The minimum is 4.5:1, or 3:1 for large text: 24 px or more, or 18.66 px or more in
   bold. These are the minimums of WCAG 2.2, criterion 1.4.3.
 - A text with less contrast is a problem with the rule `background-contrast`. The problem

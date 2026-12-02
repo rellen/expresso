@@ -189,7 +189,8 @@ defmodule Expresso.E2E.BackgroundCheckTest do
   # layer. Slide 6 shows a text on a dark gradient at step 2 only. Slide 7
   # has a text with a background of its own on the dark image. Slide 8 has a
   # translucent text on the light image, and slide 9 has a transparent text
-  # on the dark image.
+  # on the dark image. Slide 10 has a pale text in `oklch()` on the light
+  # image, which the computed style keeps.
   @deck """
   defmodule BackgroundCheckDeck do
     use Expresso
@@ -197,7 +198,7 @@ defmodule Expresso.E2E.BackgroundCheckTest do
     name "background check deck"
     root #{inspect(@fixtures)}
     css ".own { background: #ffffff; } .faint { color: rgba(0, 0, 0, 0.12); } " <>
-          ".clear { color: transparent; }"
+          ".clear { color: transparent; } .pale { color: oklch(0.97 0 0); }"
 
     slide "dark" do
       background "dark.png"
@@ -263,6 +264,15 @@ defmodule Expresso.E2E.BackgroundCheckTest do
         text_area(text: "Clear", class: "clear")
       end
     end
+
+    slide "pale" do
+      background "light.png"
+      sr_heading false
+
+      text_box do
+        text_area(text: "Pale", class: "pale")
+      end
+    end
   end
   """
 
@@ -299,7 +309,8 @@ defmodule Expresso.E2E.BackgroundCheckTest do
               "the text “background check deck”, the heading “On a dark photo”"},
              {"Slide 4 “halves”, step 1", "the heading “On the two halves of a photo”"},
              {"Slide 6 “steps”, step 2", "the text area “At step 2”"},
-             {"Slide 8 “faint”, step 1", "the text area “Faint”"}
+             {"Slide 8 “faint”, step 1", "the text area “Faint”"},
+             {"Slide 10 “pale”, step 1", "the text area “Pale”"}
            ]
 
     assert output =~
