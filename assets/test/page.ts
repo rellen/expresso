@@ -217,6 +217,8 @@ export type FakePage = {
   refuses: boolean;
   // The kind and the direction of each view transition, in sequence.
   transitions: string[];
+  // Run the updates of the view transitions that wait, in sequence.
+  flushTransitions: () => void;
   // True when the reader asks for reduced motion.
   reduced: boolean;
   // Type a fragment into the address bar.
@@ -549,6 +551,8 @@ export function fakePage(
   // The box of the present view. It has the size of the window.
   let screen = { ...SCREEN_BOX };
 
+  // The updates of the view transitions that the browser did not run yet.
+  const updates: (() => void)[] = [];
   const location = {
     hash: options.hash ?? "",
     search: options.search ?? "",
@@ -632,14 +636,20 @@ export function fakePage(
         page.fullscreen = true;
       },
     },
-    // The fake browser runs the update at once, and it keeps the kind and
-    // the direction that the `html` element had at the start.
+    // A real browser runs the update later, so the fake browser keeps it
+    // until `flushTransitions`. It keeps the kind and the direction that
+    // the `html` element had at the start.
     startViewTransition: options.viewTransitions
       ? (update: () => void) => {
           const { transition, direction } = doc.documentElement.dataset;
           page.transitions.push(`${transition} ${direction}`);
-          update();
-          return { finished: Promise.resolve() };
+          let done = () => {};
+          const finished = new Promise<void>((resolve) => (done = resolve));
+          updates.push(() => {
+            update();
+            done();
+          });
+          return { finished };
         }
       : undefined,
     exitFullscreen: async () => {
@@ -742,6 +752,11 @@ export function fakePage(
     fullscreen: false,
     refuses: false,
     transitions: [],
+    flushTransitions: () => {
+      for (const update of updates.splice(0)) {
+        update();
+      }
+    },
     reduced: false,
     navigate: (hash) => {
       location.hash = hash;

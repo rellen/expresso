@@ -36,6 +36,7 @@ test("a fragment at load writes nothing in the live region", () => {
 
 test("a move after the load runs the transition", () => {
   page.press("k");
+  page.flushTransitions();
 
   assert.deepEqual(page.transitions, ["zoom back"]);
   assert.equal(shown(), 3);

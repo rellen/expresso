@@ -44,6 +44,7 @@ test("a reader who asks for reduced motion gets no search for the pairs", () => 
 test("a transition that runs searches the two slides for the pairs", () => {
   page.reduced = false;
   page.press("k");
+  page.flushTransitions();
 
   assert.equal(shown(), 1);
   assert.deepEqual(page.transitions, ["slide back"]);
