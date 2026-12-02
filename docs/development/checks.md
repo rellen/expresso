@@ -47,6 +47,55 @@ of `mix check` runs each tool. In the retry mode, a run after a failure runs onl
 failed tools. A failed tool with a dependency that does not run is then skipped, and a
 skipped tool does not fail the run.
 
+## Warnings in `mix test`
+
+A warning of the compiler makes `mix test` fail. `mix.exs` gives this rule to each run of
+`mix test`: each tag filter, each partition, `mix check` and the workflow. You do not type
+a flag. Two settings make the rule:
+
+| Setting in `mix.exs` | Effect |
+| --- | --- |
+| The compiler option `warnings_as_errors` in the test environment | The compile of `lib/`, `tools/` and `test/support/` stops at a warning, and no test runs. The next run stops at the same warning, also when no file changed. |
+| The alias `test: "test --warnings-as-errors"` | A warning during the load of `test/test_helper.exs` and of the test files makes the run fail after the tests. The exit status is 1, or 3 when a test also fails. |
+
+The development environment does not get the compiler option, so `mix compile` and
+`mix expresso` still write a warning and continue. `mix compile --warnings-as-errors`
+examines that environment.
+
+These warnings make `mix test` fail:
+
+- A warning of the compiler in a file of `lib/`, `tools/` or `test/support/`.
+- A warning of the compiler in a test file, such as an unused variable or a call to a
+  deprecated function.
+- A warning of a Spark verifier for a deck module of a test file, such as a theme with
+  too little contrast.
+- A warning of `IO.warn/1` or of `Code.eval_string/1` in the body of a test module, outside
+  a test.
+
+These warnings do not make `mix test` fail:
+
+- A warning of code that a test compiles or evaluates, such as with
+  `Code.compile_string/1`, `Code.eval_string/1` or `Expresso.Builder.deck/2`.
+- A warning of `IO.warn/1` in a test, such as a deprecation warning of Elixir or of a
+  dependency at run time.
+- A message of `Logger` at the level `warning`.
+
+Mix counts only the warnings of the compile and of the load of the test files. A warning
+in a test goes to the standard error, and ExUnit does not count it. Make sure that the
+output of `mix test` has no such warning either. Correct the cause, or capture the warning
+in the test and assert its text:
+
+- Use `Code.with_diagnostics/2` for a warning of the compiler.
+- Use `ExUnit.CaptureIO.with_io/2` for a warning that goes to the standard error, such as
+  the warning of a verifier.
+
+`test/e2e/dim_test.exs` makes a deck that gives a warning with `Expresso.Builder` in its
+test, because a DSL module of a test file would make the run fail.
+`test/e2e/check_test.exs` asserts the warning of each deck file that it checks.
+
+A run that fails only for a warning records no failed test. Therefore
+`mix test --failed` does not run it again.
+
 ## A commit with only Markdown files
 
 A commit that changes only Markdown files does not need each check. Run these commands

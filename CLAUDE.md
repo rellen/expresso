@@ -190,6 +190,13 @@ dev and in test.
 `mix check` runs each command above. It runs the formatter with `--check-formatted`. It makes the binary for the target of the computer, and it runs
 the release tests with that binary. `.check.exs` gives the tools.
 
+A warning of the compiler makes each `mix test` command above fail: a warning in `lib/`,
+`tools/`, `test/support/` or a test file. `mix.exs` gives this rule, so you do not add a
+flag. Correct the cause of a warning. Do not stop the warning with a compiler option. A
+warning that a test writes at run time does not make the run fail, so a test that expects
+a warning must capture it. `docs/development/checks.md` gives the details in "Warnings in
+`mix test`".
+
 `mix usage_rules.sync --check` fails when the links at the end of this file are not
 current. `mix usage_rules.sync --yes` writes them again, such as after a change to the
 dependencies. `docs/development/dependencies.md` gives the details.

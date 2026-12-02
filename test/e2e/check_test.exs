@@ -82,13 +82,33 @@ defmodule Expresso.E2E.CheckTest do
     name = "Deck#{System.unique_integer([:positive])}"
     File.write!(input, String.replace(source, ~r/defmodule \w+/, "defmodule #{name}"))
 
-    output =
-      capture_io(fn ->
-        send(self(), {:status, Expresso.Check.run(input, nil, level, sizes)})
+    {output, stderr} =
+      with_io(:stderr, fn ->
+        capture_io(fn ->
+          send(self(), {:status, Expresso.Check.run(input, nil, level, sizes)})
+        end)
       end)
 
+    assert_dim_warning(source, stderr)
     assert_received {:status, status}
     {status, output}
+  end
+
+  # At a dim contrast of 4.5, a light theme does not dim each role, and
+  # `Expresso.ThemeVerifier` gives a warning when the check compiles the deck.
+  # A deck without the option gets no warning. The function writes the rest of
+  # the standard error again, such as an error of the check.
+  defp assert_dim_warning(source, stderr) do
+    {warnings, rest} =
+      stderr
+      |> String.split("\n\n", trim: true)
+      |> Enum.split_with(&String.starts_with?(&1, "warning: "))
+
+    if source =~ "dim_contrast 4.5",
+      do: assert(["warning: at a dim contrast of 4.5:1" <> _] = warnings),
+      else: assert(warnings == [])
+
+    IO.write(:stderr, Enum.map(rest, &[&1, "\n\n"]))
   end
 
   test "--check=layout finds a long line of code at its step", %{tmp_dir: dir} do
@@ -165,8 +185,8 @@ defmodule Expresso.E2E.CheckTest do
   end
 
   test "--check=browser finds a key that does not move, and an error of the script" do
-    {:ok, deck} =
-      Expresso.to_deck(
+    {deck, warning} =
+      with_io(:stderr, fn ->
         Expresso.Builder.deck(
           [
             Expresso.Builder.slide("one",
@@ -180,7 +200,9 @@ defmodule Expresso.E2E.CheckTest do
           name: "broken keys",
           dim_contrast: 4.5
         )
-      )
+      end)
+
+    assert warning =~ "warning: at a dim contrast of 4.5:1"
 
     # A script that takes the key `j` before the presenter, and an error.
     script = """
