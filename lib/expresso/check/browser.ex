@@ -16,7 +16,11 @@ defmodule Expresso.Check.Browser do
   an error when the page does not get the requested size.
   """
 
-  @typedoc "The result of the page: the size, the problems of the layout and the violations of axe-core"
+  @typedoc """
+  The result of the page: the size, the problems of the layout and the violations of axe-core
+
+  `layout` ends with the error that stopped the check, if there is one.
+  """
   @type result :: %{
           width: pos_integer(),
           height: pos_integer(),
@@ -536,20 +540,37 @@ defmodule Expresso.Check.Browser do
   @doc """
   Read the JSON of the element `check-result`
 
+  An error in the script of the page stops the check. The page then writes the
+  text of the error in `error`, and the function adds it after the problems of
+  the layout.
+
       iex> Expresso.Check.Browser.decode(~s({"width":1920,"height":1080,"layout":["x"],"accessibility":[]}))
       {:ok, %{width: 1920, height: 1080, layout: ["x"], accessibility: []}}
+      iex> Expresso.Check.Browser.decode(
+      ...>   ~s({"width":1920,"height":1080,"layout":["x"],"accessibility":null,"error":"Error: e"})
+      ...> )
+      {:ok,
+       %{width: 1920, height: 1080, layout: ["x", "The check stopped: Error: e"], accessibility: nil}}
   """
   @spec decode(String.t()) :: {:ok, result()} | {:error, String.t()}
   def decode(json) do
     case JSON.decode(json) do
       {:ok, %{"width" => width, "height" => height, "layout" => layout} = value} ->
         {:ok,
-         %{width: width, height: height, layout: layout, accessibility: value["accessibility"]}}
+         %{
+           width: width,
+           height: height,
+           layout: layout ++ stopped(value["error"]),
+           accessibility: value["accessibility"]
+         }}
 
       _other ->
         no_result()
     end
   end
+
+  defp stopped(error) when is_binary(error), do: ["The check stopped: #{error}"]
+  defp stopped(_none), do: []
 
   defp no_result,
     do:

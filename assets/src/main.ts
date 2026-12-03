@@ -122,6 +122,7 @@ import { modeOf, pairs } from "./morph.ts";
 import type { Pair } from "./morph.ts";
 import { search } from "./search.ts";
 import { audit, report, sentence } from "./layout.ts";
+import type { Problem } from "./layout.ts";
 import { accessibility, engine, write } from "./check.ts";
 import { measure } from "./background.ts";
 import { clock, left, pace, talkLength } from "./speaker.ts";
@@ -614,13 +615,15 @@ window.addEventListener("beforeprint", () => void loadImages());
 // each image is complete. A lazy image has no size before then, and the check
 // does not find an image that is too large. An error of the check shows the
 // current step again and goes to the console, as each problem of the check
-// does. A number that counts gets the text of each step at once, and it
-// counts to the text of the current step after the check.
+// does. The result then holds the error and each problem of the layout that
+// the check found before it. A number that counts gets the text of each step
+// at once, and it counts to the text of the current step after the check.
 //
 // A browser loads a font face only for a layout that needs it, and each slide
 // but one has no layout. The check thus loads each face first, such as the
 // math font of a formula on a later slide.
 function check(): void {
+  let problems: readonly Problem[] = [];
   const faces: Promise<unknown>[] = [];
   document.fonts.forEach((face) => {
     faces.push(face.load().catch(() => undefined));
@@ -637,7 +640,7 @@ function check(): void {
         settleCounts();
         place();
       };
-      const problems = audit(deck.steps, show);
+      problems = audit(deck.steps, show);
       apply(state, deck, program);
       report(problems);
       const axe = parameters.get("check") === "a11y" ? engine() : undefined;
@@ -665,6 +668,13 @@ function check(): void {
       apply(state, deck, program);
       count();
       console.error("Expresso layout check failed:", reason);
+      write({
+        width: window.innerWidth,
+        height: window.innerHeight,
+        layout: problems.map(sentence),
+        accessibility: null,
+        error: String(reason),
+      });
     });
 }
 

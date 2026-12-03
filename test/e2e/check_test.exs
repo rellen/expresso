@@ -143,6 +143,27 @@ defmodule Expresso.E2E.CheckTest do
     refute output =~ ".low"
   end
 
+  test "--check=a11y gives the error that stops the check, and each problem of the layout",
+       %{tmp_dir: dir} do
+    # An axe-core whose run rejects.
+    axe = Path.join(dir, "axe.min.js")
+    File.write!(axe, ~s|window.axe = { run: () => Promise.reject(new Error("axe failed")) };|)
+    previous = System.get_env("EXPRESSO_AXE")
+    System.put_env("EXPRESSO_AXE", axe)
+
+    on_exit(fn ->
+      if previous,
+        do: System.put_env("EXPRESSO_AXE", previous),
+        else: System.delete_env("EXPRESSO_AXE")
+    end)
+
+    {status, output} = check(dir, @deck, :a11y)
+
+    assert status == 1
+    assert output =~ "  - Slide 2 “long”, step 2: 1 line breaks in the code “const a = 1;"
+    assert output =~ "  - The check stopped: Error: axe failed\n"
+  end
+
   test "--check=browser presses each key, and finds no problem in a good deck", %{tmp_dir: dir} do
     {status, output} = check(dir, @good, :browser)
 

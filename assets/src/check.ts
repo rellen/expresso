@@ -40,12 +40,14 @@ export type Axe = Readonly<{
 
 // The result for the command: the size of the window, a sentence for each
 // problem of the layout, and each violation of axe-core. `accessibility` is
-// null when the page did not run axe-core.
+// null when the page did not run axe-core. `error` is the text of an error
+// that stopped the check.
 export type Result = Readonly<{
   width: number;
   height: number;
   layout: readonly string[];
   accessibility: readonly Finding[] | null;
+  error?: string;
 }>;
 
 // The axe-core of the page, or undefined for a page without it.

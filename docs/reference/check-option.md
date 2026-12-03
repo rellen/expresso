@@ -221,6 +221,10 @@ The report has these parts, in this sequence:
 A line about one slide gives the number and the name of the slide, such as
 `Slide 14 “resHit”, step 3`. A slide with no name gives its number only.
 
+An error in the script of the page can stop the check of the page, such as an error of
+axe-core. The report then gives each problem of the layout that the page found before the
+error. The last problem is the error, such as `The check stopped: Error: axe failed`.
+
 ```text
 Check of deck.exs: 3 slides
 Checks: the render, the theme, the text for a screen reader, the layout at 1920 × 1080, and axe-core at each step and in each view

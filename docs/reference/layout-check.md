@@ -104,6 +104,10 @@ the window and the text of each problem. With `?check=a11y`, and with axe-core i
 document, the page first runs axe-core at each step and in each view. The JSON then also
 holds each violation. [The check option](check-option.md) reads this element.
 
+An error can stop the check, such as an error of axe-core. The page then writes the
+result with each problem of the layout that it found before the error. The JSON holds no
+violation, and its field `error` holds the text of the error.
+
 The report does not show on paper.
 
 ## What the check does not find
