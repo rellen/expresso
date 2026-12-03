@@ -80,6 +80,8 @@ For the steps and a complete deck, see
 - With the deck option `loop true`, the move from the last slide to the first slide goes
   forward, and the first slide gives the kind. See
   [the loop option](advance-option.md#values-of-loop).
+- The load of the page has no transition. An address with a fragment, such as `#4.1`
+  after a reload, shows its slide at once.
 - The browser must have the View Transitions API. A browser without it shows the next slide at
   once.
 - A reader who asks for reduced motion gets no transition.

@@ -341,7 +341,8 @@ function morphs(before: State, after: State): Pair[] {
 // other window and the state of the address at the load do not go to it. A
 // message holds only the position, the fields of the option `sync` and the
 // variant of the theme. A change to other data, such as the overview, sends no
-// message.
+// message. The state of the address at the load shows at once, with no
+// transition and no text in the live region.
 function show(changed: State, local = true): void {
   if (changed === state) {
     return;
@@ -351,7 +352,7 @@ function show(changed: State, local = true): void {
   const slideChanged =
     current(changed, deck)?.slide !== current(state, deck)?.slide;
   const sent = synced(program, state, changed);
-  const change = transition(state, changed, deck);
+  const change = loaded ? transition(state, changed, deck) : null;
   const pairs = change === null ? [] : morphs(state, changed);
   state = changed;
   stepClock = updateClock(stepClock, state.index, runs(state), Date.now());
@@ -369,7 +370,7 @@ function show(changed: State, local = true): void {
     },
     pairs,
   );
-  if (moved) {
+  if (moved && loaded) {
     announce(state, deck, slideChanged);
   }
   // The overview changes `selected` and not the step, so a screen reader
