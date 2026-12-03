@@ -4,7 +4,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fc from "fast-check";
-import { accepts, side, stamp, swipe, SWIPE } from "../src/state.ts";
+import {
+  accepts,
+  DRIFT,
+  fresh,
+  limit,
+  side,
+  stamp,
+  swipe,
+  SWIPE,
+} from "../src/state.ts";
 import { RUNS } from "./property.ts";
 
 // A time in milliseconds. The small times give two windows the same time.
@@ -27,6 +36,23 @@ test("stamp is more than the last time, and not less than the clock", () => {
       assert.ok(time >= now);
       assert.ok(time === now || time === last + 1);
     }),
+    { numRuns: RUNS },
+  );
+});
+
+test("a window with an own time more than DRIFT after the clock takes a message stamped at the clock", () => {
+  fc.assert(
+    fc.property(
+      fc.nat(),
+      fc.nat(),
+      fc.nat(),
+      fc.boolean(),
+      (now, after, last, speaker) => {
+        const own = now + DRIFT + 1 + after;
+        const incoming = limit(stamp(fresh(last, now), now), now);
+        assert.ok(accepts(fresh(own, now), incoming, speaker));
+      },
+    ),
     { numRuns: RUNS },
   );
 });

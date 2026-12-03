@@ -3302,6 +3302,13 @@ holds the time of the change. A window takes an incoming time only up to `DRIFT`
 second after its clock. `limit` in `state.ts` applies this rule. Without it, one message
 with a very large time made the window refuse each later message of the other window.
 
+The own time of a window can also be far after the clock, when the system clock goes back.
+An example is a correction of the clock after the laptop connects to a new network. Before
+each message that it sends or gets, a window uses 0 in place of an own time that is more
+than `DRIFT` after its clock. `fresh` in `state.ts` applies this rule. Thus each window takes
+the next message of the other window, and the two windows do not wait for the clock to
+come back to the old time.
+
 A change of another part of the state, such as the overview or the list of keys, sends no
 message. For this reason, the overview shows only in the window that opens it. A window
 does not send a position from the other window back, and it ignores a message that is

@@ -9,6 +9,7 @@ import {
   accepts,
   current,
   DRIFT,
+  fresh,
   isMessage,
   isRequest,
   limit,
@@ -93,6 +94,50 @@ test("limit keeps a time near the clock, and limits a time far after it", () => 
   assert.equal(limit(500, 1000), 500);
   assert.equal(limit(1000 + DRIFT, 1000), 1000 + DRIFT);
   assert.equal(limit(1e15, 1000), 1000 + DRIFT);
+});
+
+test("fresh keeps an own time near the clock, and returns 0 for a time far after it", () => {
+  assert.equal(fresh(500, 1000), 500);
+  assert.equal(fresh(1000 + DRIFT, 1000), 1000 + DRIFT);
+  assert.equal(fresh(1001 + DRIFT, 1000), 0);
+});
+
+// A window of the presenter with the rules of `send` and of the message
+// handler in `main.ts`. `state` is the step that the window shows.
+function windowOf(speaker: boolean) {
+  const window = { speaker, time: 0, state: 0 };
+  return {
+    window,
+    send(state: number, now: number) {
+      window.time = stamp(fresh(window.time, now), now);
+      window.state = state;
+      return { state, time: window.time };
+    },
+    receive(data: { state: number; time: number }, now: number) {
+      const incoming = limit(data.time, now);
+      if (accepts(fresh(window.time, now), incoming, speaker)) {
+        window.time = incoming;
+        window.state = data.state;
+      }
+    },
+  };
+}
+
+test("after the clock goes back by more than DRIFT, each window takes the next message of the other", () => {
+  const present = windowOf(false);
+  const speaker = windowOf(true);
+  let now = 1_700_000_005_000;
+  speaker.receive(present.send(1, now), now);
+  present.receive(speaker.send(2, now), now);
+  assert.deepEqual([present.window.state, speaker.window.state], [2, 2]);
+
+  now -= 600_000;
+  speaker.receive(present.send(3, now), now);
+  assert.deepEqual([present.window.state, speaker.window.state], [3, 3]);
+
+  now += 1;
+  present.receive(speaker.send(4, now), now);
+  assert.deepEqual([present.window.state, speaker.window.state], [4, 4]);
 });
 
 test("stamp returns the clock, or one more than the last time", () => {

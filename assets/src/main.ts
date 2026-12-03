@@ -135,6 +135,7 @@ import {
 import {
   accepts,
   current,
+  fresh,
   isMessage,
   isRequest,
   limit,
@@ -315,7 +316,8 @@ let time = 0;
 // Send the position, the fields of the option `sync` and the variant of the
 // theme to the other window, with a new time.
 function send(): void {
-  time = stamp(time, Date.now());
+  const now = Date.now();
+  time = stamp(fresh(time, now), now);
   if (partner !== null && !partner.closed) {
     partner.postMessage(
       message(program, state, deck, time, scheme()),
@@ -1169,8 +1171,9 @@ window.addEventListener("message", (event: MessageEvent) => {
   }
   if (isRequest(event.data)) {
     if (!isSpeaker) {
+      const own = fresh(time, Date.now());
       partner.postMessage(
-        message(program, state, deck, time, scheme()),
+        message(program, state, deck, own, scheme()),
         targetOrigin,
       );
       // A speaker view that loads after a line also gets the drawing, and
@@ -1206,8 +1209,9 @@ window.addEventListener("message", (event: MessageEvent) => {
   if (!isMessage(event.data)) {
     return;
   }
-  const incoming = limit(event.data.time, Date.now());
-  if (!accepts(time, incoming, isSpeaker)) {
+  const now = Date.now();
+  const incoming = limit(event.data.time, now);
+  if (!accepts(fresh(time, now), incoming, isSpeaker)) {
     return;
   }
   time = incoming;

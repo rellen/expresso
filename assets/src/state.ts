@@ -145,6 +145,14 @@ export function limit(incoming: number, now: number): number {
   return Math.min(incoming, now + DRIFT);
 }
 
+// The own time of a window, or 0 when that time is more than `DRIFT` after the
+// clock. Such a time comes from a clock that went back, such as after a
+// correction of the system clock. Without this rule, the two windows refused
+// the messages of each other until the clock came back to the old time.
+export function fresh(own: number, now: number): number {
+  return own > now + DRIFT ? 0 : own;
+}
+
 // The message that the speaker view sends to the present view after its load.
 // The present view answers with a message of its full state. Thus a reload of
 // the speaker view sends no state of its own, and the present view keeps its
