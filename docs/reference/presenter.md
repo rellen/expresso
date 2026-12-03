@@ -344,6 +344,8 @@ These rules apply:
   the step. The keys still change the step.
 - A change of the step turns the pointer off. A second `l` also turns it off.
 - The dot goes away when the mouse leaves the slide.
+- The dot follows a drag that starts on an image or on a link. The browser does not drag
+  the image or the link while the pointer is on.
 - The slide does not show the cursor of the system while the pointer is on.
 - The overview, the menu, a black screen, the handout view and paper show no dot. A screen
   reader reads no change.
@@ -368,6 +370,8 @@ These rules apply:
   speaker view, draw on the page of the current step.
 - While the drawing is on, a click, a tap or a swipe draws, and it does not change the
   step. The keys still change the step.
+- A line can start on an image or on a link. The browser does not drag the image or the
+  link while the drawing is on.
 - The drawing stays through the steps of its slide. A change of the slide removes it, and
   it does not come back with the slide.
 - The key `x` turns the laser pointer off, and the key `l` turns the drawing off.

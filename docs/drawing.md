@@ -79,6 +79,10 @@ The code follows the plan, with these changes:
    element usually holds the address of the SVG namespace. A test makes sure that the
    document names no address of a network, so the script reads the namespace of the
    element that the renderer wrote.
+6. **The browser does not drag an image or a link.** A drag that started on an image or
+   on a link was a drag of the browser. The browser then sent no more pointer events, so
+   the line stopped after two points. Issue #631 found this defect. While the drawing or
+   the laser pointer is on, `main.ts` stops the event `dragstart`.
 
 `docs/reference/presenter.md` has the section "Drawing", and
 `docs/how-to/present-a-deck.md` has the section "Draw on a slide".

@@ -923,6 +923,13 @@ document.addEventListener("pointerdown", (event: PointerEvent) => {
 // The end of a drag. The line stays in the drawing of the slide.
 document.addEventListener("pointerup", finishStroke);
 document.addEventListener("pointercancel", finishStroke);
+// The browser can drag an image or a link. That drag stops the pointer
+// events, so it stops the line and the dot.
+document.addEventListener("dragstart", (event: DragEvent) => {
+  if (drawing(state) || pointing(state)) {
+    event.preventDefault();
+  }
+});
 // The box of the slide changes with the size of the window.
 window.addEventListener("resize", () => {
   showDrawing(shownLines(), state.view);

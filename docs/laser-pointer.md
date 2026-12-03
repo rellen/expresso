@@ -71,6 +71,10 @@ The code follows the plan, with these changes:
 4. **The fake page of the tests has the box of the slide.** The tests of `main.ts` give
    the present view the size of the window, and the page of the current step a box of
    its own.
+5. **The browser does not drag an image or a link.** A drag that started on an image or
+   on a link was a drag of the browser, and the dot stopped. Issue #631 found this
+   defect. While the laser pointer or the drawing is on, `main.ts` stops the event
+   `dragstart`.
 
 `docs/reference/presenter.md` has the section "Laser pointer", and
 `docs/how-to/present-a-deck.md` has the section "Point at a part of a slide".

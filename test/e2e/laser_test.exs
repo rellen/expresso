@@ -3,7 +3,8 @@ defmodule Expresso.E2E.LaserTest do
 
   alias PlaywrightEx.{Browser, BrowserContext, Page}
 
-  # Slide 1 has two steps, and slide 2 has one step.
+  # Slide 1 has two steps, and slide 2 has one step. Slide 3 has an image,
+  # which the browser can drag.
   defmodule Deck do
     use Expresso
 
@@ -21,6 +22,10 @@ defmodule Expresso.E2E.LaserTest do
       text_box do
         text_area(text: "Two")
       end
+    end
+
+    slide "three" do
+      image "test/fixtures/dot.png", alt: "A dot", width: "30%"
     end
   end
 
@@ -130,6 +135,24 @@ defmodule Expresso.E2E.LaserTest do
     assert dot(audience, @screen) == [0.9, 0.5]
     assert position(audience) == "1.1"
     assert js(speaker, "location.hash") == "#1.1"
+  end
+
+  test "the dot follows a drag that starts on an image", %{audience: audience} do
+    audience |> press("j") |> press("j") |> press("j")
+    wait_for(audience, "location.hash === '#3.1'")
+
+    [left, top, width, height] = box(audience, ".screen img")
+    [slide_left, slide_top, slide_width, slide_height] = box(audience, @screen)
+    middle = top + height / 2
+    audience |> press("l") |> move(left + width * 0.2, middle)
+    {:ok, _result} = Page.mouse_down(audience.guid, timeout: 10_000)
+    for part <- 1..8, do: move(audience, left + width * (0.2 + part * 0.075), middle)
+
+    [x, y] = dot(audience, @screen)
+    {:ok, _result} = Page.mouse_up(audience.guid, timeout: 10_000)
+
+    assert_in_delta x, (left + width * 0.8 - slide_left) / slide_width, 0.011
+    assert_in_delta y, (middle - slide_top) / slide_height, 0.011
   end
 
   test "the mouse outside the slide hides the dot in the two windows", %{
