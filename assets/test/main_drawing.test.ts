@@ -1,14 +1,20 @@
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
-import { fakePage, fakeWindow, last, SPEAKER_BOX } from "./page.ts";
+import { element, fakePage, fakeWindow, last, SPEAKER_BOX } from "./page.ts";
 import { position } from "./messages.ts";
 
 // The speaker view of a deck with two slides. Slide 1 has two steps. The
 // present view opened this window, so each message of the drawing goes to
 // it. The page of the current step is at `SPEAKER_BOX`. The tests run in
-// sequence on the same page.
+// sequence on the same page. The deck has one link of the `goto` option, to
+// slide 2.
 const opener = fakeWindow();
-const page = fakePage([2, 1], { search: "?speaker", hash: "#1.1", opener });
+const page = fakePage([2, 1], {
+  search: "?speaker",
+  hash: "#1.1",
+  opener,
+  links: [[["goto", 2]]],
+});
 
 before(async () => {
   await import("../src/main.ts");
@@ -108,6 +114,14 @@ test("a click and a swipe do not change the step while the drawing is on", () =>
   page.click(1000);
   page.swipe({ x: 500, y: 100 }, { x: 100, y: 100 });
 
+  assert.equal(page.location.hash, "#1.1");
+});
+
+test("a click on a link does not follow the link while the drawing is on", () => {
+  const link = element("", "goto", { link: "0" });
+
+  assert.equal(page.click({ clientX: 1000, link }), true);
+  assert.equal(page.click({ clientX: 1000, inside: "a" }), true);
   assert.equal(page.location.hash, "#1.1");
 });
 

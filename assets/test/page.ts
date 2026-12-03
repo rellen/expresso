@@ -636,7 +636,10 @@ export function fakePage(
           if (selector === "[data-commands]") {
             return event.stray ?? null;
           }
-          if (link !== null && selector.includes("a,")) {
+          if (
+            link !== null &&
+            (selector.includes("a,") || selector === "a[href]")
+          ) {
             return link;
           }
           return event.inside !== undefined && selector.includes(event.inside)

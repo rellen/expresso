@@ -68,8 +68,9 @@ audience changes only at `Enter` or at a click.
    audience sees it on the same part of the slide. On a touch screen, touch the part.
 3. Press `l` again to turn the pointer off. The next step also turns it off.
 
-While the pointer is on, a click does not change the step. To make a mark before the
-talk, see [Point at a part of a slide](point-at-a-part-of-a-slide.md).
+While the pointer is on, a click does not change the step, and a click on a link does not
+go to the link. To make a mark before the talk, see
+[Point at a part of a slide](point-at-a-part-of-a-slide.md).
 
 ## Draw on a slide
 
@@ -81,8 +82,8 @@ talk, see [Point at a part of a slide](point-at-a-part-of-a-slide.md).
 4. Press `c` to remove the drawing. The next slide also removes it.
 5. Press `x` again to turn the drawing off.
 
-While the drawing is on, a click does not change the step. Use the keys to go to the next
-step, and the drawing stays on the slide.
+While the drawing is on, a click does not change the step, and a click on a link does not
+go to the link. Use the keys to go to the next step, and the drawing stays on the slide.
 
 ## Zoom into a part of a slide
 

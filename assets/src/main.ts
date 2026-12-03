@@ -1046,12 +1046,16 @@ document.addEventListener("click", (event: MouseEvent) => {
     zoomAt(event);
     return;
   }
-  if (ignores(event)) {
+  // While the laser pointer is on, a click moves the dot only. While the
+  // drawing is on, a click draws. Thus the browser does not follow a link.
+  if (pointing(state) || drawing(state)) {
+    const target = event.target as Element | null;
+    if (target?.closest?.("a[href]")) {
+      event.preventDefault();
+    }
     return;
   }
-  // While the laser pointer is on, a click moves the dot only. While the
-  // drawing is on, a click draws.
-  if (pointing(state) || drawing(state)) {
+  if (ignores(event)) {
     return;
   }
   handle(

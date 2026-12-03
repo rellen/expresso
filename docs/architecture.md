@@ -2803,7 +2803,8 @@ The tables do not give these rules:
   the mouse, and it sends the place of the dot to the other window in a message
   `pointer`. The place is a part of the box of the slide, from 0 to 1, so the dot is on
   the same part of the slide in a window of a different size. A click and a swipe then
-  move the dot only, because `main.ts` does not give them to the interpreter.
+  move the dot only, because `main.ts` does not give them to the interpreter. `main.ts`
+  also stops the browser at a click on a link, so the window stays on the deck.
   `docs/laser-pointer.md` gives the design.
 - `x` toggles the field `draw`, which is the drawing, and it sets `laser` to `false`. `h`
   toggles the field `highlighter`, which gives the tool of the next line. The two fields
@@ -2811,7 +2812,9 @@ The tables do not give these rules:
   a line. `main.ts` keeps the lines of the slide that shows, and `showDrawing` in `dom.ts`
   writes a path for each line into the SVG element `drawing`, which it puts on the box of
   the slide. Each change goes to the other window in a message `drawing` with each line.
-  A change of the slide removes the lines. `docs/drawing.md` gives the design.
+  A change of the slide removes the lines. As for the laser pointer, a click does not go
+  to the interpreter, and a click on a link does not go to the link. `docs/drawing.md`
+  gives the design.
 - `c` calls the built-in function `clear_drawing`, which removes the lines in the two
   windows.
 - `z` toggles the field `zoom`, and it sets `laser` and `draw` to `false`. The field is

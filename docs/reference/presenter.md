@@ -71,7 +71,8 @@ A presentation remote sends `Page Down` and `Page Up`, so it works with the deck
 A click or a tap on the right two thirds of the window goes to the next step. A click or a
 tap on the left third goes to the previous step. On a touch screen, swipe left for the next
 step. Swipe right for the previous step. A click on a link of the `goto` option goes to its
-slide and step. A click on another link goes to the link.
+slide and step. A click on another link goes to the link. While the laser pointer or the
+drawing is on, a click on a link does not go to the link.
 
 On a touch screen, the present view also shows the button of the menu in its top right
 corner. See [The button of the menu](#button-of-the-menu).
@@ -341,7 +342,7 @@ These rules apply:
 - The dot in one window is on the same part of the slide in the other window. In the
   speaker view, point at the page of the current step.
 - While the pointer is on, a click, a tap or a swipe moves the dot, and it does not change
-  the step. The keys still change the step.
+  the step. A click on a link does not go to the link. The keys still change the step.
 - A change of the step turns the pointer off. A second `l` also turns it off.
 - The dot goes away when the mouse leaves the slide.
 - The dot follows a drag that starts on an image or on a link. The browser does not drag
@@ -369,7 +370,7 @@ These rules apply:
 - A line in one window is on the same part of the slide in the other window. In the
   speaker view, draw on the page of the current step.
 - While the drawing is on, a click, a tap or a swipe draws, and it does not change the
-  step. The keys still change the step.
+  step. A click on a link does not go to the link. The keys still change the step.
 - A line can start on an image or on a link. The browser does not drag the image or the
   link while the drawing is on.
 - The drawing stays through the steps of its slide. A change of the slide removes it, and
