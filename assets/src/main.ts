@@ -1028,11 +1028,13 @@ function zoomAt(event: MouseEvent): void {
 
 // The transition of the zoom moves the slide for some time. The drawing is
 // on the box of the slide, so it follows that box at each frame until the
-// transition ends.
+// transition ends. In a view with no slide, such as the handout view, `settle`
+// finds no slide, so the frames stop there.
 let moving = false;
 
 function followSlide(): void {
   showDrawing(shownLines(), state.view);
+  moving &&= slideBox(state.view) !== null;
   if (moving) {
     requestAnimationFrame(followSlide);
   }

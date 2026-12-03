@@ -183,6 +183,8 @@ export type FakePage = {
   opened: { url: string; name: string; window: FakeWindow }[];
   // The functions that `setInterval` got. The test calls them.
   timers: (() => void)[];
+  // The functions that `requestAnimationFrame` got. The test calls them.
+  frames: (() => void)[];
   // Give one key to `main.ts`. The result tells if `main.ts` stopped the
   // default operation of the browser.
   press: (key: string | Key) => boolean;
@@ -206,6 +208,9 @@ export type FakePage = {
   // Send a message from a window to the page. The origin of the message is
   // the origin of the page when the test gives no origin.
   receive: (data: unknown, source: FakeWindow | null, origin?: string) => void;
+  // Give an event of the transition of `transform`, such as
+  // `transitionend`, on the element of a selector, such as `.screen`.
+  transition: (name: string, selector: string) => void;
   // Move the mouse to a point of the window, or out of the window with null.
   // The window is 1200 pixels wide and 600 pixels high. The present view has
   // the size of the window, and the page of the current step of the speaker
@@ -597,6 +602,7 @@ export function fakePage(
     throttled: false,
     opened: [],
     timers: [],
+    frames: [],
     press: (key) => {
       let stopped = false;
       const event = typeof key === "string" ? { key } : key;
@@ -673,6 +679,12 @@ export function fakePage(
     receive: (data, source, origin = options.origin ?? "null") => {
       call("message", { data, source, origin });
     },
+    transition: (name, selector) => {
+      call(name, {
+        propertyName: "transform",
+        target: { matches: (each: string) => each === selector },
+      });
+    },
     drag: (points) => {
       const [first, ...rest] = points;
       assert.ok(first, "a drag needs a point");
@@ -745,6 +757,10 @@ export function fakePage(
   global.setInterval = (callback: () => void) => {
     page.timers.push(callback);
     return 0;
+  };
+  global.requestAnimationFrame = (callback: () => void) => {
+    page.frames.push(callback);
+    return page.frames.length;
   };
   return page;
 }

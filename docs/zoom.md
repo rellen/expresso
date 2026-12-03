@@ -85,7 +85,9 @@ The code follows the plan, with these changes:
    transition.
 5. **The drawing follows the slide at each frame of the transition.** The layer of the
    drawing is on the box of the slide. `main.ts` puts the layer on the box again at each
-   animation frame from `transitionrun` to `transitionend`.
+   animation frame from `transitionrun` to `transitionend`. The frames also stop in a
+   view with no slide, such as the handout view. That view hides the slide and cancels
+   the transition (issue #651).
 6. **A press with the Alt key draws no line.** While the drawing is on, a click with the
    Alt key zooms, and it added a dot to the drawing.
 7. **The recorder of the GIFs clicks with the Alt key.** The action `{:alt_click, x, y}`
