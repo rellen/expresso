@@ -50,6 +50,7 @@ With `count true`, the number counts from `from` to the value:
 - At the end of the count, the number shows each digit of the value, as a stat without
   `count` shows it.
 - A reader who asks for reduced motion, the handout view and paper see the value at once.
+  The overview, the menu of the slides and the speaker view also show the value at once.
 
 ![Two stats count when the slide shows, and a third stat counts at step 2](https://raw.githubusercontent.com/rellen/expresso/media/stat.gif)
 

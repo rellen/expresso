@@ -2272,10 +2272,12 @@ design:
   than the six significant digits that Chromium keeps in the text of `--chart-n`.
 - **`@starting-style` for a count when the slide shows.** A slide shows with `display`,
   and a transition does not run from `display: none`. `@starting-style` gives the start
-  of the count to a stat that shows with its slide. `--shown` does not inherit, so each
-  element with steps copies it into `--on-shown`, which inherits. A stat reads
-  `--on-shown` into `--stat-shown`, so it counts at its own step or at the step of its
-  nearest container with steps, such as a column.
+  of the count to a stat that shows with its slide. The rule selects only a stat in a
+  `.slide`. A copy in a page of the handout view or in a row of the menu thus shows the
+  value at once when its view opens. `--shown` does not inherit, so each element with
+  steps copies it into `--on-shown`, which inherits. A stat reads `--on-shown` into
+  `--stat-shown`, so it counts at its own step or at the step of its nearest container
+  with steps, such as a column.
 - **A text for a screen reader.** The number that counts is hidden from a screen reader,
   and a text that the style sheet hides from the eye holds the value. A screen reader
   thus never reads a number in the middle of the count.

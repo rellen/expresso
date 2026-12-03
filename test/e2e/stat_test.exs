@@ -191,5 +191,24 @@ defmodule Expresso.E2E.StatTest do
       finish_animations(page, "#slide-3")
       wait_for_texts(page, @big, ["1,234,567", "12,345.67"])
     end
+
+    # Issue #697. A copy of a slide shows when its view opens, and it does
+    # not count.
+    for {key, view, copies, texts} <- [
+          {"p", "handout view", ~s|.handout-page[data-slide="2"][data-step="2"]|,
+           ["1,250", "4.2"]},
+          {"o", "overview", ~s|.handout-page[data-slide="2"][data-thumbnail]|, ["1,250", "4.2"]},
+          {"m", "menu", "#menu .menu-thumb", ["1,250", "4.2", "1,234,567", "12,345.67"]}
+        ] do
+      test "the #{view} shows the value of each stat at once", %{slow: page, url: url} do
+        page = page |> open(url <> "#2.2") |> slow_motion(10)
+        finish_animations(page, "#slide-2")
+        wait_for_texts(page, @numbers, ["1,250", "4.2"])
+
+        press(page, unquote(key))
+        assert animations(page, "#{unquote(copies)} .stat-count") == 0
+        wait_for_texts(page, "#{unquote(copies)} .stat-number", unquote(texts))
+      end
+    end
   end
 end

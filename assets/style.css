@@ -1857,7 +1857,8 @@ body[data-view="handout"] .chart-frames {
  * so the count runs at the step of the stat or of its nearest container with
  * steps. `@starting-style` starts the count at `--stat-from` when the slide
  * shows, so a stat with no steps in a container with no steps counts when its
- * slide shows.
+ * slide shows. The rule selects only a `.slide`, so a copy in the handout
+ * view, the overview, the menu or the speaker view shows its value at once.
  * `assets/src/chart.ts` writes the value of `--chart-n` as the text. The
  * count lasts three times the time of the element, so the eye can follow it.
  * The number is at most a quarter of the width of the stat, so three stats fit
@@ -1919,7 +1920,7 @@ body[data-view="handout"] .chart-frames {
   transition: --chart-n calc(var(--dur) * 3) var(--ease);
 }
 @starting-style {
-  .stat-count {
+  .slide .stat-count {
     --chart-n: var(--stat-from);
   }
 }
