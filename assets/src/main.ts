@@ -157,6 +157,7 @@ import {
   laser,
   link,
   mediaPlays,
+  onTimes,
   program as readProgram,
   scheme,
   showDrawing,
@@ -831,9 +832,10 @@ function point(place: Place | null): void {
 
 // Move the dot to the mouse or to the finger, and send its place to the
 // other window. The place is a part of the slide, so the dot is on the same
-// part of the slide in a window of a different size.
+// part of the slide in a window of a different size. The dialog of the times
+// covers the slide, so a move on it does not move the dot.
 function track(event: PointerEvent): void {
-  if (!pointing(state)) {
+  if (!pointing(state) || onTimes(event)) {
     return;
   }
   trackPlace(placeIn(event.clientX, event.clientY, slideBox(state.view)));
@@ -868,9 +870,9 @@ function finishStroke(): void {
 
 // Start a line at the pointer, when the drawing is on and the pointer is on
 // the slide. A press with the Alt key is the start of a click that zooms, so
-// it draws no line.
+// it draws no line. A press on the dialog of the times draws no line.
 function startStroke(event: PointerEvent): void {
-  if (!drawing(state) || event.button !== 0 || event.altKey) {
+  if (!drawing(state) || event.button !== 0 || event.altKey || onTimes(event)) {
     return;
   }
   const place = placeIn(event.clientX, event.clientY, slideBox(state.view));
@@ -927,9 +929,16 @@ function zoomTo(area: Area | null, local = true): void {
 }
 
 // True for a click that zooms: a click of the main button with the Alt key,
-// or with no key while the zoom is on. The window must show a slide.
+// or with no key while the zoom is on. The window must show a slide. A click
+// on the dialog of the times does not zoom.
 function zooms(event: MouseEvent): boolean {
-  if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey) {
+  if (
+    event.button !== 0 ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    onTimes(event)
+  ) {
     return false;
   }
   return event.altKey ? zoomable(state) : zooming(state);

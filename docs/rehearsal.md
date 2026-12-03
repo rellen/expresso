@@ -76,6 +76,12 @@ The code follows the plan, with these changes:
    step thus keeps a time for each step.
 5. **The key `r` also starts a new record.** The text of the key in the list of keys
    tells this.
+6. **The script guards the slide under the dialog.** `showModal` does not stop the
+   handlers of the document. The laser pointer, the drawing and the zoom read the
+   place of the pointer, and not its target. A press, a drag or a click on the open
+   dialog thus drew or zoomed on the slide under it, also in the present view. Issue
+   #627 told this. The script now ignores each such event while the dialog is open, and
+   a click on its backdrop.
 
 `docs/reference/presenter.md` has the section "Time of each slide", and
 `docs/how-to/rehearse-a-talk.md` gives the steps.

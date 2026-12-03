@@ -584,10 +584,19 @@ function help(name: string | undefined): void {
   dialog.showModal();
 }
 
+// True while the dialog `times` is open, or for an event on the dialog. The
+// browser closes the dialog before a click on its backdrop, and the target of
+// that click is the dialog.
+export function onTimes(event: { target: unknown }): boolean {
+  const dialog = document.getElementById("times") as HTMLDialogElement | null;
+  const target = event.target as Element | null | undefined;
+  return dialog?.open === true || target?.closest?.("#times") != null;
+}
+
 // Open the dialog `times` with a row for each slide and the lines of the
 // `advance` option, or close an open dialog. The renderer writes the dialog
-// with an empty table. `showModal` makes the slide inert, and the browser
-// closes the dialog at `Escape`. `rehearse.ts` gives the rows and the lines.
+// with an empty table. The browser closes the dialog at `Escape`.
+// `rehearse.ts` gives the rows and the lines.
 export function showTimes(
   table: readonly Row[],
   summary: string,

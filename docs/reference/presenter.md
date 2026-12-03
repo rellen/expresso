@@ -324,6 +324,8 @@ These rules apply:
 - A time in the lines is the nearest full second, and one second at least. A slide with
   no time gets `advance false`. A slide whose steps have different times gets a list.
 - While the table shows, a key goes to the browser, so the step does not change.
+- While the table shows, a press, a drag or a click on it does not draw, zoom or move
+  the dot of the laser pointer.
 - A reload of the speaker view starts a new record.
 
 ## Laser pointer
