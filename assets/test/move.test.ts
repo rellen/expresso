@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { distance, names } from "../src/move.ts";
+import { distance, forget, names, place } from "../src/move.ts";
+import type { Box } from "../src/layout.ts";
 
 const box = (left: number, top: number, right: number, bottom: number) => ({
   left,
@@ -45,4 +46,192 @@ test("names gives the data-part and each class of an element", () => {
     ["redex", "math-part", "arg"],
   );
   assert.deepEqual(names(element({})), []);
+});
+
+// A fake element for `place`, because Node has no DOM. `cloneNode` copies the
+// inline style, as a browser does. A clone gets the box function of its
+// source.
+type Rect = { left: number; top: number; width: number; height: number };
+
+class FakeStyle {
+  fontSize = "";
+  width = "";
+  left = "";
+  top = "";
+  properties: Record<string, string> = {};
+  setProperty(name: string, value: string): void {
+    this.properties[name] = value;
+  }
+}
+
+class FakeElement {
+  parentElement: FakeElement | null = null;
+  children: FakeElement[] = [];
+  style = new FakeStyle();
+  readonly classList = {
+    add: (name: string): void => {
+      this.setAttribute("class", `${this.getAttribute("class") ?? ""} ${name}`);
+    },
+    contains: (name: string): boolean => this.classes().includes(name),
+  };
+  readonly tag: string;
+  readonly attributes: Map<string, string>;
+  readonly rect: (element: FakeElement) => Rect;
+
+  constructor(
+    tag: string,
+    attributes: Record<string, string>,
+    rect: (element: FakeElement) => Rect,
+    children: FakeElement[] = [],
+  ) {
+    this.tag = tag;
+    this.attributes = new Map(Object.entries(attributes));
+    this.rect = rect;
+    for (const child of children) {
+      child.parentElement = this;
+      this.children.push(child);
+    }
+  }
+
+  get offsetWidth(): number {
+    return this.rect(this).width;
+  }
+
+  classes(): string[] {
+    return (this.getAttribute("class") ?? "").split(/\s+/);
+  }
+
+  getAttribute(name: string): string | null {
+    return this.attributes.get(name) ?? null;
+  }
+
+  setAttribute(name: string, value: string): void {
+    this.attributes.set(name, value);
+  }
+
+  // A selector such as `*`, `.math`, `[data-move-to]` or
+  // `math.math-copy[data-part="x"]`.
+  matches(selector: string): boolean {
+    const parts =
+      /^(\*|[a-z]+)?(?:\.([\w-]+))?(?:\[([\w-]+)(?:="([^"]*)")?\])?$/.exec(
+        selector,
+      );
+    assert.ok(parts !== null, `the fake has no selector ${selector}`);
+    const [, tag, name, attribute, value] = parts;
+    return (
+      (tag === undefined || tag === "*" || tag === this.tag) &&
+      (name === undefined || this.classes().includes(name)) &&
+      (attribute === undefined ||
+        (value === undefined
+          ? this.attributes.has(attribute)
+          : this.getAttribute(attribute) === value))
+    );
+  }
+
+  closest(selector: string): FakeElement | null {
+    return this.matches(selector)
+      ? this
+      : (this.parentElement?.closest(selector) ?? null);
+  }
+
+  querySelectorAll(selector: string): FakeElement[] {
+    return this.children.flatMap((child) => [
+      ...(child.matches(selector) ? [child] : []),
+      ...child.querySelectorAll(selector),
+    ]);
+  }
+
+  querySelector(selector: string): FakeElement | null {
+    return this.querySelectorAll(selector)[0] ?? null;
+  }
+
+  cloneNode(deep: boolean): FakeElement {
+    const clone = new FakeElement(
+      this.tag,
+      Object.fromEntries(this.attributes),
+      this.rect,
+      deep ? this.children.map((child) => child.cloneNode(true)) : [],
+    );
+    Object.assign(clone.style, this.style, {
+      properties: { ...this.style.properties },
+    });
+    return clone;
+  }
+
+  after(node: FakeElement): void {
+    const parent = this.parentElement;
+    assert.ok(parent !== null);
+    node.parentElement = parent;
+    parent.children.splice(parent.children.indexOf(this) + 1, 0, node);
+  }
+
+  remove(): void {
+    const parent = this.parentElement;
+    if (parent !== null) {
+      parent.children.splice(parent.children.indexOf(this), 1);
+      this.parentElement = null;
+    }
+  }
+
+  getBoundingClientRect(): Box & { width: number } {
+    const { left, top, width, height } = this.rect(this);
+    return { left, top, right: left + width, bottom: top + height, width };
+  }
+
+  getClientRects(): Rect[] {
+    return [this.rect(this)];
+  }
+}
+
+const at = (left: number, width: number) => (): Rect => ({
+  left,
+  top: 0,
+  width,
+  height: 20,
+});
+
+test("a second measure multiplies the font size of a copy", () => {
+  // The width of the copy at 1em. A font that loads changes it.
+  let natural = 100;
+  const em = (element: FakeElement): number =>
+    Number.parseFloat(element.style.fontSize) || 1;
+  const copy = new FakeElement(
+    "math",
+    {
+      class: "math-copy math-part part-copy",
+      "data-part": "x@copy",
+      "data-copy-of": "x",
+      "data-move-to": "y",
+    },
+    (element) => ({
+      left: 0,
+      top: 0,
+      width: natural * em(element),
+      height: 20,
+    }),
+  );
+  const formula = new FakeElement("math", {}, at(0, 200), [
+    new FakeElement("mi", { "data-part": "x" }, at(10, 50)),
+    new FakeElement("mi", { "data-part": "y" }, at(100, 50)),
+  ]);
+  const math = new FakeElement("span", { class: "math" }, at(0, 200), [
+    formula,
+    copy,
+  ]);
+  const body = new FakeElement("body", {}, at(0, 1280), [math]);
+  Object.assign(globalThis, {
+    document: body,
+    window: { innerWidth: 1280, innerHeight: 720 },
+    CSS: { escape: (value: string) => value },
+  });
+
+  place();
+  assert.equal(copy.style.fontSize, "0.5em");
+
+  // The copy of the formula keeps the size of the first measure, so the ratio
+  // of 50 to 45 multiplies 0.5em.
+  natural = 90;
+  forget();
+  place();
+  assert.equal(copy.style.fontSize, "0.556em");
 });

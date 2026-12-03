@@ -133,8 +133,10 @@ function putCopies(math: HTMLElement, copy: HTMLElement, scale: number): void {
     let size = part.getBoundingClientRect();
     const ratio = size.width > 0 ? (from.right - from.left) / size.width : 1;
     if (Math.abs(ratio - 1) > 0.01) {
+      // The clone keeps the font size of the last measure.
+      const em = (Number.parseFloat(part.style.fontSize) || 1) * ratio;
       for (const each of [part, original]) {
-        each.style.fontSize = `${Math.round(ratio * 1000) / 1000}em`;
+        each.style.fontSize = `${Math.round(em * 1000) / 1000}em`;
       }
       size = part.getBoundingClientRect();
     }

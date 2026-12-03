@@ -149,7 +149,8 @@ plan, or the plan did not tell them:
   target.
 - **The size of a copy of a formula.** A source in a script, such as an exponent, is smaller
   than a symbol at the top level. The script gives the copy the width of its source with
-  its font size.
+  its font size. A later measure, after a font loads or after a change to the size of the
+  window, multiplies the font size of the last measure.
 - **`copy_to` and `:next`.** A `:next` has no step number before the transformer runs, so
   `copy_to` needs step numbers. A `copy` entity takes `at: :next`.
 - **A part of an element inside a copy.** Each element of a copy in a diagram gets the name
