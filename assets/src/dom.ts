@@ -374,7 +374,9 @@ function notes(aside: Element | null): void {
 //
 // The zoom changes this box, because the box is the box of the element after
 // its transform. A place on the slide is thus the same part of the slide with
-// a zoom and with no zoom.
+// a zoom and with no zoom. With a zoom, this box is larger than the part of
+// the slide that shows, so `main.ts` uses only the places in `shown` of
+// `zoom.ts`.
 export function slideBox(view: View): DOMRect | null {
   const selector = slideSelector(view);
   const element = selector === null ? null : document.querySelector(selector);

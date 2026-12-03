@@ -155,6 +155,23 @@ test("c removes the drawing in the two windows", () => {
   assert.deepEqual(sent(), []);
 });
 
+// The zoom to the middle of the slide shows the part from 0.25 to 0.75. The
+// box of the page after the transform is larger, and the point at 0.9 of that
+// box is on the notes or on the page of the next step.
+test("with a zoom, a drag draws only on the part of the slide that shows", () => {
+  const area = { x: 0.25, y: 0.25, width: 0.5, height: 0.5 };
+  page.receive({ expresso: "zoom", area }, opener);
+
+  page.drag([on(0.9, 0.5), on(0.5, 0.5)]);
+  assert.deepEqual(paths(), []);
+
+  page.drag([on(0.5, 0.5), on(0.9, 0.6)]);
+  assert.deepEqual(paths(), [["drawing-highlighter", "M0.5 0.5L0.75 0.6"]]);
+
+  page.receive({ expresso: "zoom", area: null }, opener);
+  page.press("c");
+});
+
 test("a message of the other window replaces the drawing", () => {
   const lines = [
     {

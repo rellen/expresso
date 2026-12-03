@@ -120,6 +120,35 @@ export function scaleOf(area: Area): Scale {
   };
 }
 
+// The part of the slide that shows with a zoom to an area, or the full slide
+// with null. The scale and the move of `scaleOf` keep this part on the slide.
+// In the speaker view, the cut of the page shows only this part.
+export function shown(area: Area | null): Area {
+  if (area === null) {
+    return { x: 0, y: 0, width: 1, height: 1 };
+  }
+  const { scale, x, y } = scaleOf(area);
+  return { x: -x / scale, y: -y / scale, width: 1 / scale, height: 1 / scale };
+}
+
+// Tell if a place on the slide is in an area.
+export function within(place: Place, area: Area): boolean {
+  return (
+    place.x >= area.x &&
+    place.x <= area.x + area.width &&
+    place.y >= area.y &&
+    place.y <= area.y + area.height
+  );
+}
+
+// The place in an area that is nearest to a place on the slide.
+export function nearestIn(place: Place, area: Area): Place {
+  return {
+    x: clamp(place.x, area.x, area.x + area.width),
+    y: clamp(place.y, area.y, area.y + area.height),
+  };
+}
+
 // The message for an area, or for the full slide.
 export function message(area: Area | null): Zoom {
   return { expresso: "zoom", area };

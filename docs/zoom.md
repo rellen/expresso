@@ -91,6 +91,14 @@ The code follows the plan, with these changes:
 7. **The recorder of the GIFs clicks with the Alt key.** The action `{:alt_click, x, y}`
    clicks at a part of the window, and the recorder then takes the frames of the
    transition.
+8. **The laser pointer, the drawing and the zoom use only the part of the slide that
+   shows.** In the speaker view, the box of the page after the transform is larger than
+   the cut, and it covers the notes and the page of the next step. Issue #641 found that a
+   point on the notes moved the dot, started a line and showed the full slide again.
+   `shown` in `zoom.ts` returns the part of the slide that shows, and `main.ts` takes no
+   place outside it. A drag past an edge of that part continues along the edge. The
+   layer of the drawing gets the cut of the page, so a line from before the zoom does
+   not cover the notes.
 
 `docs/reference/presenter.md` has the section "Zoom", and
 `docs/how-to/present-a-deck.md` has the section "Zoom into a part of a slide".

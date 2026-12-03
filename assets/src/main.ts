@@ -191,8 +191,11 @@ import type { Place } from "./laser.ts";
 import {
   isZoom,
   message as zoomMessage,
+  nearestIn,
   scaleOf,
+  shown,
   target as zoomTarget,
+  within,
   zoomable,
   zooming,
 } from "./zoom.ts";
@@ -850,12 +853,24 @@ function element(event: MouseEvent) {
   return text === undefined ? null : commands(text);
 }
 
+// The place on the slide of a point of the window, or null for a point
+// outside the part of the slide that shows. With a zoom, the box of the slide
+// is larger than that part, and in the speaker view it covers the notes.
+function placeAt(x: number, y: number): Place | null {
+  const place = placeIn(x, y, slideBox(state.view));
+  return place !== null && within(place, shown(zoomed)) ? place : null;
+}
+
 // Put the dot of the laser pointer at a place on the slide, or hide it. The
 // place comes from the mouse of this window, or from the other window.
 function point(place: Place | null): void {
   const box = slideBox(state.view);
-  const shown = place !== null && box !== null && pointing(state);
-  laser(shown ? pointOf(place, box) : null);
+  const visible =
+    place !== null &&
+    box !== null &&
+    pointing(state) &&
+    within(place, shown(zoomed));
+  laser(visible ? pointOf(place, box) : null);
 }
 
 // Move the dot to the mouse or to the finger, and send its place to the
@@ -866,7 +881,7 @@ function track(event: PointerEvent): void {
   if (!pointing(state) || onTimes(event)) {
     return;
   }
-  trackPlace(placeIn(event.clientX, event.clientY, slideBox(state.view)));
+  trackPlace(placeAt(event.clientX, event.clientY));
 }
 
 function trackPlace(place: Place | null): void {
@@ -903,7 +918,7 @@ function startStroke(event: PointerEvent): void {
   if (!drawing(state) || event.button !== 0 || event.altKey || onTimes(event)) {
     return;
   }
-  const place = placeIn(event.clientX, event.clientY, slideBox(state.view));
+  const place = placeAt(event.clientX, event.clientY);
   if (place !== null) {
     finishStroke();
     stroke = startLine(tool(state), place);
@@ -911,14 +926,15 @@ function startStroke(event: PointerEvent): void {
   }
 }
 
-// Add the place of the pointer to the line. A drag past an edge of the slide
-// continues along that edge.
+// Add the place of the pointer to the line. A drag past an edge of the part
+// of the slide that shows continues along that edge.
 function continueStroke(event: PointerEvent): void {
   const box = slideBox(state.view);
   if (stroke === null || box === null) {
     return;
   }
-  const longer = extend(stroke, nearest(event.clientX, event.clientY, box));
+  const place = nearest(event.clientX, event.clientY, box);
+  const longer = extend(stroke, nearestIn(place, shown(zoomed)));
   if (longer !== stroke) {
     stroke = longer;
     redraw();
@@ -981,11 +997,11 @@ function zooms(event: MouseEvent): boolean {
 
 // Zoom to the element of the slide under a click, or around the point of a
 // click outside each element. A click on a zoomed slide shows the full slide
-// again. A click outside the slide, such as on the notes of the speaker
-// view, does nothing.
+// again. A click outside the part of the slide that shows, such as on the
+// notes of the speaker view, does nothing.
 function zoomAt(event: MouseEvent): void {
   const slide = slideBox(state.view);
-  const place = placeIn(event.clientX, event.clientY, slide);
+  const place = placeAt(event.clientX, event.clientY);
   if (slide === null || place === null) {
     return;
   }

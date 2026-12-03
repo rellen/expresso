@@ -96,6 +96,18 @@ test("a click with the Alt key outside each element zooms by 2 around the point"
   assert.deepEqual(sent(), { x: 0.25, y: 0.25, width: 0.5, height: 0.5 });
 });
 
+// The box of the page after the transform is larger than the cut of the
+// page. The point at 0.9 of that box is on the notes or on the page of the
+// next step.
+test("a click with the Alt key outside the part of the slide that shows does nothing", () => {
+  const messages = opener.received.length;
+  const stopped = page.click({ ...on(0.9, 0.9), altKey: true });
+
+  assert.equal(stopped, false);
+  assert.deepEqual(zoom(), { scale: "2", x: "-0.5", y: "-0.5" });
+  assert.equal(opener.received.length, messages);
+});
+
 test("Escape shows the full slide, in the two windows", () => {
   const stopped = page.press("Escape");
 
@@ -157,7 +169,7 @@ test("z turns the zoom on in the two windows, and a click then zooms", () => {
 });
 
 test("the next click shows the full slide while the zoom is on", () => {
-  page.click({ ...on(0.8, 0.8) });
+  page.click({ ...on(0.5, 0.5) });
 
   assert.equal(zoom(), null);
   assert.equal(sent(), null);

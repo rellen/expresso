@@ -69,6 +69,20 @@ defmodule Expresso.E2E.ZoomTest do
   defp alt_click_at(page, {x, y}), do: alt_click(page, x, y)
   defp click_at(page, {x, y}), do: click(page, x, y)
 
+  # A move of the mouse to a point, and a drag from a point to a point.
+  defp mouse_move(page, {x, y}) do
+    {:ok, _result} = Page.mouse_move(page.guid, timeout: 10_000, x: x, y: y)
+    page
+  end
+
+  defp drag(page, from, to) do
+    mouse_move(page, from)
+    {:ok, _result} = Page.mouse_down(page.guid, timeout: 10_000)
+    mouse_move(page, to)
+    {:ok, _result} = Page.mouse_up(page.guid, timeout: 10_000)
+    page
+  end
+
   # The scale and the move that the script wrote for the style sheet, or nil
   # for the full slide.
   defp zoom(page) do
@@ -167,6 +181,47 @@ defmodule Expresso.E2E.ZoomTest do
              "getComputedStyle(document.querySelector(#{JSON.encode!(@current)})).clipPath"
            ) =~
              "inset("
+  end
+
+  test "the speaker view takes no point and shows no line outside the cut of the page", %{
+    speaker: speaker
+  } do
+    [left, top, width, height] = box(speaker, @current)
+    point = fn x, y -> {left + x * width, top + y * height} end
+    paths = ~s|document.querySelectorAll("#drawing path").length|
+
+    speaker |> press("x")
+    drag(speaker, point.(0.1, 0.5), point.(0.9, 0.5))
+    wait_for(speaker, "#{paths} === 1")
+
+    # The corner of the slide is outside each element, so the zoom shows the
+    # top left quarter of the slide.
+    speaker |> alt_click_at(point.(0.02, 0.02))
+    wait_for(speaker, @zoomed)
+    assert zoom(speaker) == [2, 0, 0]
+
+    # This point is in the box of the page after the transform, and outside
+    # the cut, which keeps the box of the page before the transform.
+    outside = point.(1.05, 0.5)
+    assert elem(outside, 0) < js(speaker, "innerWidth")
+
+    # The layer of the drawing gets the cut of the page, so the part of the
+    # line outside the cut does not show.
+    clip = &js(speaker, "getComputedStyle(document.querySelector(#{JSON.encode!(&1)})).clipPath")
+    assert clip.("#drawing") =~ "inset("
+    assert clip.("#drawing") == clip.(@current)
+
+    drag(speaker, outside, point.(0.25, 0.25))
+    assert js(speaker, paths) == 1
+
+    speaker |> alt_click_at(outside)
+    assert zoom(speaker) == [2, 0, 0]
+
+    speaker |> press("l")
+    mouse_move(speaker, point.(0.25, 0.25))
+    wait_for(speaker, ~s|document.getElementById("laser").hasAttribute("data-shown")|)
+    mouse_move(speaker, outside)
+    wait_for(speaker, ~s|!document.getElementById("laser").hasAttribute("data-shown")|)
   end
 
   test "the next click with the Alt key shows the full slide", %{

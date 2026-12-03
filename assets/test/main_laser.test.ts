@@ -127,6 +127,26 @@ test("a message with a place outside the slide, or from a different window, move
   assert.equal(dot(), null);
 });
 
+// The zoom to the middle of the slide shows the part from 0.25 to 0.75. The
+// box of the page after the transform is larger, and the point at 0.9 of that
+// box is on the notes or on the page of the next step.
+test("with a zoom, the dot shows only on the part of the slide that shows", () => {
+  const area = { x: 0.25, y: 0.25, width: 0.5, height: 0.5 };
+  page.receive({ expresso: "zoom", area }, opener);
+
+  page.point(on(0.5, 0.5));
+  assert.deepEqual(dot(), { left: "400px", top: "200px" });
+
+  page.point(on(0.9, 0.9));
+  assert.equal(dot(), null);
+  assert.deepEqual(last(opener), { expresso: "pointer", x: null, y: null });
+
+  page.receive({ expresso: "pointer", x: 0.1, y: 0.5 }, opener);
+  assert.equal(dot(), null);
+
+  page.receive({ expresso: "zoom", area: null }, opener);
+});
+
 test("the next step turns the pointer off, and the dot goes away", () => {
   page.point(on(0.5, 0.5));
   assert.notEqual(dot(), null);

@@ -8,8 +8,11 @@ import {
   LIMIT,
   MARGIN,
   message,
+  nearestIn,
   scaleOf,
+  shown,
   target,
+  within,
   zoomable,
   zooming,
 } from "../src/zoom.ts";
@@ -171,6 +174,52 @@ test("scaleOf gives a scale from 1 to the limit", () => {
     x: 0,
     y: 0,
   });
+});
+
+test("shown returns the part of the slide that the window shows", () => {
+  assert.deepEqual(shown(null), { x: 0, y: 0, width: 1, height: 1 });
+  assert.deepEqual(shown({ x: 0.25, y: 0.25, width: 0.5, height: 0.5 }), {
+    x: 0.25,
+    y: 0.25,
+    width: 0.5,
+    height: 0.5,
+  });
+  // The area of a wide element fills the window in its width, and the window
+  // shows more of the slide above and below it.
+  assert.deepEqual(shown({ x: 0.5, y: 0.4, width: 0.5, height: 0.2 }), {
+    x: 0.5,
+    y: 0.25,
+    width: 0.5,
+    height: 0.5,
+  });
+  // The area of a small element gets the scale 4 around its center.
+  assert.deepEqual(shown({ x: 0.45, y: 0.45, width: 0.1, height: 0.1 }), {
+    x: 0.375,
+    y: 0.375,
+    width: 0.25,
+    height: 0.25,
+  });
+});
+
+test("within tells if a place is in an area, with its edges", () => {
+  const area = { x: 0.25, y: 0.5, width: 0.5, height: 0.25 };
+
+  assert.equal(within({ x: 0.5, y: 0.6 }, area), true);
+  assert.equal(within({ x: 0.25, y: 0.5 }, area), true);
+  assert.equal(within({ x: 0.75, y: 0.75 }, area), true);
+  assert.equal(within({ x: 0.2, y: 0.6 }, area), false);
+  assert.equal(within({ x: 0.8, y: 0.6 }, area), false);
+  assert.equal(within({ x: 0.5, y: 0.4 }, area), false);
+  assert.equal(within({ x: 0.5, y: 0.9 }, area), false);
+});
+
+test("nearestIn keeps a place in an area, and moves a place outside it to its edge", () => {
+  const area = { x: 0.25, y: 0.5, width: 0.5, height: 0.25 };
+
+  assert.deepEqual(nearestIn({ x: 0.5, y: 0.6 }, area), { x: 0.5, y: 0.6 });
+  assert.deepEqual(nearestIn({ x: 0, y: 0.6 }, area), { x: 0.25, y: 0.6 });
+  assert.deepEqual(nearestIn({ x: 1, y: 1 }, area), { x: 0.75, y: 0.75 });
+  assert.deepEqual(nearestIn({ x: 0.5, y: 0 }, area), { x: 0.5, y: 0.5 });
 });
 
 test("message returns the message of an area, and of the full slide", () => {

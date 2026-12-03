@@ -411,6 +411,8 @@ These rules apply:
 - The key `z` turns the laser pointer and the drawing off, and the keys `l` and `x` turn
   the key `z` off. A click with the Alt key zooms also while the laser pointer or the
   drawing is on. The dot and the lines then stay on their part of the slide.
+- In the speaker view with a zoom, only the visible part of the page takes a click, the
+  dot and a line. A point on the notes or on the page of the next step does nothing.
 - The present view changes with the speed and the easing of the theme. The speaker view
   changes at once, and so does the present view of a reader who asks for reduced motion.
 - In full screen, the browser uses `Esc` to leave full screen. Click with the Alt key

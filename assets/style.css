@@ -3790,9 +3790,11 @@ body[data-view="handout"][data-print-notes="false"] .notes {
  * In the speaker view the page of the current step has the same transform.
  * A page cannot cut its own transform, so `clip-path` cuts the page to the
  * part that the transform puts on the box of the page. The values of the cut
- * are the inverse of the transform. The page changes at once, because the
- * cut and the transform of a change in progress do not agree. The overview
- * shows each page with no zoom.
+ * are the inverse of the transform. The layer of the drawing is on the box
+ * of the page after the transform, so it gets the same cut, and a line
+ * outside the cut does not cover the notes. The page changes at once,
+ * because the cut and the transform of a change in progress do not agree.
+ * The overview shows each page with no zoom.
  *
  * While the zoom of the key `z` is on, the mouse shows a magnifying glass on
  * the slide.
@@ -3831,7 +3833,10 @@ body[data-view="handout"][data-print-notes="false"] .notes {
   }
   :root[data-zoomed]
     body[data-view="speaker"]:not([data-overview="true"])
-    .handout-page[data-speaker="current"] {
+    .handout-page[data-speaker="current"],
+  :root[data-zoomed]
+    body[data-view="speaker"]:not([data-overview="true"])
+    #drawing {
     clip-path: inset(
       calc(var(--zoom-y, 0) / var(--zoom-scale, 1) * -100%)
         calc((1 - (1 - var(--zoom-x, 0)) / var(--zoom-scale, 1)) * 100%)
