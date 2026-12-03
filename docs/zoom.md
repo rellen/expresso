@@ -70,7 +70,8 @@ The code follows the plan, with these changes:
    or a text box takes the full width of the slide, and its text can be much smaller. The
    box of the element then gives a scale near 1. `elementBox` in `dom.ts` returns the box
    that holds each line of text, each picture and each table of the element. A text of a
-   later step does not show, so it gives no box.
+   later step does not show, so it gives no box. A text for a screen reader, such as the
+   whole value of a `stat` or the outline of a `tree`, also gives no box.
 2. **An element that gives a scale less than 1.25 zooms around the point.** A sentence
    that takes the width of the slide cannot be larger. The click then zooms by the factor
    2, so each click has an effect.

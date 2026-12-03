@@ -451,9 +451,15 @@ function contentBox(element: Element): Box {
   };
 }
 
+// The elements that only a screen reader reads. The style sheet cuts each one
+// to 1 px, and `shows` does not see the cut.
+const READER_ONLY =
+  ".stat-text, .tree-list, .graph-list, .chart-table, .table-caption-hidden, .slide-hidden-heading";
+
 // Add the boxes of the content of a node to a list: the lines of a text,
 // and the box of each picture and of each table. A text or a picture that
-// does not show, such as an element of a later step, gives no box.
+// does not show, such as an element of a later step or a text for a screen
+// reader, gives no box.
 function collect(node: Node, boxes: DOMRect[]): void {
   if (node.nodeType === TEXT) {
     const parent = node.parentElement;
@@ -464,6 +470,9 @@ function collect(node: Node, boxes: DOMRect[]): void {
     }
   } else if (node.nodeType === ELEMENT) {
     const element = node as Element;
+    if (element.matches(READER_ONLY)) {
+      return;
+    }
     if (!element.matches(WHOLE)) {
       element.childNodes.forEach((child) => collect(child, boxes));
     } else if (shows(element)) {

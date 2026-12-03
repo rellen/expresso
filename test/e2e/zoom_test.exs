@@ -341,6 +341,91 @@ defmodule Expresso.E2E.ZoomTest do
     assert zoom(audience) |> hd() == 4
   end
 
+  # The box that holds the elements of the selectors in a window, in pixels.
+  defp union(page, selectors) do
+    js(page, """
+    (() => {
+      const boxes = #{JSON.encode!(selectors)}
+        .flatMap((selector) => Array.from(document.querySelectorAll(selector)))
+        .map((element) => element.getBoundingClientRect());
+      const left = Math.min(...boxes.map((box) => box.left));
+      const top = Math.min(...boxes.map((box) => box.top));
+      const right = Math.max(...boxes.map((box) => box.right));
+      const bottom = Math.max(...boxes.map((box) => box.bottom));
+      return [left, top, right - left, bottom - top];
+    })()
+    """)
+  end
+
+  # Zoom to the element under the first selector. The visible parts, which
+  # the other selectors give, must be at the center of the window. With the
+  # margin of the area, they fill most of the window in one direction.
+  defp assert_frames(page, click, visible) do
+    page |> alt_click_at(center(page, "#{@screen} #{click}"))
+    wait_for(page, @zoomed)
+
+    [left, top, width, height] = union(page, Enum.map(visible, &"#{@screen} #{&1}"))
+    assert_in_delta left + width / 2, 640, 2
+    assert_in_delta top + height / 2, 360, 2
+    assert width > 0.8 * 1280 or height > 0.8 * 720
+  end
+
+  test "the text of a stat for a screen reader gives no part of the area", %{
+    audience: audience,
+    tmp_dir: tmp_dir
+  } do
+    defmodule Stat do
+      use Expresso
+
+      name "stat deck"
+
+      slide "one" do
+        stat 42 do
+          suffix "%"
+          label "orders"
+        end
+      end
+    end
+
+    audience |> open(render(Stat, tmp_dir, "stat"))
+    assert_frames(audience, ".stat-number", [".stat-value > [aria-hidden]", ".stat-label"])
+  end
+
+  test "the outline of a tree for a screen reader gives no part of the area", %{
+    audience: audience,
+    tmp_dir: tmp_dir
+  } do
+    defmodule Tree do
+      use Expresso
+
+      name "tree deck"
+
+      slide "one" do
+        tree do
+          title "The team"
+          # A full width gives a scale less than 1.25.
+          width "500px"
+          box [[width: 80, height: 40], [width: 60, height: 40]]
+
+          node "A" do
+            node "B"
+            node "C"
+            node "D"
+            node "E"
+            node "F"
+            node "G"
+            node "H"
+            node "I"
+            node "J"
+          end
+        end
+      end
+    end
+
+    audience |> open(render(Tree, tmp_dir, "tree"))
+    assert_frames(audience, ".tree svg", [".tree svg"])
+  end
+
   test "z turns on a zoom where a click with no key zooms", %{
     audience: audience,
     speaker: speaker
