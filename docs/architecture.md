@@ -3268,6 +3268,21 @@ an embed, has no opener, so it cannot control the present view. `BroadcastChanne
 in this design, because a browser can give no shared origin to a document that it opens
 from a file.
 
+A window also accepts a message only from the origin of its document. A click on a link
+can load a page of a different site into the other window. The browser keeps the identity
+of that window and its `opener`, so the source of a message alone does not identify the
+other window. These rules apply:
+
+- The listener ignores each message whose `event.origin` is not `window.origin`.
+- Each message goes to the origin of the document as its target origin, so a page of a
+  different site in the other window gets no message.
+- A document from a file has the opaque origin `"null"`, or `"file://"` in Safari.
+  `postMessage` refuses `"null"` as a target, and Safari does not send a message to the
+  target `"file://"`. Thus such a document sends each message to `"*"`, and a page of a
+  different site in the other window gets each message. The document accepts each message
+  with its own origin, so a page with an opaque origin, such as a sandboxed page, can also
+  control it.
+
 The state of the address at the load sends no message. After its load, the speaker view
 sends a request, `{expresso: "request"}`, to the present view. The present view answers
 with a message of its full state and its own time. Thus a reload of the speaker view does

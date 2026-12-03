@@ -65,9 +65,11 @@ export const fakeBody = (): FakeBody => element("", "");
 
 // A fake window of the other side. It keeps each message that it gets, and it
 // counts the calls of `focus`. `opener` is the window that opened it.
+// `targets` holds the target origin of each message.
 export type FakeWindow = {
   closed: boolean;
   received: unknown[];
+  targets: string[];
   focused: number;
   opener: unknown;
   postMessage: (data: unknown, origin: string) => void;
@@ -121,6 +123,9 @@ type Options = {
   hash?: string;
   search?: string;
   opener?: FakeWindow | null;
+  // The origin of the document, as `window.origin` gives it. A document from
+  // a file has the opaque origin "null", which is the default.
+  origin?: string;
   // The notes of each slide, in slide order. A slide without an entry has no
   // notes. Each page of the slide holds the note, after a note of an earlier
   // step with `data-covered`, as the renderer writes it on a page of paper.
@@ -195,8 +200,9 @@ export type FakePage = {
   reduced: boolean;
   // Type a fragment into the address bar.
   navigate: (hash: string) => void;
-  // Send a message from a window to the page.
-  receive: (data: unknown, source: FakeWindow | null) => void;
+  // Send a message from a window to the page. The origin of the message is
+  // the origin of the page when the test gives no origin.
+  receive: (data: unknown, source: FakeWindow | null, origin?: string) => void;
   // Move the mouse to a point of the window, or out of the window with null.
   // The window is 1200 pixels wide and 600 pixels high. The present view has
   // the size of the window, and the page of the current step of the speaker
@@ -215,10 +221,12 @@ export function fakeWindow(opener: unknown = null): FakeWindow {
   const window: FakeWindow = {
     closed: false,
     received: [],
+    targets: [],
     focused: 0,
     opener,
-    postMessage: (data) => {
+    postMessage: (data, origin) => {
       window.received.push(data);
+      window.targets.push(origin);
     },
     focus: () => {
       window.focused++;
@@ -654,8 +662,8 @@ export function fakePage(
       location.hash = hash;
       call("hashchange", {});
     },
-    receive: (data, source) => {
-      call("message", { data, source });
+    receive: (data, source, origin = options.origin ?? "null") => {
+      call("message", { data, source, origin });
     },
     drag: (points) => {
       const [first, ...rest] = points;
@@ -709,6 +717,7 @@ export function fakePage(
         (query.includes("dark") && options.dark === true),
     }),
     opener: options.opener ?? null,
+    origin: options.origin ?? "null",
     open: (url: string, name: string) => {
       const window = fakeWindow(global.window);
       page.opened.push({ url, name, window });

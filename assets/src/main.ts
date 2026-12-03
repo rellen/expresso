@@ -230,6 +230,13 @@ let state: State = {
 // present view gets it from `window.open`.
 let partner: Window | null = isSpeaker ? window.opener : null;
 
+// The target origin of each message to the other window. A page of a
+// different site can load into that window, and it then gets no message. A
+// document from a file has the origin "null", or "file://" in Safari. Neither
+// works as a target, so such a document sends to "*".
+const targetOrigin =
+  window.origin === "null" || window.origin === "file://" ? "*" : window.origin;
+
 // The timer of the speaker view starts at the first change of the slide or
 // the step after the load. The step of the address at the load is not such a
 // change, so a speaker view that opens at slide 3 also waits for a key. The
@@ -306,7 +313,10 @@ let time = 0;
 function send(): void {
   time = stamp(time, Date.now());
   if (partner !== null && !partner.closed) {
-    partner.postMessage(message(program, state, deck, time, scheme()), "*");
+    partner.postMessage(
+      message(program, state, deck, time, scheme()),
+      targetOrigin,
+    );
   }
 }
 
@@ -533,7 +543,7 @@ if ("fonts" in document) {
 show(fromHash(program, state, location.hash, deck), false);
 loaded = true;
 if (isSpeaker && partner !== null && !partner.closed) {
-  partner.postMessage(request(), "*");
+  partner.postMessage(request(), targetOrigin);
 }
 
 // `show` does nothing when the fragment gives no new step, so the video of the
@@ -832,7 +842,7 @@ function track(event: PointerEvent): void {
 function trackPlace(place: Place | null): void {
   point(place);
   if (partner !== null && !partner.closed) {
-    partner.postMessage(pointer(place), "*");
+    partner.postMessage(pointer(place), targetOrigin);
   }
 }
 
@@ -844,7 +854,7 @@ function shownLines(): readonly Line[] {
 function redraw(): void {
   showDrawing(shownLines(), state.view);
   if (partner !== null && !partner.closed) {
-    partner.postMessage(drawingMessage(shownLines()), "*");
+    partner.postMessage(drawingMessage(shownLines()), targetOrigin);
   }
 }
 
@@ -912,7 +922,7 @@ function zoomTo(area: Area | null, local = true): void {
   showZoom(area === null ? null : scaleOf(area));
   showDrawing(shownLines(), state.view);
   if (local && partner !== null && !partner.closed) {
-    partner.postMessage(zoomMessage(area), "*");
+    partner.postMessage(zoomMessage(area), targetOrigin);
   }
 }
 
@@ -1068,12 +1078,18 @@ function opened(source: Window | null): boolean {
   }
 }
 
-// A message from the other window. A message from each other window has no
-// effect. After a reload, the present view has no partner, and the next
-// message of the speaker view makes the connection again. The present view
-// answers a request of the speaker view with its full state and its own time.
+// A message from the other window. A message from each other window, or from
+// a different origin, has no effect. After a reload, the present view has no
+// partner, and the next message of the speaker view makes the connection
+// again. The present view answers a request of the speaker view with its full
+// state and its own time.
 window.addEventListener("message", (event: MessageEvent) => {
   const source = event.source as Window | null;
+  // A page of a different site in the other window keeps the identity of
+  // that window, so the source alone does not identify the other window.
+  if (event.origin !== window.origin) {
+    return;
+  }
   if (partner === null && !isSpeaker && opened(source)) {
     partner = source;
   }
@@ -1082,14 +1098,17 @@ window.addEventListener("message", (event: MessageEvent) => {
   }
   if (isRequest(event.data)) {
     if (!isSpeaker) {
-      partner.postMessage(message(program, state, deck, time, scheme()), "*");
+      partner.postMessage(
+        message(program, state, deck, time, scheme()),
+        targetOrigin,
+      );
       // A speaker view that loads after a line also gets the drawing, and
       // one that loads after a zoom gets the zoom.
       if (shownLines().length > 0) {
-        partner.postMessage(drawingMessage(shownLines()), "*");
+        partner.postMessage(drawingMessage(shownLines()), targetOrigin);
       }
       if (zoomed !== null) {
-        partner.postMessage(zoomMessage(zoomed), "*");
+        partner.postMessage(zoomMessage(zoomed), targetOrigin);
       }
     }
     return;
