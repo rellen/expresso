@@ -158,6 +158,13 @@ defmodule Expresso.Presenter.DslTest do
       end
     end
 
+    test "refuses the field view in the option sync or in the option reset" do
+      for {option, fields} <- [sync: "sync [:blank]", reset: "reset [:undim]"] do
+        message = error(String.replace(@state, fields, "#{option} [:blank, :view]"))
+        assert message =~ "the option #{option} cannot name the field view"
+      end
+    end
+
     test "refuses two modes with the same name" do
       message =
         error("""

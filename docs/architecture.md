@@ -2749,7 +2749,9 @@ commands:
 The program holds the two lists, and the two interpreters read them. A field with one of
 these rules is therefore a change to `Expresso.Presenter.Default` only, and neither
 interpreter changes. Neither option can name `index`: the message always holds the slide
-and the step, and a change of `index` starts the reset.
+and the step, and a change of `index` starts the reset. Neither option can name `view`:
+each window sets `view` from its address, and the speaker view must not become a present
+view.
 
 ### Tests and bundle
 
