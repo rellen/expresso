@@ -64,7 +64,8 @@ defmodule Expresso.Presenter.Interpreter do
   """
   @spec run(Program.t(), state(), event()) :: {state(), [atom()]}
   def run(program, state, {:hash, fragment}) do
-    case Regex.run(~r/^#(\d+)(?:\.(\d+))?$/, fragment) do
+    # `\z`: in PCRE, `$` also matches before a final newline, but in JavaScript it does not.
+    case Regex.run(~r/^#(\d+)(?:\.(\d+))?\z/, fragment) do
       [_all, slide] ->
         slide = number(slide)
 

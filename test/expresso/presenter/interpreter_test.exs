@@ -287,7 +287,9 @@ defmodule Expresso.Presenter.InterpreterTest do
             "#x",
             "#2.2.1",
             "#slide-2",
-            "#2.2"
+            "#2.2",
+            "#3\n",
+            "#1.1\n"
           ] do
         assert run(@three, state, {:hash, hash}) == state, hash
       end
