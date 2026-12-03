@@ -99,6 +99,20 @@ For an advisory, do these steps:
 If no fixed version exists, or the advisory does not apply, tell the maintainer. `npm audit`
 has no list of advisories to ignore.
 
+### Overrides
+
+The `overrides` entry of `package.json` gives a version of a package that a different
+package needs, when the range of that package does not permit the fixed version. Each entry
+is a decision against an advisory:
+
+| Package | Version | Reason |
+| --- | --- | --- |
+| `glob`, under `test-exclude` | 14.0.6 | c8 12.0.0 needs `test-exclude` 8.0.0, which asks for `glob` `^13.0.6`. Each version of that range has GHSA-qxr8-q827-836c, which 14.0.6 corrects. |
+| `minimatch`, under `test-exclude` | 11.0.10 | `test-exclude` 8.0.0 asks for `minimatch` `^10.2.2`. Each version of that range has GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4, which 11.0.8 corrects. |
+
+`npm test` passes with these versions, and c8 counts the same files. When a new version of
+`test-exclude` permits the fixed versions, remove the entry.
+
 ## Dependency updates
 
 `.github/dependabot.yml` tells Dependabot to open pull requests each week for three kinds
