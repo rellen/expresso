@@ -314,6 +314,22 @@ export type Transition = Readonly<{
   direction: "forward" | "back";
 }>;
 
+// Tell if a move goes from the last step of the talk to the first step.
+function loops(before: State, after: State, deck: Deck): boolean {
+  return (
+    slideOf(after, deck) < slideOf(before, deck) &&
+    deck.steps[before.index]?.next === after.index
+  );
+}
+
+// The number of the slide that gives the kind of the transition and the mode
+// of the morph between two states. `transition` gives the rule.
+export function border(before: State, after: State, deck: Deck): number {
+  const from = slideOf(before, deck);
+  const to = slideOf(after, deck);
+  return loops(before, after, deck) ? to : Math.max(from, to);
+}
+
 // The transition between two states, or null for no transition. Only a move to
 // a different slide in the present view has a transition. A change of the step,
 // a black screen, the overview, the menu and the list of keys have no
@@ -342,11 +358,11 @@ export function transition(
   if (from === to || quiet(before) || quiet(after)) {
     return null;
   }
-  const loop = to < from && deck.steps[before.index]?.next === after.index;
-  const border = loop ? to : Math.max(from, to);
-  const kind: Kind = deck.slides[border - 1]?.transition ?? "fade";
+  const kind: Kind =
+    deck.slides[border(before, after, deck) - 1]?.transition ?? "fade";
   if (kind === "none") {
     return null;
   }
-  return { kind, direction: to > from || loop ? "forward" : "back" };
+  const forward = to > from || loops(before, after, deck);
+  return { kind, direction: forward ? "forward" : "back" };
 }

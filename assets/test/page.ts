@@ -575,6 +575,7 @@ export function fakePage(
           const { transition, direction } = doc.documentElement.dataset;
           page.transitions.push(`${transition} ${direction}`);
           update();
+          return { finished: Promise.resolve() };
         }
       : undefined,
     exitFullscreen: async () => {

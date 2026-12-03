@@ -101,6 +101,7 @@
 // the two checks for `mix expresso --check`.
 
 import {
+  border,
   follow,
   fromHash,
   prevented,
@@ -337,7 +338,8 @@ function morphs(before: State, after: State): Pair[] {
   if (from === undefined || to === undefined || old === null || next === null) {
     return [];
   }
-  return pairs(old, next, modeOf(old, next, from, to));
+  const mode = modeOf(border(before, after, deck) === to ? next : old);
+  return pairs(old, next, mode);
 }
 
 // Apply a new state, and write its fragment. `replaceState` adds no entry to

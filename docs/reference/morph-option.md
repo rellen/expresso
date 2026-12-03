@@ -73,6 +73,8 @@ key occurs two times on one slide, the elements with that key have no partner.
   morph. The cause is that these views cover the slide.
 - The slide with the higher number gives the mode in the two directions, as it gives
   [the transition](transition-option.md).
+- With the deck option `loop true`, the move from the last slide to the first slide takes
+  the mode of the first slide, as it takes the transition of the first slide.
 - When a slide change has partners, the rest of the two slides fades. The transition of the
   slide does not change this. The transition `:none` has no morph.
 - An element inside an element with a partner moves with its parent, and gets no partner of

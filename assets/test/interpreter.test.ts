@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  border,
   follow,
   fromHash,
   helpMode,
@@ -14,6 +15,7 @@ import type { Deck } from "../src/deck.ts";
 import type { Command, Program, Region } from "../src/program.ts";
 import type { State } from "../src/state.ts";
 import { load, raw, stateOf } from "./fixtures.ts";
+import { at, deckOf } from "./decks.ts";
 import { nth } from "./nth.ts";
 
 // One event of the fixture file, through the functions that `main.ts` calls
@@ -142,4 +144,27 @@ test("a black screen, the overview, the menu and the list of keys have no transi
     assert.equal(transition(covered(before), after, deck), null, field);
     assert.equal(transition(before, covered(after), deck), null, field);
   }
+});
+
+test("border returns the slide with the higher number, in the two directions", () => {
+  const deck = deckOf([1, 1, 1], { kinds: ["fade", "slide", "zoom"] });
+
+  assert.equal(border(at(deck, 1, 1), at(deck, 2, 1), deck), 2);
+  assert.equal(border(at(deck, 2, 1), at(deck, 1, 1), deck), 2);
+  assert.equal(border(at(deck, 3, 1), at(deck, 1, 1), deck), 3);
+});
+
+test("the loop from the last step to the first step has the border of slide 1", () => {
+  const deck = deckOf([1, 1, 1], {
+    kinds: ["zoom", "fade", "slide"],
+    loop: true,
+  });
+  const last = at(deck, 3, 1);
+  const first = at(deck, 1, 1);
+
+  assert.equal(border(last, first, deck), 1);
+  assert.deepEqual(transition(last, first, deck), {
+    kind: "zoom",
+    direction: "forward",
+  });
 });

@@ -3044,8 +3044,10 @@ The renderer writes three values:
    more than `MAX_TOKENS` tokens gets no token pairs, because each pair is a group of the
    view transition.
 
-Each pair gets the name `expresso-morph-N`. `modeOf` takes the mode of the slide with the
-higher number, as `transition` in `interpreter.ts` takes the kind.
+Each pair gets the name `expresso-morph-N`. `border` in `interpreter.ts` returns the number
+of the slide that gives the kind of the transition: the slide with the higher number, or the
+first slide for the move of the loop. `morphs` in `main.ts` gives that slide to `modeOf`,
+which reads its mode. So the mode and the kind come from the same slide.
 
 `morphs` in `main.ts` computes the pairs before `show` applies the new state, and it gives
 them to `animate` in `dom.ts`. `animate` keeps the pairs whose old element shows. When a

@@ -418,8 +418,8 @@ defmodule Expresso.Renderer do
 
   # The value of `data-morph` on a slide: the morph of the slide, else the
   # morph of the deck. A deck from the imperative API can have no metadata,
-  # and it then morphs. The presenter reads the value of the slide with the
-  # higher number, as it does for a transition.
+  # and it then morphs. The presenter reads the value of the slide that gives
+  # the kind of the transition.
   defp morph(deck, slide) do
     value = slide.metadata[:morph] || (deck.metadata || %{})[:morph] || :auto
     Atom.to_string(value)
