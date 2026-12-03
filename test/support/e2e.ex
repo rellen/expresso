@@ -501,7 +501,9 @@ defmodule Expresso.E2E do
   @doc """
   Run a function that opens a second window, and give the page of that window
 
-  The function waits for the load of the document of the new page.
+  The function waits for the load of the document of the new page. The key
+  `s` opens the window at `about:blank` and then gives it the address, so the
+  function also waits until the window shows a different document.
   """
   @spec popup(map(), (-> term())) :: map()
   def popup(context, action) do
@@ -512,13 +514,33 @@ defmodule Expresso.E2E do
       {:ok, %{params: %{page: %{guid: guid}}}} = EventWaiter.await(waiter)
       initializer = Connection.initializer!(PlaywrightEx.Supervisor.Connection, guid)
       page = %{guid: guid, main_frame: initializer.main_frame}
-
-      {:ok, _result} =
-        Frame.wait_for_load_state(page.main_frame.guid, timeout: @timeout, state: "load")
-
-      page
+      loaded(page, System.monotonic_time(:millisecond) + @timeout)
     after
       EventWaiter.cancel(waiter)
+    end
+  end
+
+  # A navigation destroys the context of an evaluation, so an error starts the
+  # next try.
+  defp loaded(page, deadline) do
+    result =
+      Frame.evaluate(page.main_frame.guid,
+        timeout: @timeout,
+        expression: "location.href !== 'about:blank' && document.readyState === 'complete'",
+        is_function: false,
+        arg: nil
+      )
+
+    cond do
+      result == {:ok, true} ->
+        page
+
+      System.monotonic_time(:millisecond) > deadline ->
+        raise "the new window did not load a document: #{inspect(result)}"
+
+      true ->
+        Process.sleep(50)
+        loaded(page, deadline)
     end
   end
 
