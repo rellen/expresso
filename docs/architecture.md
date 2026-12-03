@@ -3310,11 +3310,16 @@ two windows then sent the two positions to each other with no end.
 ### Address
 
 The fragment of the address holds the slide and the step, such as `#4.2`. `main.ts` reads
-it at load and at each `hashchange` event. It writes the fragment with
-`history.replaceState` after each change, so the history of the browser gets no entry for
-a step. A fragment that gives no slide and step of the deck has no effect. `#4` is the
-first step of slide 4. `#4.0` is step 0 of a slide that has one, and step 1 of a slide that
-has none. A slide with a step 0 opens at `#4.0`.
+it at load and at each `hashchange` event. A fragment that gives no slide and step of the
+deck has no effect. `#4` is the first step of slide 4. `#4.0` is step 0 of a slide that has
+one, and step 1 of a slide that has none. A slide with a step 0 opens at `#4.0`.
+
+`main.ts` writes the fragment with `history.replaceState` after each change, so the history
+of the browser gets no entry for a step. It writes the fragment only when the fragment
+changes, so the menu, the overview and the list of keys write no fragment. WebKit refuses
+more than 100 calls of `replaceState` in 10 seconds, such as for a held key. `main.ts`
+ignores a refusal, so the message to the other window still goes. The next change writes
+the fragment.
 
 The query of the address gives options of the window: `?speaker`, `?all`, `?check`,
 `?duration=` and `?scheme=`. `main.ts` reads them at load only, and it does not write them.

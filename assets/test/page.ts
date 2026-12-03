@@ -176,6 +176,9 @@ export type FakePage = {
   };
   // The fragments that `history.replaceState` got, in sequence.
   written: string[];
+  // True when `history.replaceState` throws, as WebKit does after 100 calls
+  // in 10 seconds.
+  throttled: boolean;
   // The addresses that `window.open` got, and the windows that it gave.
   opened: { url: string; name: string; window: FakeWindow }[];
   // The functions that `setInterval` got. The test calls them.
@@ -590,6 +593,7 @@ export function fakePage(
     location,
     document: doc,
     written: [],
+    throttled: false,
     opened: [],
     timers: [],
     press: (key) => {
@@ -727,6 +731,9 @@ export function fakePage(
   global.location = location;
   global.history = {
     replaceState: (_data: unknown, _unused: string, url: string) => {
+      if (page.throttled) {
+        throw new DOMException("too many calls", "SecurityError");
+      }
       page.written.push(url);
       location.hash = url;
     },

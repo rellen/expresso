@@ -383,7 +383,7 @@ function show(changed: State, local = true): void {
   } else if (before.overview && !state.overview && !moved) {
     announce(state, deck, true);
   }
-  history.replaceState(null, "", toHash(state, deck));
+  writeHash();
   if (local && sent) {
     send();
   }
@@ -419,6 +419,21 @@ function show(changed: State, local = true): void {
     started = Date.now();
     times = begin(state.index, started);
     tick();
+  }
+}
+
+// Write the fragment of the state when it changes. WebKit counts each call of
+// `replaceState`, and it throws after 100 calls in 10 seconds, such as for a
+// held key. The rest of `show` must run after a refusal.
+function writeHash(): void {
+  const hash = toHash(state, deck);
+  if (location.hash === hash) {
+    return;
+  }
+  try {
+    history.replaceState(null, "", hash);
+  } catch {
+    // The next change writes the fragment.
   }
 }
 
