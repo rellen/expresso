@@ -65,13 +65,15 @@ export const fakeBody = (): FakeBody => element("", "");
 
 // A fake window of the other side. It keeps each message that it gets, and it
 // counts the calls of `focus`. `opener` is the window that opened it.
-// `targets` holds the target origin of each message.
+// `targets` holds the target origin of each message. A new window shows
+// `about:blank`, and a load of an address writes `location`.
 export type FakeWindow = {
   closed: boolean;
   received: unknown[];
   targets: string[];
   focused: number;
   opener: unknown;
+  location: { href: string };
   postMessage: (data: unknown, origin: string) => void;
   focus: () => void;
 };
@@ -150,6 +152,9 @@ type Options = {
   viewTransitions?: boolean;
   // True for a document with a light and a dark variant of its theme.
   variants?: boolean;
+  // The windows with a name that are open at the load, such as a speaker
+  // view before a reload of the present view.
+  windows?: Record<string, FakeWindow>;
   // True for a screen that asks for a dark scheme.
   dark?: boolean;
   // The commands of each link of the `goto` option, in the order of the
@@ -179,8 +184,8 @@ export type FakePage = {
   // True when `history.replaceState` throws, as WebKit does after 100 calls
   // in 10 seconds.
   throttled: boolean;
-  // The addresses that `window.open` got, and the windows that it gave.
-  opened: { url: string; name: string; window: FakeWindow }[];
+  // The new windows of `window.open`, with their address and their name.
+  opened: { readonly url: string; name: string; window: FakeWindow }[];
   // The functions that `setInterval` got. The test calls them.
   timers: (() => void)[];
   // The functions that `requestAnimationFrame` got. The test calls them.
@@ -238,6 +243,7 @@ export function fakeWindow(opener: unknown = null): FakeWindow {
     targets: [],
     focused: 0,
     opener,
+    location: { href: "about:blank" },
     postMessage: (data, origin) => {
       window.received.push(data);
       window.targets.push(origin);
@@ -743,6 +749,7 @@ export function fakePage(
     },
   };
 
+  const named: Record<string, FakeWindow> = { ...options.windows };
   const global = globalThis as unknown as Record<string, unknown>;
   global.document = doc;
   global.window = {
@@ -756,9 +763,24 @@ export function fakePage(
     }),
     opener: options.opener ?? null,
     origin: options.origin ?? "null",
+    // A name finds the open window with that name, and an address then loads
+    // it again. Each other name opens a new window.
     open: (url: string, name: string) => {
+      const found = named[name];
+      if (found !== undefined && !found.closed) {
+        if (url !== "") found.location.href = url;
+        return found;
+      }
       const window = fakeWindow(global.window);
-      page.opened.push({ url, name, window });
+      if (url !== "") window.location.href = url;
+      named[name] = window;
+      page.opened.push({
+        get url() {
+          return window.location.href;
+        },
+        name,
+        window,
+      });
       return window;
     },
   };

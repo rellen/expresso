@@ -492,10 +492,24 @@ function images(): void {
 // name of the window makes sure that a second `s` opens no second window. The
 // address gives the variant of the theme that this window shows. A second `s`
 // does not change the address of an open speaker view, because a new address
-// loads the window again, and its timer then starts again at 0:00.
+// loads the window again, and its timer then starts again at 0:00. After a
+// reload of this window, `partner` is null, but the speaker view can be open.
+// `window.open` with no address returns that window and does not load it
+// again. Each other window, such as a new one at `about:blank`, gets the
+// address.
 function openSpeaker(): void {
   if (partner !== null && !partner.closed) {
     partner.focus();
+    return;
+  }
+  const found = window.open("", "expresso-speaker");
+  partner = found;
+  if (found === null) {
+    return;
+  }
+  if (!empty(found) && opened(found)) {
+    found.focus();
+    send();
     return;
   }
   const address = new URL(location.href);
@@ -507,7 +521,17 @@ function openSpeaker(): void {
     address.searchParams.set("scheme", chosen);
   }
   address.hash = toHash(state, deck);
-  partner = window.open(address.href, "expresso-speaker");
+  found.location.href = address.href;
+}
+
+// Tell if a window shows no document yet. A browser refuses to read the
+// address of a document from another origin, such as from another file.
+function empty(other: Window): boolean {
+  try {
+    return other.location.href === "about:blank";
+  } catch {
+    return false;
+  }
 }
 
 // Put the document in full screen, or take it out. A browser can refuse, for

@@ -141,6 +141,35 @@ defmodule Expresso.E2E.TwoWindowsTest do
     refute js(speaker, "document.getElementById('speaker-timer').textContent") == "0:00"
   end
 
+  test "s after t and a reload of the present view does not load the speaker view again", %{
+    page: page,
+    context: context,
+    url: url
+  } do
+    audience = open(page, url)
+    audience |> press("t")
+    speaker = speaker(context, audience)
+    assert js(speaker, "location.search") == "?speaker=&scheme=dark"
+    audience |> press("j")
+    wait_for(speaker, "location.hash === '#1.2'")
+    js(speaker, "window.__loaded = true")
+    Process.sleep(1100)
+
+    reload(audience)
+    audience |> press("s")
+
+    Process.sleep(300)
+    assert js(speaker, "window.__loaded") == true
+    assert js(speaker, "location.search") == "?speaker=&scheme=dark"
+    refute js(speaker, "document.getElementById('speaker-timer').textContent") == "0:00"
+
+    # The two windows have a connection again.
+    audience |> press("j")
+    wait_for(speaker, "location.hash === '#2.1'")
+    speaker |> press("j")
+    wait_for(audience, "location.hash === '#3.1'")
+  end
+
   test "the timer of a speaker view that opens at slide 3 waits for the first change", %{
     page: page,
     context: context,

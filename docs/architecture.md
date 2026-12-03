@@ -2790,8 +2790,11 @@ The tables do not give these rules:
 - A second `s` shows the window of the speaker view again with `focus()`, and it opens no
   second window. It does not change the address of an open speaker view, because a new
   address loads the window again, and the timer then starts again at `0:00`. After a
-  reload of the present view, the present view has no partner until the next message of
-  the speaker view, and a second `s` then loads the speaker view again.
+  reload of the present view, the present view has no partner. `s` then calls
+  `window.open` with no address, which returns the open speaker view and does not load
+  it again. When the present view opened that window, the present view takes it as its
+  partner and sends its position. Each other window, such as a new window at
+  `about:blank`, gets the address of the speaker view.
 - `d` toggles the field `undim`. The projection of the attribute `data-undim` writes it on
   the `body`, and the attribute is present only while the field is true. While the
   attribute is present, a rule of the style sheet sets `--dim` and `--dimmed` to 0 on each
@@ -3275,9 +3278,10 @@ message also holds the variant of the theme that `t` chose. See "Two variants of
 theme". A window accepts a message only from the other window. The present view
 gets the speaker view from `window.open`, and the speaker view gets the present view from
 `window.opener`. After a reload of the present view, the next message of the speaker view
-makes the connection again. The present view takes a window as its partner only when the
-`opener` of that window is the present view. A frame of the document, such as the page of
-an embed, has no opener, so it cannot control the present view. `BroadcastChannel` is not
+or the next `s` makes the connection again. The present view takes a window as its
+partner only when the `opener` of that window is the present view. A frame of the
+document, such as the page of an embed, has no opener, so it cannot control the present
+view. `BroadcastChannel` is not
 in this design, because a browser can give no shared origin to a document that it opens
 from a file.
 

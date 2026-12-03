@@ -191,7 +191,8 @@ closes it. The speaker view knows these keys:
 <!-- /keys -->
 
 The timer starts at the first change of the step after the speaker view opens. A second `s`
-shows the open speaker view again, and its timer continues.
+shows the open speaker view again, and its timer continues. This is also true after a reload
+of the present view.
 
 ### Time of the talk
 
