@@ -125,6 +125,14 @@ test("a click on a link does not follow the link while the drawing is on", () =>
   assert.equal(page.location.hash, "#1.1");
 });
 
+test("a click on a link of the `goto` option does not follow it while the drawing is on", () => {
+  const link = element("", "goto", { link: "0" });
+
+  assert.equal(page.click({ clientX: 1000, link }), true);
+  assert.equal(page.location.hash, "#1.1");
+  assert.equal(page.body.dataset.draw, "true");
+});
+
 test("h changes the tool to the highlighter for the next line", () => {
   page.press("h");
   page.drag([on(0.1, 0.9), on(0.6, 0.9)]);

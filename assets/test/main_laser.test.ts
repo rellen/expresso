@@ -97,6 +97,16 @@ test("a click on a link does not follow the link while the pointer is on", () =>
   assert.equal(page.location.hash, "#1.1");
 });
 
+test("a click on a link of the `goto` option does not follow it while the pointer is on", () => {
+  const written = page.written.length;
+  const link = element("", "goto", { link: "0" });
+
+  assert.equal(page.click({ clientX: 1000, link }), true);
+  assert.equal(page.written.length, written);
+  assert.equal(page.location.hash, "#1.1");
+  assert.equal(page.body.dataset.laser, "true");
+});
+
 test("a swipe does not change the step while the pointer is on", () => {
   page.swipe({ x: 500, y: 100 }, { x: 100, y: 100 });
 

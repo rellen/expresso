@@ -342,7 +342,8 @@ These rules apply:
 - The dot in one window is on the same part of the slide in the other window. In the
   speaker view, point at the page of the current step.
 - While the pointer is on, a click, a tap or a swipe moves the dot, and it does not change
-  the step. A click on a link does not go to the link. The keys still change the step.
+  the step. A click on a link does not go to the link, and a link of the `goto` option
+  does not change the step. The keys still change the step.
 - A change of the step turns the pointer off. A second `l` also turns it off.
 - The dot goes away when the mouse leaves the slide.
 - The dot follows a drag that starts on an image or on a link. The browser does not drag
@@ -370,7 +371,8 @@ These rules apply:
 - A line in one window is on the same part of the slide in the other window. In the
   speaker view, draw on the page of the current step.
 - While the drawing is on, a click, a tap or a swipe draws, and it does not change the
-  step. A click on a link does not go to the link. The keys still change the step.
+  step. A click on a link does not go to the link, and a link of the `goto` option does
+  not change the step. The keys still change the step.
 - A line can start on an image or on a link. The browser does not drag the image or the
   link while the drawing is on.
 - The drawing stays through the steps of its slide. A change of the slide removes it, and
