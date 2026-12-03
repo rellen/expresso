@@ -147,17 +147,20 @@ export function gradientLine(
 // The angle and the colors of a computed `background-image` that is a linear
 // gradient of the `background` option, or null. The renderer writes the angle
 // in degrees and no place for a color, so the colors are at equal distances.
+// Chrome omits the default angle of 180 degrees, so a gradient with no angle
+// gets 180. A `to <side>` direction returns null.
 export function parseGradient(
   text: string,
 ): { degrees: number; colors: string[] } | null {
-  const match = /^linear-gradient\(\s*(-?[\d.]+)deg\s*,(.*)\)$/s.exec(
+  const match = /^linear-gradient\(\s*(?:(-?[\d.]+)deg\s*,)?(.*)\)$/s.exec(
     text.trim(),
   );
-  if (match === null) {
+  if (match === null || /^\s*to\s/.test(match[2] ?? "")) {
     return null;
   }
+  const degrees = match[1] === undefined ? 180 : Number(match[1]);
   const colors = (match[2] ?? "").match(/(rgba?|color)\([^)]*\)/g) ?? [];
-  return colors.length < 2 ? null : { degrees: Number(match[1]), colors };
+  return colors.length < 2 ? null : { degrees, colors };
 }
 
 // The minimum contrast of a text: 3 for large text, and 4.5 for each other

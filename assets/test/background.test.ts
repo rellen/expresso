@@ -147,7 +147,19 @@ test("parseGradient reads the angle and the colors of a computed gradient", () =
   );
   assert.equal(parseGradient("none"), null);
   assert.equal(parseGradient("url(photo.jpg)"), null);
+  assert.equal(
+    parseGradient("linear-gradient(to right, rgb(0, 0, 0), rgb(1, 1, 1))"),
+    null,
+  );
   assert.equal(parseGradient("linear-gradient(90deg, rgb(0, 0, 0))"), null);
+});
+
+test("parseGradient gives 180 degrees to a gradient with no angle", () => {
+  // Chrome omits the default angle when it serializes `linear-gradient(180deg, ...)`.
+  assert.deepEqual(
+    parseGradient("linear-gradient(rgb(0, 0, 0), rgb(255, 255, 255))"),
+    { degrees: 180, colors: ["rgb(0, 0, 0)", "rgb(255, 255, 255)"] },
+  );
 });
 
 test("minimum gives 3 for large text and 4.5 for each other text", () => {
