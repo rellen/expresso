@@ -9,8 +9,9 @@
 // A player runs after each change of the state. A medium plays only in the
 // present view, while its slide shows and the element shows at the current
 // step. A black screen, the menu and the overview pause it. A medium gets its
-// source the first time that it plays, and it starts again from the start
-// when its slide shows again. `video.ts` and `audio.ts` make a player each.
+// source the first time that it plays. When its slide shows again, it starts
+// again from the start at the first step where it shows. `video.ts` and
+// `audio.ts` make a player each.
 //
 // A player starts a medium only at the start of its slide, at the first step
 // where it shows, and after the player paused it. A medium that ended, or that
@@ -127,7 +128,8 @@ export function player(list: string, key: string): Player {
         }
         if (medium.src === "") {
           medium.src = source;
-        } else if (entered) {
+        } else if (!begun.has(medium)) {
+          // The first start in a visit, also at a later step of the slide.
           medium.currentTime = 0;
         }
         playing.add(medium);

@@ -1611,7 +1611,9 @@ for the user. It follows the design of the embed, with these differences:
   shows at the step, so `at` gives the step where it starts.
 - **A cover pauses it, and a new visit starts it again.** A black screen, the menu and the
   overview pause the video, and it goes on after them. A move to another slide and back
-  starts it from the start, because the presenter shows it again from the beginning.
+  starts it from the start, because the presenter shows it again from the beginning. The
+  player sets the time to 0 at the first start in each visit, so a video with `at` also
+  starts from the start at its step.
 - **A step does not start it again.** The player calls `play()` only at the start of the
   slide, at the first step where the video shows, and after the player paused it for a
   cover or a step. A video that ended, or that the presenter paused with the controls,
