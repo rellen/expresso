@@ -85,6 +85,9 @@ contrast. [The check](check-option.md) with `--check=a11y` measures it in the br
   bold. These are the minimums of WCAG 2.2, criterion 1.4.3.
 - A text with less contrast is a problem with the rule `background-contrast`. The problem
   names the slide, the step and the text.
+- A text color with an alpha below 1, such as `rgba(0, 0, 0, 0.3)`, is blended with the
+  background, as the browser shows it. The check does not measure a text with a
+  transparent color, because that text does not show.
 - The check does not measure a text that has a background of its own, such as a code
   element. axe-core measures such a text.
 

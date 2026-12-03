@@ -178,3 +178,12 @@ test("lowest gives the lowest contrast of a color on the pixels of an area", () 
   assert.equal(lowest([0, 0, 0], [255, 255, 255, 255]), 21);
   assert.equal(lowest([0, 0, 0], []), 21);
 });
+
+test("lowest blends a color with an alpha into each pixel", () => {
+  const white = [255, 255, 255, 255];
+
+  // Black at 0.12 paints as about rgb(224, 224, 224) on white.
+  assert.equal(round(lowest([0, 0, 0], white, 0.12)), 1.32);
+  assert.equal(lowest([0, 0, 0], white, 1), 21);
+  assert.equal(lowest([0, 0, 0], white, 0), 1);
+});

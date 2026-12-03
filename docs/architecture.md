@@ -315,7 +315,8 @@ These are the reasons for its design:
 - **The page measures the text on the background of a slide.** axe-core gives no contrast
   for a text on an image or on a gradient. At each step, `measure` in `background.ts`
   draws the layers of the `background` option on a canvas, and it compares the color of
-  each text with the pixels behind it. A text under its minimum is a finding with the rule
+  each text with the pixels behind it. It blends a text color that has an alpha into each
+  pixel, and it skips a transparent text. A text under its minimum is a finding with the rule
   `background-contrast`. The function does not wait for a promise, because the virtual
   clock of the browser does not wait for the decode of an image. `docs/slide-backgrounds.md`
   gives the design.

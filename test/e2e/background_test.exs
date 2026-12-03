@@ -187,14 +187,17 @@ defmodule Expresso.E2E.BackgroundCheckTest do
   # light image. Slide 4 has an image with a dark half at the left, and its
   # heading is on the two halves. Slide 5 has a dark color with a strong dim
   # layer. Slide 6 shows a text on a dark gradient at step 2 only. Slide 7
-  # has a text with a background of its own on the dark image.
+  # has a text with a background of its own on the dark image. Slide 8 has a
+  # translucent text on the light image, and slide 9 has a transparent text
+  # on the dark image.
   @deck """
   defmodule BackgroundCheckDeck do
     use Expresso
 
     name "background check deck"
     root #{inspect(@fixtures)}
-    css ".own { background: #ffffff; }"
+    css ".own { background: #ffffff; } .faint { color: rgba(0, 0, 0, 0.12); } " <>
+          ".clear { color: transparent; }"
 
     slide "dark" do
       background "dark.png"
@@ -242,6 +245,24 @@ defmodule Expresso.E2E.BackgroundCheckTest do
         text_area(text: "On white", class: "own")
       end
     end
+
+    slide "faint" do
+      background "light.png"
+      sr_heading false
+
+      text_box do
+        text_area(text: "Faint", class: "faint")
+      end
+    end
+
+    slide "clear" do
+      background "dark.png"
+      sr_heading false
+
+      text_box do
+        text_area(text: "Clear", class: "clear")
+      end
+    end
   end
   """
 
@@ -277,7 +298,8 @@ defmodule Expresso.E2E.BackgroundCheckTest do
              {"Slide 1 “dark”, step 1",
               "the text “background check deck”, the heading “On a dark photo”"},
              {"Slide 4 “halves”, step 1", "the heading “On the two halves of a photo”"},
-             {"Slide 6 “steps”, step 2", "the text area “At step 2”"}
+             {"Slide 6 “steps”, step 2", "the text area “At step 2”"},
+             {"Slide 8 “faint”, step 1", "the text area “Faint”"}
            ]
 
     assert output =~

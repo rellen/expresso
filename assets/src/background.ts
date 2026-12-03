@@ -171,9 +171,14 @@ export function minimum(size: number, weight: number): number {
 }
 
 // The lowest contrast of a color on the pixels of an area. `pixels` holds
-// red, green, blue and alpha for each pixel, as `ImageData` does. An area
-// with no pixel returns the highest contrast.
-export function lowest(color: Rgb, pixels: ArrayLike<number>): number {
+// red, green, blue and alpha for each pixel, as `ImageData` does. A color with
+// an `alpha` below 1 is blended into each pixel, as the browser paints it. An
+// area with no pixel returns the highest contrast.
+export function lowest(
+  color: Rgb,
+  pixels: ArrayLike<number>,
+  alpha = 1,
+): number {
   let low = 21;
   for (let index = 0; index + 3 < pixels.length; index += 4) {
     const pixel: Rgb = [
@@ -181,7 +186,10 @@ export function lowest(color: Rgb, pixels: ArrayLike<number>): number {
       pixels[index + 1] ?? 0,
       pixels[index + 2] ?? 0,
     ];
-    low = Math.min(low, contrast(color, pixel));
+    const blend = (part: 0 | 1 | 2): number =>
+      alpha * color[part] + (1 - alpha) * pixel[part];
+    const painted: Rgb = [blend(0), blend(1), blend(2)];
+    low = Math.min(low, contrast(painted, pixel));
   }
   return low;
 }
@@ -296,8 +304,9 @@ function nameOf(element: Element): string {
 
 // Return the name of each element of a slide whose text has less than its
 // minimum contrast on the background of the slide. A slide with no
-// `background` option returns no name. A text that does not show, and a text
-// on a background of its own, are not in the result.
+// `background` option returns no name. A text that does not show, such as a
+// text with a transparent color, and a text on a background of its own, are not
+// in the result.
 export function measure(slide: Element): string[] {
   const background = slide.querySelector(":scope > .slide-background");
   const area = slide.getBoundingClientRect();
@@ -336,7 +345,7 @@ export function measure(slide: Element): string[] {
     }
     const style = getComputedStyle(element);
     const color = parseColor(style.color);
-    if (color === null) {
+    if (color === null || color.alpha === 0) {
       continue;
     }
     const least = minimum(
@@ -364,7 +373,7 @@ export function measure(slide: Element): string[] {
         right - left,
         bottom - top,
       ).data;
-      return lowest(color.rgb, pixels) < least;
+      return lowest(color.rgb, pixels, color.alpha) < least;
     });
     const name = nameOf(element);
     if (failed && !names.includes(name)) {
