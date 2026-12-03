@@ -252,11 +252,13 @@ let started: number | null = null;
 // True after the first state of the address shows.
 let loaded = false;
 
-// The lines of the drawing of the slide that shows, and the line that the
-// pointer draws now, or null. The first state of the address shows before
-// each later part of this file, so the two values are here.
+// The lines of the drawing of the slide that shows, the line that the
+// pointer draws now, or null, and the identifier of that pointer. The first
+// state of the address shows before each later part of this file, so the
+// values are here.
 let lines: readonly Line[] = [];
 let stroke: Line | null = null;
+let strokePointer: number | null = null;
 
 // The part of the slide that fills the window, or null for the full slide.
 // The first state of the address shows before each later part of this file,
@@ -920,28 +922,43 @@ function finishStroke(): void {
     lines = [...lines, stroke];
     stroke = null;
   }
+  strokePointer = null;
+}
+
+// The end of the line, when the pointer that draws it lifts. A second finger
+// does not end it.
+function endStroke(event: PointerEvent): void {
+  if (event.pointerId === strokePointer) {
+    finishStroke();
+  }
 }
 
 // Start a line at the pointer, when the drawing is on and the pointer is on
 // the slide. A press with the Alt key is the start of a click that zooms, so
-// it draws no line. A press on the dialog of the times draws no line.
+// it draws no line. A press on the dialog of the times draws no line. While a
+// line is open, a press of a second finger draws no line.
 function startStroke(event: PointerEvent): void {
   if (!drawing(state) || event.button !== 0 || event.altKey || onTimes(event)) {
+    return;
+  }
+  if (stroke !== null && event.pointerId !== strokePointer) {
     return;
   }
   const place = placeAt(event.clientX, event.clientY);
   if (place !== null) {
     finishStroke();
     stroke = startLine(tool(state), place);
+    strokePointer = event.pointerId;
     redraw();
   }
 }
 
 // Add the place of the pointer to the line. A drag past an edge of the part
-// of the slide that shows continues along that edge.
+// of the slide that shows continues along that edge. A move of a second finger
+// adds no point.
 function continueStroke(event: PointerEvent): void {
   const box = slideBox(state.view);
-  if (stroke === null || box === null) {
+  if (stroke === null || box === null || event.pointerId !== strokePointer) {
     return;
   }
   const place = nearest(event.clientX, event.clientY, box);
@@ -961,8 +978,8 @@ document.addEventListener("pointerdown", (event: PointerEvent) => {
   startStroke(event);
 });
 // The end of a drag. The line stays in the drawing of the slide.
-document.addEventListener("pointerup", finishStroke);
-document.addEventListener("pointercancel", finishStroke);
+document.addEventListener("pointerup", endStroke);
+document.addEventListener("pointercancel", endStroke);
 // The browser can drag an image or a link. That drag stops the pointer
 // events, so it stops the line and the dot.
 document.addEventListener("dragstart", (event: DragEvent) => {

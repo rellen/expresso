@@ -219,6 +219,12 @@ export type FakePage = {
   // Drag the mouse through the points, with the main button: a press at the
   // first point, a move to each next point, and a release.
   drag: (points: Point[]) => void;
+  // Send one event of a finger with an identifier at a point of the window.
+  finger: (
+    type: "pointerdown" | "pointermove" | "pointerup" | "pointercancel",
+    id: number,
+    point: Point,
+  ) => void;
   element: (id: string) => FakeElement | undefined;
   // The rows of the list of keys that shows, as the names of the keys and the
   // text. The test fails when not exactly one list shows.
@@ -690,6 +696,8 @@ export function fakePage(
       assert.ok(first, "a drag needs a point");
       const event = (point: Point) => ({
         pointerType: "mouse",
+        pointerId: 1,
+        isPrimary: true,
         button: 0,
         clientX: point.x,
         clientY: point.y,
@@ -699,6 +707,16 @@ export function fakePage(
         call("pointermove", event(point));
       }
       call("pointerup", event(rest[rest.length - 1] ?? first));
+    },
+    finger: (type, id, point) => {
+      call(type, {
+        pointerType: "touch",
+        pointerId: id,
+        isPrimary: id === 1,
+        button: type === "pointermove" ? -1 : 0,
+        clientX: point.x,
+        clientY: point.y,
+      });
     },
     point: (point) => {
       if (point === null) {

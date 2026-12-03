@@ -83,6 +83,11 @@ The code follows the plan, with these changes:
    on a link was a drag of the browser. The browser then sent no more pointer events, so
    the line stopped after two points. Issue #631 found this defect. While the drawing or
    the laser pointer is on, `main.ts` stops the event `dragstart`.
+7. **One pointer draws a line.** The style sheet sets `touch-action: none`, so the
+   script gets the events of each finger on a touch screen. `main.ts` keeps the
+   identifier of the pointer that starts the line. Only that pointer adds a point to the
+   line or ends it, and a second finger or a palm starts no line while the line is open.
+   Issue #652 found this defect.
 
 `docs/reference/presenter.md` has the section "Drawing", and
 `docs/how-to/present-a-deck.md` has the section "Draw on a slide".

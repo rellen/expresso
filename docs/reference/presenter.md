@@ -375,6 +375,8 @@ These rules apply:
   not change the step. The keys still change the step.
 - A line can start on an image or on a link. The browser does not drag the image or the
   link while the drawing is on.
+- One finger draws one line. A second finger or a palm on the screen does not change
+  that line, and it draws no line until the first finger lifts.
 - The drawing stays through the steps of its slide. A change of the slide removes it, and
   it does not come back with the slide.
 - The key `x` turns the laser pointer off, and the key `l` turns the drawing off.

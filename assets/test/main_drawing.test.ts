@@ -180,6 +180,23 @@ test("with a zoom, a drag draws only on the part of the slide that shows", () =>
   page.press("c");
 });
 
+test("a second finger does not add to, start or end the line of the first", () => {
+  page.finger("pointerdown", 1, on(0.2, 0.3));
+  page.finger("pointerdown", 2, on(0.7, 0.3));
+  page.finger("pointermove", 2, on(0.7, 0.4));
+  page.finger("pointermove", 1, on(0.3, 0.3));
+  page.finger("pointerup", 2, on(0.7, 0.4));
+  page.finger("pointerdown", 3, on(0.6, 0.6));
+  page.finger("pointercancel", 3, on(0.6, 0.6));
+  page.finger("pointermove", 1, on(0.4, 0.3));
+  page.finger("pointerup", 1, on(0.4, 0.3));
+  page.finger("pointermove", 1, on(0.5, 0.3));
+
+  assert.deepEqual(paths(), [
+    ["drawing-highlighter", "M0.2 0.3L0.3 0.3L0.4 0.3"],
+  ]);
+});
+
 test("a message of the other window replaces the drawing", () => {
   const lines = [
     {
