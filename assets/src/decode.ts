@@ -80,10 +80,11 @@ export function nullable<T>(decoder: Decoder<T>): Decoder<T | null> {
   return (value, path = "$") => (value === null ? null : decoder(value, path));
 }
 
+// `Array.from` visits each hole of a sparse array, and `map` does not.
 export function list<T>(decoder: Decoder<T>): Decoder<readonly T[]> {
   return (value, path = "$") =>
     Array.isArray(value)
-      ? value.map((each, index) => decoder(each, `${path}[${index}]`))
+      ? Array.from(value, (each, index) => decoder(each, `${path}[${index}]`))
       : fail(path, "an array");
 }
 

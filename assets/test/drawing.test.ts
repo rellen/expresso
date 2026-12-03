@@ -109,5 +109,14 @@ test("isDrawing refuses a wrong tool, a point outside the slide and each other v
   assert.equal(isDrawing(line("pen", "M0 0")), false);
   assert.equal(isDrawing({ expresso: "drawing" }), false);
   assert.equal(isDrawing({ expresso: "pointer", lines: [] }), false);
+  assert.equal(
+    isDrawing(
+      structuredClone({
+        expresso: "drawing",
+        lines: Object.assign([], { length: 2 }),
+      }),
+    ),
+    false,
+  );
   assert.equal(isDrawing(null), false);
 });

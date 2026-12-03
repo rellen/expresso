@@ -72,6 +72,23 @@ test("a number decoder refuses a value that is not finite, and an integer decode
   assert.equal(is(number(0, 1), 1.01), false);
 });
 
+// A message from another window comes through structured clone, which keeps
+// the holes of a sparse array.
+test("a list decodes each hole of a sparse array", () => {
+  assert.equal(
+    error(list(integer()), structuredClone(Object.assign([], { length: 2 }))),
+    "$[0]: expected an integer",
+  );
+  assert.equal(
+    error(
+      list(integer()),
+      structuredClone(Object.assign([], { length: 3, 0: 1, 2: 3 })),
+    ),
+    "$[1]: expected an integer",
+  );
+  assert.deepEqual(list(nullable(integer()))([null, 1]), [null, 1]);
+});
+
 test("an object refuses a key of Object.prototype, and does not read it from the prototype", () => {
   const decoder = object({ a: integer() });
 
