@@ -250,6 +250,65 @@ defmodule Expresso.E2E.LayoutCheckTest do
     assert js(page, "#{text}.right") > js(page, "innerWidth")
   end
 
+  # A tree of 20 boxes under a heading of two lines. Its SVG scales to the
+  # width of the slide, and the HTML text of its boxes scales with it (issue
+  # #657).
+  defmodule SmallTreeDeck do
+    use Expresso
+
+    slide "team" do
+      heading "The team of the plant, with each person who works on a line of the plant"
+
+      tree do
+        title "The team"
+
+        node "Ana" do
+          for n <- 1..20, do: node("Person #{n}", detail: "Line #{n}")
+        end
+      end
+    end
+  end
+
+  test "?check reports a tree with text that is too small to read", %{
+    page: page,
+    tmp_dir: tmp_dir
+  } do
+    result = page |> open(render(SmallTreeDeck, tmp_dir) <> "?check") |> report()
+
+    assert [["#1.1", small]] = result["problems"]
+
+    assert small =~
+             ~r/^Slide 1, step 1: the text in the tree “The team” is \d+(\.\d)? px, less than 1\/60 of the window height \(12 px\)$/
+  end
+
+  test "?check measures the HTML text in a foreignObject of a diagram", %{
+    page: page,
+    tmp_dir: tmp_dir
+  } do
+    # A formula as HTML in a `foreignObject`, such as Pele gives for a label
+    # with math. The SVG is wide, so its text becomes small.
+    svg = """
+    <svg viewBox="0 0 4000 200"><title>Formula</title>
+    <foreignObject class="pele-math" x="0" y="0" width="4000" height="200">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size: 40px">x + y</div>
+    </foreignObject></svg>
+    """
+
+    diagram = struct!(Expresso.Builder.diagram("graph.d2"), svg: svg)
+
+    deck =
+      Expresso.Builder.deck([Expresso.Builder.slide("formula", elements: [diagram])],
+        name: "formula"
+      )
+
+    result = page |> open(render(deck, tmp_dir) <> "?check") |> report()
+
+    assert [["#1.1", small]] = result["problems"]
+
+    assert small =~
+             ~r/^Slide 1, step 1: the text in the diagram “Formula” is \d+(\.\d)? px, less than 1\/60 of the window height \(12 px\)$/
+  end
+
   # A diagram from D2 holds its drawing in an `svg` inside the root `svg`. The
   # width option applies to the root only, so the inner `svg` keeps the
   # coordinates of the root.

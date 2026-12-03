@@ -86,7 +86,9 @@ tree(title: "The folders", elements: [
 
 The sizes of `box` are in the units of the drawing. The drawing scales to the width of the
 element, and it keeps its proportions. Thus a larger box gives more space to its text, and
-a smaller font. The height of the tree is at most 72% of the slide's height.
+a smaller font. The height of the tree is at most 72% of the slide's height. The layout
+check reports a tree with text that is too small to read. See
+[The layout check](layout-check.md).
 
 The element also takes the overlay options, such as `at`, `effect` and the `on` entity. See
 [the overlay options](overlay-options.md).

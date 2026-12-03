@@ -10,10 +10,10 @@
 //   box goes past an edge when it moves, while its text stays in the window.
 // - `wrap`: a line of a code element is too long for its box, so the browser
 //   breaks it into two or more lines on the slide.
-// - `small`: a chart or a diagram has text that is smaller than `legible`.
-//   The SVG of a chart or a diagram scales to the height that is left in the
-//   slide, and its text scales with it. Thus a long heading can make the text
-//   too small to read, while the SVG stays in the window.
+// - `small`: a chart, a diagram or a tree has text that is smaller than
+//   `legible`. Its SVG scales to the height that is left in the slide, and
+//   its text scales with it. Thus a long heading can make the text too small
+//   to read, while the SVG stays in the window.
 //
 // The size of the window changes the layout, so the report gives the size.
 // The check sets the time of each animation to zero, and it then reads the
@@ -59,7 +59,7 @@ const TOLERANCE = 1;
 const BROKEN = 1.5;
 
 // The height of the window divided by this number is the smallest size of
-// text in a chart or a diagram.
+// text in a chart, a diagram or a tree.
 const LINES = 60;
 
 // The smallest box that holds each box. No box returns null.
@@ -126,10 +126,10 @@ export function scaled(
   return fontSize * Math.hypot(matrix.c, matrix.d);
 }
 
-// The smallest size of text, in pixels, in a chart or a diagram in a window
-// of this height. A projector shows each window at the same height on the
-// screen, so a part of the height is a size that the audience sees the same
-// way at each size of the window: 12 px at 1280 × 720, and 18 px at
+// The smallest size of text, in pixels, in a chart, a diagram or a tree in a
+// window of this height. A projector shows each window at the same height on
+// the screen, so a part of the height is a size that the audience sees the
+// same way at each size of the window: 12 px at 1280 × 720, and 18 px at
 // 1920 × 1080.
 export function legible(height: number): number {
   return height / LINES;
@@ -354,17 +354,7 @@ function measure(slide: HTMLElement, number: number, step: number): Problem[] {
   }
   const limit = legible(window.innerHeight);
   for (const svg of Array.from(slide.querySelectorAll(SCALED)).filter(shown)) {
-    const amount = smallest(
-      Array.from(svg.querySelectorAll("text"))
-        .filter(seen)
-        .map((text) => {
-          const matrix = (text as SVGGraphicsElement).getScreenCTM();
-          return matrix === null
-            ? 0
-            : scaled(parseFloat(getComputedStyle(text).fontSize), matrix);
-        }),
-      limit,
-    );
+    const amount = smallest(sizes(svg), limit);
     if (amount !== null) {
       problems.push({
         slide: number,
@@ -381,7 +371,41 @@ function measure(slide: HTMLElement, number: number, step: number): Problem[] {
 }
 
 // The SVGs that scale with their element, and their text with them.
-const SCALED = ".chart > svg, .diagram > svg";
+const SCALED = ".chart > svg, .diagram > svg, .tree > svg";
+
+// The size on the screen of each text that the eye sees in a scaled SVG: each
+// `text` element, and each HTML text in a `foreignObject`, such as a box of a
+// tree. The HTML text takes the scale of its `foreignObject`.
+function sizes(svg: Element): number[] {
+  const size = (element: Element, graphic: Element): number => {
+    const matrix = (graphic as SVGGraphicsElement).getScreenCTM();
+    return matrix === null
+      ? 0
+      : scaled(parseFloat(getComputedStyle(element).fontSize), matrix);
+  };
+  const found = Array.from(svg.querySelectorAll("text"))
+    .filter(seen)
+    .map((text) => size(text, text));
+  for (const object of Array.from(svg.querySelectorAll("foreignObject"))) {
+    const walker = document.createTreeWalker(object, NodeFilter.SHOW_TEXT);
+    for (
+      let node = walker.nextNode();
+      node !== null;
+      node = walker.nextNode()
+    ) {
+      const parent = node.parentElement;
+      if (
+        parent !== null &&
+        (node.textContent ?? "").trim() !== "" &&
+        shown(parent) &&
+        visible(parent)
+      ) {
+        found.push(size(parent, object));
+      }
+    }
+  }
+  return found;
+}
 
 // A text that the eye sees at this step. A layer of a chart with frames, or
 // a series before its step, has the opacity 0.
@@ -390,11 +414,18 @@ function seen(text: Element): boolean {
 }
 
 // The name of a chart is its title, which its SVG holds in `aria-label`. A
-// diagram gives the title of its SVG.
+// tree gives the `aria-label` of its first list. A diagram gives the title of
+// its SVG.
 function scaledName(svg: Element): string {
-  return svg.parentElement?.matches(".chart") === true
-    ? label("chart", svg.getAttribute("aria-label") ?? "")
-    : name(svg);
+  const parent = svg.parentElement;
+  if (parent?.matches(".chart") === true) {
+    return label("chart", svg.getAttribute("aria-label") ?? "");
+  }
+  if (parent?.matches(".tree") === true) {
+    const list = parent.querySelector(".tree-list");
+    return label("tree", list?.getAttribute("aria-label") ?? "");
+  }
+  return name(svg);
 }
 
 // Keep the first step of each problem. Two problems are the same problem when

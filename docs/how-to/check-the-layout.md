@@ -2,8 +2,8 @@
 
 This guide shows how to find the parts of a deck that do not fit the screen of the talk.
 Such a part can be an element that goes past an edge, or a line of code that breaks. It can
-also be a chart or a diagram with text that is too small to read. The layout check of the
-presenter finds these parts at each step. For each value of the check, see
+also be a chart, a diagram or a tree with text that is too small to read. The layout check
+of the presenter finds these parts at each step. For each value of the check, see
 [The layout check](../reference/layout-check.md).
 
 ## Check a deck in a browser
@@ -97,10 +97,10 @@ column. Do one of these:
   `.small { font-size: 0.9rem; }`. A derivation with `reveal true` keeps the space of each
   line from its first step, so the check reports a long line at the first step.
 
-## Correct a chart or a diagram with small text
+## Correct a chart, a diagram or a tree with small text
 
-A chart or a diagram takes the height that is left in the slide, and its text becomes
-smaller with it. The report gives the size of the smallest text, such as
+A chart, a diagram or a tree takes the height that is left in the slide, and its text
+becomes smaller with it. The report gives the size of the smallest text, such as
 `the text in the chart “Energy” is 10.2 px, less than 1/60 of the window height (12 px)`.
 Do one of these:
 
@@ -110,6 +110,8 @@ Do one of these:
   slide.
 - Move the element out of a `columns` element, so it gets the full width of the slide.
 - For a diagram, give its text a larger font size in its SVG file.
+- For a tree, put fewer nodes in its widest level, such as with the `limit` or the `layout`
+  option.
 
 ## Check a deck for a phone
 

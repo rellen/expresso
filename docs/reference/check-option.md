@@ -57,7 +57,7 @@ The layout check finds these items at each step:
 
 - each element that goes past an edge of the window,
 - each line of code that breaks,
-- each chart or diagram with text smaller than 1/60 of the window height.
+- each chart, diagram or tree with text smaller than 1/60 of the window height.
 
 Its problems have the same text as the report of `?check`, such as
 `Slide 6, step 3: the math “s = o + x” goes 120 px past the right edge`.

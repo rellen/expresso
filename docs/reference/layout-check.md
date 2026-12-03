@@ -30,7 +30,7 @@ text.
 | --- | --- | --- |
 | Past an edge | The box of an element goes more than 1 pixel past the left, top, right or bottom edge of the window. | The edge, and the distance in pixels. For two or more edges, the edge with the largest distance. |
 | A line breaks | A line of a code element is more than 1.5 times the line height of the element. A code element with `wrap true` breaks its lines on purpose, and the check does not measure them. | The number of lines that break in the code element. |
-| Small text | The smallest text that shows in a chart or a diagram is smaller than 1/60 of the window height. This limit is 12 pixels at 1280 × 720, and 18 pixels at 1920 × 1080. | The size of that text in pixels, rounded down to a tenth, and the limit in pixels. |
+| Small text | The smallest text that shows in a chart, a diagram or a tree is smaller than 1/60 of the window height. This limit is 12 pixels at 1280 × 720, and 18 pixels at 1920 × 1080. | The size of that text in pixels, rounded down to a tenth, and the limit in pixels. |
 
 The check measures these elements, and the content of each:
 
@@ -62,12 +62,14 @@ The check does not measure an element that does not show at the step, as an over
 specifies. It does not measure a part of a diagram, because a part can move past the box of
 its diagram.
 
-The check measures the size of text only in the `svg` element of a chart or a diagram. That
-`svg` element takes the height that is left in the slide, and its text becomes smaller with
-it. Thus a long heading can make the text too small to read, while the chart stays in the
-window. The size of a text is its font size times the scale of the `svg` element on the
-screen. The check does not measure a text that does not show at the step, such as a frame of
-a chart that comes later.
+The check measures the size of text only in the `svg` element of a chart, a diagram or
+[a tree](tree-element.md). That `svg` element takes the height that is left in the slide, and
+its text becomes smaller with it. Thus a long heading can make the text too small to read,
+while the chart stays in the window. The size of a text is its font size times the scale of
+the `svg` element on the screen. The check measures each `text` element, and the HTML text
+in each `foreignObject` element, such as the boxes of a tree or a formula in a Mermaid
+diagram. The check does not measure a text that does not show at the step, such as a frame
+of a chart that comes later.
 
 An element counts only when no element inside it goes past the same edge. Thus the report
 names the innermost element: a formula in a column, and not the column.
@@ -88,7 +90,8 @@ the window. It holds:
 
 The name of an element is its kind and the first 40 characters of its text. An image gives
 its `alt` text, and a diagram gives the `title` of its SVG. For small text, a chart gives
-its title.
+its title, and a tree gives the `aria-label` of its first list: its title, and for a tree
+with frames, also the label of its first frame.
 
 The console of the browser gets one warning for each problem, with the text of its link.
 The `body` element gets `data-layout="ok"` for no problem, and `data-layout="problems"`
@@ -110,6 +113,6 @@ The check reads the place and the size of each element. It does not find:
   compiler gives a warning for a color of a map under its minimum. See
   [The theme option](theme-option.md). `--check=a11y` runs axe-core, which finds the
   contrast of each text on the slide. See [The check option](check-option.md),
-- small text outside a chart or a diagram, such as the text in an image. Other text keeps
-  its size when the window becomes smaller,
+- small text outside a chart, a diagram or a tree, such as the text in an image. Other
+  text keeps its size when the window becomes smaller,
 - an element that covers another element inside the window.
