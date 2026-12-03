@@ -606,9 +606,21 @@ window.addEventListener("beforeprint", () => void loadImages());
 // does not find an image that is too large. An error of the check shows the
 // current step again and goes to the console, as each problem of the check
 // does.
+//
+// A browser loads a font face only for a layout that needs it, and each slide
+// but one has no layout. The check thus loads each face first, such as the
+// math font of a formula on a later slide.
 function check(): void {
-  document.fonts.ready
-    .then(loadImages)
+  const faces: Promise<unknown>[] = [];
+  document.fonts.forEach((face) => {
+    faces.push(face.load().catch(() => undefined));
+  });
+  Promise.all(faces)
+    .then(() => document.fonts.ready)
+    .then(() => {
+      forget();
+      return loadImages();
+    })
     .then(async () => {
       const show = (index: number): void => {
         apply({ ...state, index }, deck, program);

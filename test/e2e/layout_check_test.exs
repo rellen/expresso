@@ -74,6 +74,37 @@ defmodule Expresso.E2E.LayoutCheckTest do
     assert long =~ ~r/^Slide 3, step 2: \d+ lines? breaks? in the code “const a = 1;/
   end
 
+  # Slide 1 has no formula, so no layout needs the math font at the load. The
+  # check loads each face first, and it measures the formula with its font.
+  test "?check measures a formula with the math font", %{page: page, tmp_dir: tmp_dir} do
+    page = open(page, render(ProblemDeck, tmp_dir) <> "?check")
+    [["#2.1", wide], _long] = report(page)["problems"]
+    [_text, reported, edge] = Regex.run(~r/goes (\d+) px past the (\w+) edge$/, wide)
+
+    js(page, ~s|location.hash = "#2.1"|)
+    wait_for_position(page, "2.1")
+
+    wait_for(page, """
+    document.fonts.status === "loaded" && [...document.fonts].some((face) =>
+      face.family.replaceAll('"', "") === "Latin Modern Math" && face.status === "loaded")
+    """)
+
+    # The check measures the box of each text of the formula.
+    measured =
+      js(page, """
+      (() => {
+        const range = document.createRange();
+        const boxes = [...document.querySelectorAll("#slide-2 .math :is(mi, mo, mn)")]
+          .map((node) => { range.selectNodeContents(node); return range.getBoundingClientRect(); });
+        return #{JSON.encode!(edge)} === "left"
+          ? -Math.min(...boxes.map((box) => box.left))
+          : Math.max(...boxes.map((box) => box.right)) - window.innerWidth;
+      })()
+      """)
+
+    assert_in_delta String.to_integer(reported), measured, 1
+  end
+
   test "?check shows the current step again, and a link of the report goes to its step", %{
     page: page,
     tmp_dir: tmp_dir

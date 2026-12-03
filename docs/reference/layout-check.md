@@ -13,6 +13,10 @@ The check runs one time, after the load of the document and of its fonts. It sho
 step of each slide in sequence, with the time of each animation at zero, and it measures
 the slide at that step. Then the presenter shows the step of the address again.
 
+A browser loads a font only when a slide that shows needs it. The check thus loads each
+font of the document first, such as the math font of a formula on a later slide and each
+font of the `css` option. Then it measures each step with its real font.
+
 The check measures the window at that time. A change to the size of the window after the
 check does not change the report. Reload the page for a new check.
 
