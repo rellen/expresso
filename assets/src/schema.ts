@@ -17,6 +17,7 @@ import {
   object,
   oneOf,
   openObject,
+  openPartial,
   partial,
   string,
   tuple,
@@ -452,7 +453,7 @@ export const decodeMessage: Decoder<Message> = /* @__PURE__ */ openObject({
   expresso: /* @__PURE__ */ literal("position"),
   slide: /* @__PURE__ */ integer(),
   step: /* @__PURE__ */ integer(),
-  fields: /* @__PURE__ */ partial({
+  fields: /* @__PURE__ */ openPartial({
     index: /* @__PURE__ */ integer(0),
     view: decodeView,
     blank: boolean,

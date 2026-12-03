@@ -57,6 +57,8 @@ defmodule Expresso.Presenter.Schema do
     * `{:open_object, fields}` - an object with these keys. It can have other
       keys, and the decoder does not return them.
     * `{:partial, fields}` - an object with some of these keys and no other key.
+    * `{:open_partial, fields}` - an object with some of these keys. It can have
+      other keys, and the decoder does not return them.
     * `{:union, types}` - a value of one of the types.
     * `{:ref, name}` - the form of `types/0` with that name.
   """
@@ -74,6 +76,7 @@ defmodule Expresso.Presenter.Schema do
           | {:object, [{atom(), type()}]}
           | {:open_object, [{atom(), type()}]}
           | {:partial, [{atom(), type()}]}
+          | {:open_partial, [{atom(), type()}]}
           | {:record, [{atom(), type()}]}
           | {:union, [type()]}
           | {:ref, atom()}
@@ -277,7 +280,7 @@ defmodule Expresso.Presenter.Schema do
         expresso: {:literal, "position"},
         slide: {:integer, nil},
         step: {:integer, nil},
-        fields: {:partial, for({field, kind} <- @fields, do: {field, kind(kind)})},
+        fields: {:open_partial, for({field, kind} <- @fields, do: {field, kind(kind)})},
         scheme: {:ref, :scheme},
         time: {:number, nil, nil}}},
       {:request,

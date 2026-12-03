@@ -317,9 +317,11 @@ row of `Expresso.Element.kinds/0`, do these steps:
 
 The script trusts the program and the list, so the bundle does not decode them. The bundle
 decodes only the message from the other window, because another page or an extension of
-the browser can send any value. Each call in `schema.ts` has the annotation `@__PURE__`,
-so esbuild removes each decoder that the script does not use. Prettier does not format the
-file, and `.prettierignore` names it.
+the browser can send any value. `decodeMessage` ignores a key of `fields` that it does not
+know, because a window of a later version of Expresso can send a new field of `sync`. For
+this reason, `fields` has the form `{:open_partial, fields}`. Each call in `schema.ts` has
+the annotation `@__PURE__`, so esbuild removes each decoder that the script does not use.
+Prettier does not format the file, and `.prettierignore` names it.
 
 ## Fixtures of the interpreter
 

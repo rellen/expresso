@@ -12,6 +12,7 @@ import {
   object,
   oneOf,
   openObject,
+  openPartial,
   partial,
   string,
   tuple,
@@ -111,6 +112,15 @@ test("an open object takes other keys and does not return them", () => {
 
   assert.deepEqual(decoder({ a: 1, b: 2 }), { a: 1 });
   assert.equal(error(decoder, { b: 2 }), "$.a: expected a value");
+});
+
+test("an open partial object takes some of its keys and other keys, and returns only its keys", () => {
+  const decoder = openPartial({ a: integer() });
+
+  assert.deepEqual(decoder({}), {});
+  assert.deepEqual(decoder({ a: 1, b: 2 }), { a: 1 });
+  assert.deepEqual(decoder(JSON.parse('{"toString":0}')), {});
+  assert.equal(error(decoder, { a: "1" }), "$.a: expected an integer");
 });
 
 test("a union tries each decoder in order, and names the union in its error", () => {

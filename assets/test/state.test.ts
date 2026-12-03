@@ -20,6 +20,8 @@ import {
   swipe,
   synced,
 } from "../src/state.ts";
+import { follow } from "../src/interpreter.ts";
+import { decodeMessage } from "../src/schema.ts";
 import { at, deckOf } from "./decks.ts";
 import { load, raw } from "./fixtures.ts";
 import { position } from "./messages.ts";
@@ -74,11 +76,29 @@ test("isMessage accepts only a message of the presenter", () => {
     { ...rest, fields, time },
     { ...good, scheme: "sepia" },
     { ...good, fields: { blank: 1 } },
-    { ...good, fields: { color: true } },
   ];
   for (const data of others) {
     assert.equal(isMessage(data), false, JSON.stringify(data));
   }
+});
+
+// A window of a later version of Expresso can send a field of `sync` that this
+// window does not know.
+test("isMessage accepts a field that the window does not know, and the decoder drops it", () => {
+  const good = message(program, at(three, 2, 3), three, 1, null);
+  const newer = { ...good, fields: { ...good.fields, color: true } };
+
+  assert.equal(isMessage(newer), true);
+  assert.deepEqual(decodeMessage(newer), good);
+});
+
+test("follow takes a message with a field that the window does not know", () => {
+  const known = position({ slide: 2, step: 3, blank: true });
+  const newer = { ...known, fields: { ...known.fields, color: true } };
+  const moved = follow(program, at(three, 1, 1), newer, three);
+
+  assert.equal(moved.index, 3);
+  assert.equal(moved.blank, true);
 });
 
 test("isRequest accepts only a request of the speaker view", () => {
