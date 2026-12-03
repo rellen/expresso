@@ -3388,6 +3388,10 @@ gives what it finds. These are the reasons for its design:
 - **It sets the time of each animation to zero.** The check reads the final place of each
   element at each step. With an animation, the check would read a place during the
   animation.
+- **It writes the text of each number that counts.** `chart.ts` writes that text at the
+  frames of the browser, and no frame runs between two steps of the check. Thus
+  `settleCounts` writes the text of each number after each step. Without it, the check
+  measures the text of an earlier step, such as `0` for a stat that counts.
 - **It measures each step.** An `on` entity can move an element past an edge at one step
   only. A hidden element keeps its space, so most problems show at each step. The report
   gives each problem at its first step only.

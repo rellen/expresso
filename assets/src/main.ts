@@ -115,7 +115,7 @@ import { load as loadEmbeds } from "./embed.ts";
 import { play as playVideos } from "./video.ts";
 import { play as playAudios } from "./audio.ts";
 import { idle, load as loadImages } from "./images.ts";
-import { count } from "./chart.ts";
+import { count, settleCounts } from "./chart.ts";
 import { forget, place } from "./move.ts";
 import { modeOf, pairs } from "./morph.ts";
 import type { Pair } from "./morph.ts";
@@ -608,7 +608,8 @@ window.addEventListener("beforeprint", () => void loadImages());
 // each image is complete. A lazy image has no size before then, and the check
 // does not find an image that is too large. An error of the check shows the
 // current step again and goes to the console, as each problem of the check
-// does.
+// does. A number that counts gets the text of each step at once, and it
+// counts to the text of the current step after the check.
 //
 // A browser loads a font face only for a layout that needs it, and each slide
 // but one has no layout. The check thus loads each face first, such as the
@@ -627,6 +628,7 @@ function check(): void {
     .then(async () => {
       const show = (index: number): void => {
         apply({ ...state, index }, deck, program);
+        settleCounts();
         place();
       };
       const problems = audit(deck.steps, show);
@@ -645,6 +647,7 @@ function check(): void {
               measure,
             );
       apply(state, deck, program);
+      count();
       write({
         width: window.innerWidth,
         height: window.innerHeight,
@@ -654,6 +657,7 @@ function check(): void {
     })
     .catch((reason: unknown) => {
       apply(state, deck, program);
+      count();
       console.error("Expresso layout check failed:", reason);
     });
 }
@@ -661,7 +665,10 @@ function check(): void {
 // The views that the accessibility check reads after the steps, each with
 // the function that shows it.
 function views(): (readonly [string, () => void])[] {
-  const open = (changed: State) => (): void => apply(changed, deck, program);
+  const open = (changed: State) => (): void => {
+    apply(changed, deck, program);
+    settleCounts();
+  };
   return [
     ["The present view", open(state)],
     ["The menu", open({ ...state, menu: true })],

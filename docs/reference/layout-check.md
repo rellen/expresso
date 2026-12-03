@@ -20,6 +20,10 @@ font of the `css` option. Then it measures each step with its real font.
 The check measures the window at that time. A change to the size of the window after the
 check does not change the report. Reload the page for a new check.
 
+A number that counts, in a stat or in a chart with `count true`, gets its text for the step
+at once. Thus the check measures the end value of the count, which is usually the widest
+text.
+
 ## Problems
 
 | Problem | When | The report gives |

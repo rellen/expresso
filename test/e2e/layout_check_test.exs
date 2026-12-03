@@ -157,6 +157,39 @@ defmodule Expresso.E2E.LayoutCheckTest do
     assert stat =~ ~r/^Slide 1, step 1: the stat “.*cups” goes \d+ px past the right edge$/
   end
 
+  # A stat that counts at step 2 of slide 2. Its end value is wider than the
+  # window, and the check must measure that text, not the text "0" of the load.
+  defmodule CountDeck do
+    use Expresso
+
+    slide "one" do
+      heading "One"
+    end
+
+    slide "count" do
+      heading "Count"
+
+      stat 1_000_000_000_000_000 do
+        at from: 2
+        count true
+      end
+    end
+  end
+
+  test "?check measures the end value of a stat that counts", %{page: page, tmp_dir: tmp_dir} do
+    page = open(page, render(CountDeck, tmp_dir) <> "?check#2.1")
+    result = report(page)
+
+    assert [["#2.2", stat]] = result["problems"]
+
+    assert stat =~
+             ~r/^Slide 2, step 2: the stat “1,000,000,000,000,000.*” goes \d+ px past the (left|right) edge$/
+
+    # The check shows step 2.1 again, at which the stat does not show, and the
+    # number counts back to its start value.
+    wait_for(page, ~s|document.querySelector("#slide-2 .stat-count").textContent === "0"|)
+  end
+
   test "?check skips the list of a graph for a screen reader", %{page: page, tmp_dir: tmp_dir} do
     # A node with a long name and no text: its item in the list is wider than
     # the slide, and the SVG itself is small. The SVG is as a tool would give

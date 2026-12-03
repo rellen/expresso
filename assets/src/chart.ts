@@ -127,6 +127,13 @@ function value(count: Element): number {
   );
 }
 
+// Write the text at rest of each number at once, from the current value of
+// `--chart-n`. The layout check and the accessibility check call it after they
+// show a step: their animations take no time, and no frame runs between steps.
+export function settleCounts(): void {
+  write(counts(), (count) => ({ value: value(count), moving: false }));
+}
+
 let frame: number | null = null;
 
 // Write the numbers at each frame of the browser while a transition of a
