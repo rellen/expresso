@@ -74,7 +74,7 @@ can hold `<Enter>`.
 | View | Notes |
 | --- | --- |
 | The present view | None. |
-| The speaker view | The notes for each step, then the notes of the current step, in the order of the deck. |
+| The speaker view | The notes for each step, then the notes of the current step, in the order of the deck. A link of a note opens in a new window, so the speaker view and its timer stay. |
 | A page of the handout view, and paper | The notes for each step, then the notes of the step that the page shows. |
 | A page with [the handout option](presenter.md#handout-view) | Also the notes of each earlier step that has no page, under the label of the step, such as `Step 2`. |
 

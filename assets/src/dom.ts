@@ -348,6 +348,9 @@ function speaker(state: State, deck: Deck): void {
 // Markdown of the deck. A note with `data-covered` is a note of an earlier
 // step, which the page shows only on paper, so the speaker view leaves it
 // out. A page with no notes gives an empty element.
+//
+// A link of a note opens in a new window, so the speaker view, its timer
+// and the times of the rehearsal stay.
 function notes(aside: Element | null): void {
   const target = document.getElementById("speaker-notes");
   if (target === null) {
@@ -355,7 +358,13 @@ function notes(aside: Element | null): void {
   }
   const copies = Array.from(aside?.children ?? [])
     .filter((note) => !note.hasAttribute("data-covered"))
-    .map((note) => note.cloneNode(true));
+    .map((note) => note.cloneNode(true) as Element);
+  for (const link of copies.flatMap((copy) =>
+    Array.from(copy.querySelectorAll?.("a[href]") ?? []),
+  )) {
+    link.setAttribute("target", "_blank");
+    link.setAttribute("rel", "noopener noreferrer");
+  }
   target.replaceChildren(...copies);
 }
 
