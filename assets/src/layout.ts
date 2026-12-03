@@ -75,6 +75,17 @@ export function union(boxes: readonly Box[]): Box | null {
   };
 }
 
+// The part of a text box that shows inside a box that cuts its text, such as a
+// box with an ellipsis. The cut is horizontal. No part returns null. A spread
+// of a DOMRect is empty, so the result names each side.
+export function cut(box: Box, clip: Box): Box | null {
+  const left = Math.max(box.left, clip.left);
+  const right = Math.min(box.right, clip.right);
+  return right > left
+    ? { left, top: box.top, right, bottom: box.bottom }
+    : null;
+}
+
 // The edge that a box goes past by the largest distance, with that distance.
 // A box inside the area returns null.
 export function past(
@@ -220,6 +231,35 @@ function shown(element: Element): boolean {
   return style.visibility !== "hidden" && style.display !== "none";
 }
 
+// An element that cuts its text with an ellipsis, such as the label of a box
+// of a tree.
+function ellipsis(element: Element): boolean {
+  const style = getComputedStyle(element);
+  return (
+    style.textOverflow !== "clip" &&
+    (style.overflowX === "hidden" || style.overflowX === "clip")
+  );
+}
+
+// The box of the part of a text that shows: the box of the range, cut by each
+// element from the parent of the text to `element` that cuts it with an
+// ellipsis. A text that these elements cut whole returns null.
+function textBox(node: Node, element: Element): Box | null {
+  const range = document.createRange();
+  range.selectNodeContents(node);
+  let box: Box | null = range.getBoundingClientRect();
+  for (
+    let each = node.parentElement;
+    box !== null && each !== null;
+    each = each === element ? null : each.parentElement
+  ) {
+    if (ellipsis(each)) {
+      box = cut(box, each.getBoundingClientRect());
+    }
+  }
+  return box;
+}
+
 // The box of what an element shows. A tag of the content shows its box. Each
 // other element shows its text and its content, so its box is the union of
 // the boxes of each text and each tag of its content that show. An element
@@ -229,7 +269,6 @@ function extent(element: Element): Box | null {
     return element.getBoundingClientRect();
   }
   const boxes: Box[] = [];
-  const range = document.createRange();
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
     const parent = node.parentElement;
@@ -239,8 +278,10 @@ function extent(element: Element): Box | null {
       shown(parent) &&
       parent.closest(SCREEN_READER) === null
     ) {
-      range.selectNodeContents(node);
-      boxes.push(range.getBoundingClientRect());
+      const box = textBox(node, element);
+      if (box !== null) {
+        boxes.push(box);
+      }
     }
   }
   for (const content of Array.from(element.querySelectorAll(CONTENT))) {

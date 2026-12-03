@@ -49,6 +49,11 @@ box. Each other element shows its text and its content, so the check measures th
 box that holds them. A text box is as wide as the slide. Its box thus goes past an edge when
 it moves, while its text can stay in the window.
 
+Some boxes cut a long text and end it with an ellipsis, such as the box of a node of
+[a tree](tree-element.md) and the bar of [a window](window-option.md). The check measures
+only the part of the text inside such a box. A text that the box cuts thus does not go past
+an edge when its box stays in the window.
+
 The check does not measure an element that does not show at the step, as an overlay
 specifies. It does not measure a part of a diagram, because a part can move past the box of
 its diagram.

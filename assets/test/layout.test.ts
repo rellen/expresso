@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   broken,
+  cut,
   first,
   label,
   legible,
@@ -11,7 +12,7 @@ import {
   smallest,
   union,
 } from "../src/layout.ts";
-import type { Problem } from "../src/layout.ts";
+import type { Box, Problem } from "../src/layout.ts";
 
 const window = { left: 0, top: 0, right: 1920, bottom: 1080 };
 
@@ -46,6 +47,50 @@ test("past returns the edge with the largest distance, in whole pixels", () => {
     {
       edge: "bottom",
       amount: 220,
+    },
+  );
+});
+
+test("cut returns the part of a text inside the box that cuts it, and null for no part", () => {
+  const clip = { left: 992, top: 300, right: 1127, bottom: 330 };
+  assert.deepEqual(
+    cut({ left: 992, top: 305, right: 1531, bottom: 325 }, clip),
+    {
+      left: 992,
+      top: 305,
+      right: 1127,
+      bottom: 325,
+    },
+  );
+  assert.deepEqual(
+    cut({ left: 1000, top: 305, right: 1050, bottom: 325 }, clip),
+    {
+      left: 1000,
+      top: 305,
+      right: 1050,
+      bottom: 325,
+    },
+  );
+  assert.equal(
+    cut({ left: 1200, top: 305, right: 1300, bottom: 325 }, clip),
+    null,
+  );
+});
+
+test("cut keeps the top and the bottom of a DOMRect, whose sides are on its prototype", () => {
+  const rect: Box = Object.create({
+    left: 992,
+    top: 305,
+    right: 1531,
+    bottom: 325,
+  });
+  assert.deepEqual(
+    cut(rect, { left: 992, top: 300, right: 1127, bottom: 330 }),
+    {
+      left: 992,
+      top: 305,
+      right: 1127,
+      bottom: 325,
     },
   );
 });

@@ -181,6 +181,42 @@ defmodule Expresso.E2E.LayoutCheckTest do
     assert js(page, "#{list}.width") <= 1
   end
 
+  # A tree with a long label in its box at the right. The box cuts the label
+  # with an ellipsis, and the full text of the label goes past the right edge.
+  defmodule TreeDeck do
+    use Expresso
+
+    slide "tree" do
+      tree do
+        title "Groups"
+
+        node "CEO" do
+          node "Sales"
+          node "Finance"
+          node "Legal"
+          node "Platform Engineering and Developer Productivity Group of the Company"
+        end
+      end
+    end
+  end
+
+  test "?check measures the part of a label that its box cuts with an ellipsis", %{
+    page: page,
+    tmp_dir: tmp_dir
+  } do
+    page = open(page, render(TreeDeck, tmp_dir) <> "?check")
+
+    assert report(page)["problems"] == []
+
+    label = ~s|Array.from(document.querySelectorAll("#slide-1 .tree-label")).at(-1)|
+
+    text =
+      ~s|(() => { const range = document.createRange(); range.selectNodeContents(#{label}); return range.getBoundingClientRect(); })()|
+
+    assert js(page, "#{label}.getBoundingClientRect().right") <= js(page, "innerWidth")
+    assert js(page, "#{text}.right") > js(page, "innerWidth")
+  end
+
   # A diagram from D2 holds its drawing in an `svg` inside the root `svg`. The
   # width option applies to the root only, so the inner `svg` keeps the
   # coordinates of the root.
