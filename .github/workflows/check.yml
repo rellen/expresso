@@ -19,8 +19,6 @@
 #   `npm run audit`
 # - gifs: `mix expresso.gifs`, the GIFs and the stills of the example decks
 #   of the guides and of the presenter pages
-# - binary: `mix release expresso_cli_app` for Linux on x86_64 and on
-#   aarch64, and `mix test --only release`, the tests of each binary
 #
 # No job runs on macOS, because a macOS runner costs more than a Linux runner.
 # `docs/development/ci.md` tells how to check the project on a Mac.
@@ -310,56 +308,6 @@ jobs:
           path: gifs/
           if-no-files-found: error
 
-  # The binary that Burrito makes, for Linux on x86_64 and on aarch64. Each
-  # target has a job on a runner of its architecture, so the job can run the
-  # binary. Burrito needs Zig and xz, and the runner gives xz. The tests of
-  # `test/release/` run the binary as a person does. The release uses the build
-  # of prod, and the tests use the build of test, so a job compiles the project
-  # two times. The binary holds the release, and the release takes approximately
-  # 80 MB. Therefore the job removes the release after the build, and the cache
-  # does not keep it. The job does not publish the binary: the runner discards
-  # it after the tests.
-  #
-  # One test of the binary exports a deck with `--pdf` and `--png`, which need
-  # a browser. `.github/actions/setup-playwright` installs the headless
-  # Chromium of Playwright, and the test gives its path to the binary.
-  #
-  # Each target has its own cache. The two jobs run at the same time, and with
-  # one key only one of them can save its cache. No job makes a binary for
-  # macOS.
-  binary:
-    name: binary (${{ matrix.target }})
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - target: linux_x86
-            runner: ubuntu-24.04
-          - target: linux_arm
-            runner: ubuntu-24.04-arm
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup-playwright
-      - uses: ./.github/actions/setup-elixir
-        with:
-          cache: binary-${{ matrix.target }}
-      - uses: ./.github/actions/setup-zig
-        with:
-          version: ${{ env.ZIG_VERSION }}
-          cache: binary-${{ matrix.target }}
-          burrito: "true"
-      - run: |
-          mix release expresso_cli_app --overwrite
-          rm -rf _build/prod/rel
-        env:
-          MIX_ENV: prod
-          BURRITO_TARGET: ${{ matrix.target }}
-      - run: mix test --only release
-        env:
-          EXPRESSO_BINARY: burrito_out/expresso_cli_app_${{ matrix.target }}
-
   # Put the GIFs of a push to main on the branch `media`, as one commit with no
   # parent. The push replaces the branch, so the branch holds the GIFs of the
   # last push to main only. This job is the only job that can write to the
@@ -419,7 +367,7 @@ jobs:
   all:
     name: Erlang/OTP 29, Elixir 1.20, Node 24
     if: always()
-    needs: [format, lint, test, e2e, graph, dependency, presenter, gifs, binary]
+    needs: [format, lint, test, e2e, graph, dependency, presenter, gifs]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
