@@ -150,6 +150,44 @@ defmodule Expresso.CheckTest do
     end
   end
 
+  describe "check_deck/4" do
+    test "checks a deck struct, names the output file in the report, and writes the HTML", %{
+      tmp_dir: dir
+    } do
+      deck =
+        Expresso.Builder.deck(
+          [Expresso.Builder.slide("one", heading: "Hello", elements: [])],
+          name: "Good"
+        )
+
+      output = Path.join(dir, "good.html")
+
+      assert {:ok, report} = Check.check_deck(deck, output, :basic)
+      assert report.problems == 0
+      assert report.text =~ "Check of #{output}: 1 slide\n"
+      assert String.ends_with?(report.text, "\nNo problems.\n")
+      assert "<!DOCTYPE html>" <> _html = File.read!(output)
+    end
+
+    test "returns the error of a missing tool before it writes the HTML", %{tmp_dir: dir} do
+      deck =
+        Expresso.Builder.deck([Expresso.Builder.slide("one", heading: "Hello", elements: [])])
+
+      output = Path.join(dir, "never.html")
+      previous = System.get_env("EXPRESSO_AXE")
+      System.put_env("EXPRESSO_AXE", "/none/axe.js")
+
+      try do
+        assert {:error, _message} = Check.check_deck(deck, output, :a11y)
+        refute File.exists?(output)
+      after
+        if previous,
+          do: System.put_env("EXPRESSO_AXE", previous),
+          else: System.delete_env("EXPRESSO_AXE")
+      end
+    end
+  end
+
   describe "the tools of the levels" do
     test "a missing browser gives an error that tells how to install one", %{tmp_dir: dir} do
       assert {:error, message} = Browser.find(%{"EXPRESSO_CHROMIUM" => Path.join(dir, "none")})
