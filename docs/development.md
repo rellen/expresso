@@ -5,6 +5,8 @@ deck in a browser. Each topic has a page in `docs/development/`:
 
 | Page | Topic |
 | --- | --- |
+| [Branches, commits and pull requests](development/git.md) | The branch, the pull request, a stack of pull requests and the commit message |
+| [Prose style](development/prose-style.md) | The rules of ASD-STE100 for each commit message, pull request, comment and document, and mannered prose |
 | [The toolchain](development/toolchain.md) | The versions of the tools, on your machine and in a Claude Code session on the web |
 | [The checks](development/checks.md) | Each command of `mix check`, what it needs, the warnings that make `mix test` fail, and flaky tests |
 | [The unit tests](development/unit-tests.md) | Property tests, and the HTML of a deck in a unit test |
