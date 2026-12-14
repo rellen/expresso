@@ -86,8 +86,7 @@ print. The speaker view shows them. See [The deck options](deck-options.md).
 [MDEx](https://hexdocs.pm/mdex) makes the HTML of the notes. It is a dependency of
 Expresso, and `mix expresso` in your project uses it with no step from you.
 
-The binary of Expresso does not hold MDEx, because the library of MDEx does not load in
-the binary. The binary shows the text of each note as you wrote it, with its line breaks.
+A release with no MDEx shows the text of each note as you wrote it, with its line breaks.
 `--check` then gives this note:
 
 ```

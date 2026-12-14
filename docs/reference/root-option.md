@@ -29,8 +29,8 @@ steps, see [Render a deck in your project](../how-to/render-a-deck-in-your-proje
 | A relative path, such as `"talk"` | That directory, from the working directory of the command. |
 | An absolute path | That directory. |
 
-In a deck file, `__DIR__` is the directory of the file, because `mix expresso` and the
-binary evaluate the file with `Code.eval_file/1`. In a deck from the standard input, such as
+In a deck file, `__DIR__` is the directory of the file, because `mix expresso` evaluates
+the file with `Code.eval_file/1`. In a deck from the standard input, such as
 `cat deck.exs | mix expresso - -`, `__DIR__` is `"."`, so `root __DIR__` gives the working
 directory.
 

@@ -1,8 +1,8 @@
 # `--check` option
 
-The option `--check` of `mix expresso` and of the binary does a check of a deck, and writes a
-report to the standard output. The exit status is 1 for a problem, so a continuous integration
-job can run it.
+The option `--check` of `mix expresso` does a check of a deck, and writes a report to the
+standard output. The exit status is 1 for a problem, so a continuous integration job can run
+it.
 
 ```sh
 mix expresso <input> [output] --check
@@ -155,9 +155,8 @@ An example is `The script: TypeError: x is undefined`.
 
 ### Install the tools
 
-`mix expresso --install-check-tools`, or `expresso --install-check-tools` with the binary,
-installs the tools of the browser levels. It needs `node` and `npm` on the `PATH`, and it
-takes no other argument. It runs these commands, in sequence:
+`mix expresso --install-check-tools` installs the tools of the browser levels. It needs `node` and
+`npm` on the `PATH`, and it takes no other argument. It runs these commands, in sequence:
 
 1. `npm install --prefix <directory> playwright axe-core`, with the directory of
    `EXPRESSO_TOOLS`. `Expresso.Check.Tools.packages/0` returns the version of each package.
@@ -194,7 +193,7 @@ does not have the size of `--size`, the check stops with an error, such as
 
 `--check=browser` also needs `node` on the `PATH`, the Chromium of Playwright, and the Hex
 package `playwright_ex`. Expresso gives `playwright_ex` as an optional dependency, so a Mix
-project adds it to its own deps. The binary holds it. With `EXPRESSO_CHROMIUM`, Playwright
+project adds it to its own deps. With `EXPRESSO_CHROMIUM`, Playwright
 starts that browser in place of its own.
 
 The check finds each tool before it renders the deck. A missing tool gives an error that

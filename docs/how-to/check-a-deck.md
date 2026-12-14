@@ -18,7 +18,7 @@ more tools:
 | `mix expresso deck.exs --check=browser` | The checks of `--check=a11y`, and the keys of the presenter: each step, each view, the focus and the errors of the script | Node, Playwright, axe-core, and the Hex package `playwright_ex` |
 
 Start with `--check`. Install the tools of a higher level when the deck is ready for the
-talk. The binary takes the same options, such as `expresso deck.exs --check=a11y`.
+talk.
 
 ## Run the check with no tool
 
@@ -53,10 +53,8 @@ not need a `node_modules`, so a Mix project that has no npm packages can use the
    mix expresso --install-check-tools
    ```
 
-   With the binary, run `expresso --install-check-tools`.
-
 3. In a Mix project, add the Hex package `playwright_ex` to the deps in `mix.exs`. Only
-   `--check=browser` needs it, and the binary holds it:
+   `--check=browser` needs it:
 
    ```elixir
    {:playwright_ex, "~> 0.14", only: :dev, runtime: false}
@@ -163,7 +161,7 @@ install them in the directory of the deck in place of that, do these steps:
    {:playwright_ex, "~> 0.14", only: :dev, runtime: false}
    ```
 
-   Then run `mix deps.get`. The binary holds this package, so the binary needs no step 4.
+   Then run `mix deps.get`.
 
 5. Run the check:
 
