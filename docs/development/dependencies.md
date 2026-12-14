@@ -14,7 +14,6 @@ of each one:
 | `shoddy` | Small functions for results, lists, maps and keyword lists. It comes from GitHub and not from Hex. |
 | `floki`, `phoenix_html`, `temple` | The HTML of a document. |
 | `mdex` | The Markdown in the notes of the speaker. See [MDEx](#mdex). |
-| `burrito` | The binary. See [The binary and its tests](release.md). |
 | `esbuild` | The presenter bundle. See [The presenter script](presenter-script.md). |
 | `eqrcode` | The matrix of a QR code. `Expresso.Element.QrCode` writes it as SVG. |
 | `makeup` and each `makeup_*` package | The highlighting of a `code` element. Each lexer package registers its languages when its application starts. |
@@ -132,9 +131,8 @@ Node.js of `.tool-versions`, and a change of the toolchain changes its four plac
 together. Dependabot does not change the toolchain.
 
 Dependabot does not open a minor or a major version of Zigler. Each minor version of
-Zigler needs a new Zig, and Burrito needs exactly the Zig of `.tool-versions`: Burrito
-1.6.0 needs Zig 0.16.0, and Zigler 0.17 needs Zig 0.17.0. When a version of Burrito takes
-the new Zig, remove the rule, and change the toolchain in its four places together.
+Zigler needs a new Zig, and Zigler 0.17 needs Zig 0.17.0. To use a new minor version of
+Zigler, change the toolchain in its four places together.
 
 The workflow runs each check for a pull request of Dependabot, as for each pull request.
 Read the breaking changes of a major version before a merge. A new version of Playwright
@@ -154,7 +152,7 @@ The directory keeps the browser of the container in its place.
 ## MDEx
 
 MDEx makes the HTML of the notes of the speaker. It is a NIF in Rust, and it is different
-from each other dependency in three ways:
+from each other dependency in two ways:
 
 - **The library comes from GitHub.** At the first compile, RustlerPrecompiled gets the
   library for the computer from a release of `leandrocp/mdex_native`, and it keeps it in
@@ -164,11 +162,9 @@ from each other dependency in three ways:
   release does not hold it. `Expresso.Notes` calls MDEx only when the module is available.
   `elixirc_options: [no_warn_undefined: [MDEx]]` in `mix.exs` stops the warning of the
   compiler for that call, and `plt_add_apps` gives the package to Dialyzer.
-- **The binary has no MDEx.** The library does not load in the ERTS of a Burrito binary.
-  [The binary and its tests](release.md) gives the cause.
 
-`docs/speaker-notes.md` gives the design, and its decision 2 has a question for the
-maintainer about this dependency.
+`docs/speaker-notes.md` gives the design, and its decision 2 tells why this dependency has
+`runtime: false`.
 
 ## Rules of the dependencies for an AI agent
 

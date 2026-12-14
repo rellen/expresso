@@ -2,8 +2,8 @@
 
 This document gives the design for the notes of the speaker: Markdown in a note, and a
 note for some steps of a slide. The code contains this design. Issue #406 asked for it.
-The document records ten decisions. Nine are settled, and decision 2 has a question for
-the maintainer. Its last section, "Result", tells what changed during the work.
+The document records ten decisions, and each is settled. Its last section, "Result", tells
+what changed during the work.
 
 ## Problem
 
@@ -36,8 +36,10 @@ PowerPoint take formatting in the notes, and reveal.js and Slidev take Markdown.
    the loader of musl then stops with `_dl_find_object: symbol not found`. A binary for
    macOS from a computer with Linux gets the library of Linux. The dependency therefore
    has `runtime: false`, so a release does not hold it, and `Expresso.Notes` calls MDEx
-   only when it is available. Without MDEx, a note shows its text as you wrote it. The
-   question for the maintainer is below.
+   only when it is available. Without MDEx, a note shows its text as you wrote it. Expresso
+   had a binary of Burrito when the decision was made. The binary is gone, so the question
+   for the maintainer is closed. A release with no MDEx still shows each note as plain
+   text.
 3. **A line break stays, and HTML shows as text.** The notes were plain text with each
    line break. With the option `hardbreaks` of MDEx, a note that was correct before keeps
    its lines. With the option `escape`, a note with `<Enter>` keeps that text. A note
@@ -68,6 +70,8 @@ PowerPoint take formatting in the notes, and reveal.js and Slidev take Markdown.
     the presenter wants them, and a live region would read each note at each step.
 
 ### Question of decision 2
+
+Closed on 2026-12-14: Expresso has no binary.
 
 The binary and `mix expresso` write different HTML for a deck with notes. The test "writes
 the same HTML as Expresso.main/2" of `test/release/` therefore gives `Expresso.main/2` the

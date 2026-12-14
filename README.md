@@ -99,10 +99,10 @@ four types:
 ## Develop
 
 `mix check` runs each check: the compiler, the formatter, Credo, Dialyzer, Sobelow, the
-tests, the browser tests, the binary and its tests. `CONTRIBUTING.md` tells how to send a
-change. `docs/development.md` tells how to get the toolchain, run each check and make a
-binary. `docs/development/git.md` gives the conventions for a branch and a commit message,
-and `docs/development/prose-style.md` gives the rules for English text.
+tests, the browser tests and the dependency test. `CONTRIBUTING.md` tells how to send a
+change. `docs/development.md` tells how to get the toolchain and run each check.
+`docs/development/git.md` gives the conventions for a branch and a commit message, and
+`docs/development/prose-style.md` gives the rules for English text.
 
 ## License
 

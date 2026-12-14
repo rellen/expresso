@@ -47,9 +47,8 @@ Read these documents before you change the code:
   during the work.
 - `docs/speaker-notes.md` — the design for the notes of the speaker: Markdown in a note,
   and a note for some steps of a slide. The code contains this design. The document records
-  ten decisions. Nine are settled, and decision 2 has a question for the maintainer: the
-  binary shows the notes as plain text, because it does not hold MDEx. Its last section,
-  "Result", tells what changed during the work.
+  ten decisions, and each is settled. Its last section, "Result", tells what changed
+  during the work.
 - `docs/accessibility-preferences.md` — an investigation of a deck in forced colors, with
   the preference for more contrast, and against three new criteria of WCAG 2.2. It records
   the state on 2026-11-15 and a proposal for each defect. The maintainer answered its two
@@ -164,8 +163,6 @@ npm run audit
 mix test --only e2e
 mix test --only graphviz --only d2 --only mermaid --only temml
 mix test --only dependency
-BURRITO_TARGET=linux_x86 MIX_ENV=prod mix release expresso_cli_app --overwrite
-EXPRESSO_BINARY=burrito_out/expresso_cli_app_linux_x86 mix test --only release
 ```
 
 A commit that changes only Markdown files is an exception. Run these commands for it, and
@@ -188,8 +185,7 @@ first four `npm` commands need Node and `npm install`, and the hook runs `npm in
 `mix compile` does not need Node. It needs Zig, because Zigler compiles the GIF encoder of `tools/` in
 dev and in test.
 
-`mix check` runs each command above. It runs the formatter with `--check-formatted`. It makes the binary for the target of the computer, and it runs
-the release tests with that binary. `.check.exs` gives the tools.
+`mix check` runs each command above. It runs the formatter with `--check-formatted`. `.check.exs` gives the tools.
 
 A warning of the compiler makes each `mix test` command above fail: a warning in `lib/`,
 `tools/`, `test/support/` or a test file. `mix.exs` gives this rule, so you do not add a
@@ -216,10 +212,7 @@ them. `docs/development/graph-tools.md` gives the details.
 `mix test --only dependency` runs the test of `test/dependency/`. It makes a project that
 takes Expresso as a dev dependency, and it runs `mix expresso` there. It needs the network
 for the dependencies of that project. `mix test` excludes it.
-
-`mix test --only release` runs the tests of `test/release/`. They run the binary that
-Burrito makes, and `EXPRESSO_BINARY` gives its path. `mix release` needs Zig, and the hook
-installs it. `mix test` excludes these tests. `docs/development/release.md` gives the details.
+`docs/development/dependency-test.md` gives the details.
 
 `mix hex.audit` fails for a dependency with a security advisory or a retirement on Hex.
 `mix deps.get` writes a warning for the same advisory, and the session start hook runs it,
