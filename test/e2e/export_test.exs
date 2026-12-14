@@ -176,6 +176,21 @@ defmodule Expresso.E2E.ExportTest do
     end
   end
 
+  describe "export_deck/4" do
+    test "exports a deck struct, and writes its HTML to the output file",
+         %{tmp_dir: dir} = context do
+      {:ok, deck} = Expresso.load_file(context.input)
+      output = Path.join(dir, "deck.html")
+      options = %{Export.defaults() | pdf: context.pdf}
+
+      assert Export.export_deck(deck, output, options) ==
+               {:ok, ["Wrote #{context.pdf}: 3 pages."]}
+
+      assert "<!DOCTYPE html>" <> _html = File.read!(output)
+      assert context.pdf |> File.read!() |> Export.pages() == 3
+    end
+  end
+
   # Tell if a PDF fills an area with the background color of the theme
   # `tomorrow_night`. The browser writes the content of each page with Flate,
   # and the color is three numbers in front of the operator `rg`.
