@@ -141,13 +141,35 @@ defmodule Expresso.Export do
   @spec export(Path.t(), Path.t() | nil, options(), %{String.t() => String.t()}) ::
           {:ok, [String.t()]} | {:error, String.t()}
   def export(input, output, options, env \\ System.get_env()) do
-    # A file of an element with `external true` goes next to the output file,
-    # and into the private directory of the documents that the browser opens.
-    directory = Expresso.MediaFiles.directory(output || input)
-
     with {:ok, browser} <- Browser.find(env, @need, @guide),
-         {:ok, deck} <- Expresso.load_file(input),
-         {:ok, card} <- card(deck, directory, browser, options),
+         {:ok, deck} <- Expresso.load_file(input) do
+      directory = Expresso.MediaFiles.directory(output || input)
+      exports(deck, directory, browser, output, options)
+    end
+  end
+
+  @doc """
+  Export a deck, write its HTML to `output`, and return a line for each export
+
+  The function does the work of `export/4` with a deck that the caller already has, such
+  as the deck of `Expresso.write!/2`. It does not run a script. It finds the browser
+  before the render, so a missing browser gives its error before the function writes a
+  file. A file of an element with `external true` goes into a directory next to `output`.
+  """
+  @spec export_deck(Expresso.Deck.t(), Path.t(), options(), %{String.t() => String.t()}) ::
+          {:ok, [String.t()]} | {:error, String.t()}
+  def export_deck(%Expresso.Deck{} = deck, output, options, env \\ System.get_env())
+      when is_binary(output) do
+    with {:ok, browser} <- Browser.find(env, @need, @guide) do
+      exports(deck, Expresso.MediaFiles.directory(output), browser, output, options)
+    end
+  end
+
+  # The card, and then the document and its files. A file of an element with
+  # `external true` goes into `directory`, next to the output file, and into the
+  # private directory of the documents that the browser opens.
+  defp exports(deck, directory, browser, output, options) do
+    with {:ok, card} <- card(deck, directory, browser, options),
          {:ok, lines} <- document(deck, directory, browser, output, options) do
       {:ok, card ++ lines}
     end
