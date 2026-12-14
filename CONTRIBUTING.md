@@ -45,8 +45,8 @@ the ASD-STE100 specification at no cost from https://www.asd-ste100.org.
 ## Documents for a contributor
 
 [`docs/development.md`](docs/development.md) lists a page for each topic, such as the
-browser tests, the binary, the workflow and the presenter script. These documents give the
-design and its reasons:
+browser tests, the workflow and the presenter script. These documents give the design and
+its reasons:
 
 - [`docs/architecture.md`](docs/architecture.md) — how the code makes an HTML document from
   a deck.

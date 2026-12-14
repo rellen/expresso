@@ -160,14 +160,9 @@ browser uses the quirks mode, and the layout is not correct.
 
 ### Two commands
 
-Two entry points run a command line:
-
-- `Mix.Tasks.Expresso`, for `mix expresso`.
-- `Expresso.BurritoEntryPoint`, for the binary that Burrito makes.
-
-Each entry point calls `Expresso.CommandLine.run/3` with the name of the command and its
-help text, so the two commands take the same arguments. `run/3` reads the arguments with
-`Expresso.CommandLine.parse/1`, runs them, and returns the exit status:
+`Mix.Tasks.Expresso` runs the command line of `mix expresso`. It calls
+`Expresso.CommandLine.run/3` with the name of the command and its help text. `run/3` reads
+the arguments with `Expresso.CommandLine.parse/1`, runs them, and returns the exit status:
 
 | Arguments | Operation | Exit status |
 | --- | --- | --- |
@@ -197,54 +192,11 @@ function runs `deps.loadpaths` again, and `deps.loadpaths` changes the working d
 of the VM for a moment. In `mix test`, the tests that run at the same time then do not
 find their files.
 
-The launcher of Burrito starts the VM with `-s elixir start_cli`. After the boot, the CLI of
-Elixir runs the first argument as a script, and then it halts the VM. Therefore
-`Expresso.BurritoEntryPoint.start/2` runs the command before it returns, and it halts the
-VM with the exit status. The CLI of Elixir then does not start. The binary also catches an
-exception from the deck, writes the message, and gives the exit status 1. For the mix
-task, Mix writes the exception.
-
-The standard output can close before the command writes all the HTML, as for `| head`:
-
-- In `mix expresso`, the writer of the VM gets `epipe` and stops. `IO.puts/1` then raises
-  `:terminated`, and `Expresso.main/2` returns `{:error, :closed}`. The task stops with no
-  message and the exit status 0. A filter of the logger drops the report of OTP about the
-  writer, because the logger cannot write that report to the standard output either.
-- In the binary, the launcher of Burrito 1.6 passes the standard output of the VM through a
-  pipe. When the reader stops, the launcher stops the read of that pipe, and it sends
-  SIGTERM to the VM. The default handler of OTP then stops the VM in order, and that stop
-  waits for ever, because each write to the standard output waits. `Expresso.SignalHandler`
-  halts the VM at once for SIGTERM, with the exit status 0. The moduledoc of that module
-  tells why the status is 0.
-
-The launcher of Burrito 1.6 also stops the VM for a write that fails for a different
-reason. A pipe that does not block gives `EAGAIN` when it is full, and the launcher reads
-that error as a closed pipe. It sends SIGTERM to the VM, so the HTML stops at a multiple of
-the pipe size, and the exit status is 0. A file, a terminal and a pipe that blocks do not
-give `EAGAIN`, so the HTML is then complete. An Erlang port, as in `System.cmd/3`, can give
-a pipe that does not block. Therefore the release tests read the standard output of the
-binary from a file. The VM cannot see this error, so a fix must be in the launcher of
-Burrito.
-
-The launcher of Burrito 1.6 does not send SIGTERM or SIGINT on to the VM. Before
-2026-10-18, a SIGTERM to the binary, as from `kill`, `systemctl stop` or `docker stop`,
-stopped only the launcher. The VM then continued with no parent. In the watch mode, it kept
-the port. In `--check`, it waited for ever on the closed standard output.
-`Expresso.LauncherWatch` now halts the VM when the launcher stops:
-
-1. At the start of the binary, `ps` gives the process id of the parent of the VM, which is
-   the launcher.
-2. A port runs a shell loop. The loop reads the parent of the VM with `ps`, and it exits
-   when the parent is different. The operating system gives a new parent to the VM at once
-   when the launcher stops.
-3. The VM halts with the exit status 143 when the port closes.
-
-The loop does not use `kill -0` on the launcher, because `kill -0` succeeds for a zombie
-process. A launcher that stopped is a zombie until its own parent waits for it.
-
-The VM stops in less than one second after the launcher. This watch works with each version
-of Burrito, so Expresso does not wait for a change in the launcher. Two tests of
-`test/release/` send SIGTERM to the launcher, in the watch mode and in `--check`.
+The standard output can close before the command writes all the HTML, as for `| head`.
+In `mix expresso`, the writer of the VM gets `epipe` and stops. `IO.puts/1` then raises
+`:terminated`, and `Expresso.main/2` returns `{:error, :closed}`. The task stops with no
+message and the exit status 0. A filter of the logger drops the report of OTP about the
+writer, because the logger cannot write that report to the standard output either.
 
 ## Check mode
 
@@ -280,7 +232,7 @@ These are the reasons for its design:
 - **The browser runs with `--dump-dom`, and not with a protocol.** The command waits for
   the end of the check with `--virtual-time-budget`. The browser advances the time of the
   page only when the page waits, so a slow computer does not stop the check early. The
-  check needs no client of the DevTools protocol, and the binary can run it too.
+  check needs no client of the DevTools protocol.
 - **A small page measures the window.** A headless Chrome keeps a part of its window for
   itself, and the part changes with the version. The first run opens a page that writes its
   size, and the second run makes the window larger by the difference. A Chrome window is
@@ -291,7 +243,7 @@ These are the reasons for its design:
   script. The session finds each key in the program of the presenter, and it presses the key
   on the keyboard of the page, so the key goes to the element with the focus.
 - **`playwright_ex` is an optional dependency.** A project that uses Expresso fetches it only
-  when it adds it. The binary holds it. The module of the session tells the compiler that
+  when it adds it. The module of the session tells the compiler that
   the modules of `playwright_ex` can be absent.
 - **Each size of `--size` gets its own run.** A slide grows with the page, so the
   proportions of the page change the layout, and the size alone does not. A problem of
@@ -351,7 +303,7 @@ its path. `docs/export.md` gives the design.
 
 `mix expresso deck.exs --watch` serves the document at `http://127.0.0.1:4100/`. After
 each change to a file of the deck, it renders the deck again, and the page reloads on the
-same step. `--port` gives a different port, and the binary takes the same options.
+same step. `--port` gives a different port.
 
 `Expresso.Watch.run/3` does these steps:
 
@@ -436,14 +388,14 @@ Two parts are internal, and a later version can replace each one:
   of the contract.
 
 The first version reads the file system and uses `:httpd`, because the two need no
-dependency. They also work in the same way on each operating system and in the binary.
+dependency. They also work in the same way on each operating system.
 A deck has a small number of files, so a snapshot two times each second costs little.
 The cost is a delay of 500 milliseconds or less before each render and each reload.
 
 ### Server
 
 The server is `:httpd` from the `inets` application of OTP. `mix.exs` puts `:inets` in
-`extra_applications`, so the release of the binary holds it. The server listens on
+`extra_applications`, so a release holds it. The server listens on
 127.0.0.1 only, so a different computer cannot read the deck.
 
 But a web page that the user opens can try DNS rebinding. The page's host name first
@@ -1074,7 +1026,7 @@ copy of it. Before, `use Temple.Component` defined a copy in each element module
 
 The dispatch is on the module of a struct, and each element struct is the target of one
 Spark entity. A behaviour fits this dispatch. A protocol would need a `defimpl` block for
-each element, and the protocols would need consolidation in the build of the binary.
+each element, and the protocols would need consolidation in the build of a release.
 
 The struct of an element adds the overlay fields to its own fields:
 
@@ -1312,7 +1264,7 @@ each of these languages:
 
 Hex has no Makeup lexer for many other languages. The modules of `Expresso.Lexers` are
 lexers of this project, and "Languages" in `docs/reference/code-element.md` lists them.
-Each one is pure Elixir with NimbleParsec, so the binary of Burrito needs no native
+Each one is pure Elixir with NimbleParsec, so a release needs no native
 library. A package with a native library, such as `makeup_syntect`, was the other choice.
 It also registers approximately 200 names, and some of those names would replace the
 lexers of Hex.
@@ -1361,7 +1313,7 @@ A lexer gives each pair of delimiters, such as `(` and `)`, a `data-group-id`. W
 option `group_prefix`, the id starts with a random prefix, and two renders of one deck are
 not equal. `Expresso.Highlight` gives the prefix `:erlang.phash2/1` of the text and the
 language. This hash is the same on each computer and each ERTS version. Therefore a deck
-gives the same HTML on each render, also from the binary that Burrito makes.
+gives the same HTML on each render, also from a release.
 
 The `reveal` option of a code element takes a list of line numbers and of ranges, such
 as `[1..3, 4..8, 10]`. `Expresso.Element.Code.build/1` makes one `Expresso.Element.Lines`
@@ -1486,8 +1438,7 @@ before a selector, so `#my-svg .node` cannot match a root with the id `my-svg`.
 
 `Expresso.Renderer.render/1` makes each document in `Expresso.Copies.number/1`, which
 counts from 1. Thus two renders of one deck give the same document, also in two different
-VMs. The release tests compare the document of the binary with the document of
-`Expresso.main/2`, so the numbers must not depend on the VM.
+VMs.
 
 The document passes Floki, and Floki writes each name of an SVG in lowercase, such as
 `viewbox`. A browser reads the lowercase names inside an `svg` element as the names of
@@ -2438,8 +2389,8 @@ step to the slide.
 
 The text of a note is Markdown. `Expresso.Notes.html/1` makes its HTML with MDEx, with a
 line break for each line break of the text, and with the HTML of the text as text. MDEx is
-a dependency with `runtime: false`, because its library does not load in the binary of
-Burrito. Without MDEx, the function returns the text in one paragraph.
+a dependency with `runtime: false`, so a release does not hold it.
+Without MDEx, the function returns the text in one paragraph.
 
 The handout view shows the notes in an `aside` element under each page of the slide, and
 the present view does not show them. `Expresso.Notes.of_page/3` gives the notes of the page
@@ -3442,7 +3393,7 @@ gives what it finds. These are the reasons for its design:
 
 - **It runs in the browser.** Only a browser engine knows the place of each element,
   because the place depends on the fonts, the style sheet and the size of the window. The
-  compiler and the binary have no browser engine. `--check=layout` runs the check in a
+  compiler has no browser engine. `--check=layout` runs the check in a
   headless Chrome with no window, so a continuous integration job can use it. See
   "Check mode".
 - **It measures the window, and not the slide.** Content past the edge of the window can
@@ -3488,8 +3439,8 @@ gives what it finds. These are the reasons for its design:
 
 The repository gives a Nix shell. `flake.nix` and `shell.nix` give Erlang/OTP 29, Elixir
 1.20, Node 24 and Zig 0.16. `flake.nix` pins `nixpkgs` to one commit, so the shell gives
-the versions of `.tool-versions`. Burrito needs Zig for the binary, and Zigler needs it
-for the GIF encoder of `tools/`. `package.json` gives Prettier, the other tools of the
+the versions of `.tool-versions`. Zigler needs Zig for the GIF encoder of `tools/`.
+`package.json` gives Prettier, the other tools of the
 presenter script, and the Playwright driver. The `.tool-versions` file gives the
 same versions for a different tool manager, and `.claude/hooks/session-start.sh` gives them
 to a remote session.
@@ -3506,16 +3457,10 @@ The commands are:
 - `mix check` runs the curated tools of `ex_check`. These include the compiler, the
   formatter, Credo, Doctor, Dialyzer, Sobelow and ExUnit. `.check.exs` gives the
   configuration. It makes a compiler warning an error, and it lets Sobelow read the skip
-  comments. It also runs `mix hex.audit`, `npm run audit` and the browser tests, and it
-  makes the binary for the target of the computer and runs the release tests.
+  comments. It also runs `mix hex.audit`, `npm run audit` and the browser tests.
 - `mix expresso.gifs` records the GIFs and the stills of the example decks. The task,
   `Expresso.Recorder` and `Expresso.Gif` are in `tools/`, which only dev and test
   compile. `docs/development/gifs.md` gives the details.
-- `mix release expresso_cli_app` makes a binary with Burrito. The targets are macOS and
-  Linux, for x86_64 and for aarch64. Burrito needs Zig 0.16.0 and `xz` on the path.
-  `shell.nix` pins the Zig version, and `mix.exs` must agree with it.
-- `mix test --only release` runs the binary, and `EXPRESSO_BINARY` gives its path.
-  `docs/development/release.md` gives the commands.
 
 ## Open work
 

@@ -12,7 +12,7 @@ deck in a browser. Each topic has a page in `docs/development/`:
 | [The unit tests](development/unit-tests.md) | Property tests, and the HTML of a deck in a unit test |
 | [The browser tests](development/browser-tests.md) | The tests in Chromium, and how to look at a deck in a browser |
 | [The graph tools](development/graph-tools.md) | Graphviz and D2 for the diagrams from the source of a graph, and their tests |
-| [The binary and its tests](development/release.md) | The binary, the dependency test and the release tests |
+| [The dependency test](development/dependency-test.md) | Expresso as a dependency of a Mix project |
 | [The workflow](development/ci.md) | The checks of a pull request on GitHub, and Zig in the workflow |
 | [The dependencies](development/dependencies.md) | The purpose of each dependency, the audit of the dependencies, their updates and the icons |
 | [The presenter script](development/presenter-script.md) | The TypeScript of the presenter: its lint, its schema, its fixtures and the tables of keys |

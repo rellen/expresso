@@ -147,7 +147,7 @@ Floki call:
 
 `lib/` keeps Floki. `Expresso.Deck.render/1`, `Expresso.Highlight`, `Expresso.Morph`,
 `Expresso.Element.Diagram` and `Expresso.Check.Document` use it at run time. A release with
-LazyHTML needs its NIF for each target of Burrito. `Expresso.Deck.render/1` passes the
+LazyHTML needs its NIF for its target. `Expresso.Deck.render/1` passes the
 document through Floki, and Floki drops a text node that is only white space. Thus that
 node is not in the document that a test parses.
 

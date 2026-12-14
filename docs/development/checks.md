@@ -12,8 +12,7 @@ mix hex.audit                  # the advisories and the retirements of the depen
 mix usage_rules.sync --check   # the links to the rules of the dependencies, see dependencies.md
 mix test
 mix test --only e2e            # the browser tests, see browser-tests.md
-mix test --only dependency     # Expresso as a dependency, see release.md
-mix test --only release        # the tests of the binary, see release.md
+mix test --only dependency     # Expresso as a dependency, see dependency-test.md
 mix test --only graphviz --only d2 --only mermaid --only temml   # the graph tools and Temml, see graph-tools.md
 npm run check                  # tsc, the type check of the presenter script
 npm run lint                   # oxlint, see presenter-script.md
@@ -33,18 +32,14 @@ Each result above comes from Erlang/OTP 29.1, Elixir 1.20.5 and Zig 0.16.0, whic
 versions. Therefore a check that passes in a session also passes on your machine and in the
 workflow.
 
-`mix check` also runs the browser tests, the tests of the graph tools, the dependency test
-and the release tests. The tests of the graph tools need Graphviz, D2 and Node, see
-`graph-tools.md`. Before
-the release tests,
-it makes the binary for the target of the computer: `macos_arm`, `macos_x86`, `linux_x86`
-or `linux_arm`. `.check.exs` finds the target. Therefore `mix check` needs Node, the
-Chromium of Playwright, Zig, `xz` and `timeout`. It also runs the five `npm` commands, so it
-needs `npm install` first. The hook runs `npm install` in a remote session. `mix hex.audit`
+`mix check` also runs the browser tests, the tests of the graph tools and the dependency
+test. The tests of the graph tools need Graphviz, D2 and Node, see `graph-tools.md`.
+Therefore `mix check` needs Node, the Chromium of Playwright and Zig. It also runs the five
+`npm` commands, so it needs `npm install` first. The hook runs `npm install` in a remote session. `mix hex.audit`
 and `npm run audit` need the network.
 
-The browser tests start after the unit tests. The dependency test and the release tests
-start after the browser tests, and the release tests also need a release that succeeded. `.check.exs` gives `retry: false`, so each run
+The browser tests start after the unit tests. The dependency test
+starts after the browser tests. `.check.exs` gives `retry: false`, so each run
 of `mix check` runs each tool. In the retry mode, a run after a failure runs only the
 failed tools. A failed tool with a dependency that does not run is then skipped, and a
 skipped tool does not fail the run.

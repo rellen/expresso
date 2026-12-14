@@ -76,7 +76,7 @@ The render finds `dot` and `d2` on the `PATH`. The variables `EXPRESSO_DOT` and
 Pele is a library in JavaScript, so it has no program of its own to install.
 `priv/pele/` holds a copy of `pele.js`, its license, and the script `render.mjs`, and the
 render runs the script with Node. Node is in `.tool-versions` for the checks, and the
-variable `EXPRESSO_NODE` gives a different path. The binary of Burrito holds no Node, so a
+variable `EXPRESSO_NODE` gives a different path. A release holds no Node, so a
 deck with Mermaid needs Node on the `PATH` of the computer that renders it.
 
 `package.json` names the same version of Pele, so Dependabot proposes a new version. To
