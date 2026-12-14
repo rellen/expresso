@@ -128,18 +128,78 @@ defmodule Expresso do
   declares the module, with the extension `.html`. A deck struct, or a module
   from a different source, such as IEx or a `.ex` file, needs the `:output`
   option. A file of an element with `external true` goes into a directory next
-  to the HTML file, as with `mix expresso`. The function raises a `RuntimeError`
-  when it cannot write a file.
+  to the HTML file, as with `mix expresso`.
+
+  With `:pdf`, `:png` or `:card`, the function also exports the deck, as
+  `mix expresso --pdf` does, and it prints a line for each export. With `:check`,
+  the function checks the deck, as `mix expresso --check` does, and it prints the
+  report. `:check` does not go with an option of the export. The function does not
+  run the script again, so a script can call it with each option.
+
+  The function raises an `ArgumentError` for a bad option. It raises a
+  `RuntimeError` when it cannot write a file, when an export fails, or when the
+  report of the check has a problem.
 
   ## Options
 
     * `:output` - the path of the HTML file.
+    * `:pdf` - the path of a PDF, as `--pdf`.
+    * `:pdf_pages` - `:slides` or `:handout`, as `--pdf-pages`. The default is `:slides`.
+    * `:pdf_steps` - `:selected` or `:all`, as `--pdf-steps`. The default is `:selected`.
+    * `:pdf_paper` - `:a4` or `:letter`, as `--pdf-paper`. The default is `:a4`.
+    * `:png` - the directory of the PNG files, as `--png`.
+    * `:png_steps` - `:last` or `:all`, as `--png-steps`. The default is `:last`.
+    * `:card` - the path of the picture of a link preview, as `--card`.
+    * `:card_slide` - the number of the slide of the card, as `--card-slide`. The
+      default is 1.
+    * `:size` - the size of the page as `{width, height}` in pixels, as `--size`. The
+      default is `{1920, 1080}`.
+    * `:check` - the level of the check, as `--check`: `:basic`, `:layout`, `:a11y` or
+      `:browser`.
   """
   @spec write!(term(), keyword()) :: Path.t()
   def write!(input, options \\ []) do
-    options = Keyword.validate!(options, [:output])
+    defaults = Expresso.Export.defaults()
+    options = Keyword.validate!(options, [:output, check: nil] ++ Map.to_list(defaults))
+    validate_choices!(options)
+    export = Map.new(Keyword.take(options, Map.keys(defaults)))
+    exports? = Enum.any?([export.pdf, export.png, export.card])
+
+    if options[:check] && exports? do
+      raise ArgumentError, ":check does not go with :pdf, :png or :card"
+    end
+
     deck = to_deck!(input)
     output = options[:output] || default_output!(input)
+
+    cond do
+      exports? -> export!(deck, output, export)
+      options[:check] -> check!(deck, output, options[:check], List.wrap(export.size))
+      true -> write_html!(deck, output)
+    end
+
+    output
+  end
+
+  # The values that each option of `write!/2` with a choice takes.
+  @choices [
+    pdf_pages: [:slides, :handout],
+    pdf_steps: [:selected, :all],
+    pdf_paper: [:a4, :letter],
+    png_steps: [:last, :all],
+    check: [nil, :basic, :layout, :a11y, :browser]
+  ]
+
+  defp validate_choices!(options) do
+    for {key, values} <- @choices, options[key] not in values do
+      raise ArgumentError,
+            "#{inspect(key)} takes one of #{inspect(values)}, not #{inspect(options[key])}"
+    end
+
+    :ok
+  end
+
+  defp write_html!(deck, output) do
     directory = Expresso.MediaFiles.directory(output)
 
     {html, files} =
@@ -147,9 +207,30 @@ defmodule Expresso do
 
     with :ok <- write_file(html, output),
          :ok <- Expresso.MediaFiles.write(files, output) do
-      output
+      :ok
     else
       {:error, message} -> raise message
+    end
+  end
+
+  defp export!(deck, output, export) do
+    case Expresso.Export.export_deck(deck, output, export) do
+      {:ok, lines} -> Enum.each(lines, &IO.puts/1)
+      {:error, message} -> raise message
+    end
+  end
+
+  defp check!(deck, output, level, sizes) do
+    case Expresso.Check.check_deck(deck, output, level, sizes) do
+      {:ok, %{text: text, problems: 0}} ->
+        IO.write(text)
+
+      {:ok, %{text: text}} ->
+        IO.write(text)
+        raise "The check of #{output} found problems. The report gives each problem."
+
+      {:error, message} ->
+        raise message
     end
   end
 

@@ -141,6 +141,11 @@ function into each module that uses `Expresso`. For a different value the functi
 an error tuple, and `Expresso.main/2` writes the message. `Expresso.to_deck!/1` accepts the
 same values. It returns the deck, or it raises an `ArgumentError` with the same message.
 
+`Expresso.write!/2` renders a deck to an HTML file. With `:pdf`, `:png` or `:card`, it
+calls `Expresso.Export.export_deck/4`. With `:check`, it calls
+`Expresso.Check.check_deck/4`. These functions take the deck, so a script that calls
+`write!/2` does not run again.
+
 `Expresso.Deck.render/1` does these steps:
 
 1. `Expresso.load_templates/0` compiles each file in `./priv/templates/decks/` and in
@@ -222,6 +227,10 @@ in a page of 1920 × 1080. The page runs `?check=a11y`. Then the session opens t
 presses the key of the next step at each step, and opens and closes each view with its key.
 A script that runs before the script of the page keeps each error and each `console.error`.
 
+`Expresso.Check.check_deck/4` does steps 1, 3, 4 and 5 for a deck that the caller
+already has. It writes the document to its output path in step 2, and it does not load
+a deck.
+
 These are the reasons for its design:
 
 - **The levels add tools.** A user can run `--check` with no tool. Each higher level needs
@@ -282,6 +291,9 @@ a PNG file of each slide, and `--card card.png` writes the picture of a link pre
 or Chromium writes the files. The export uses three functions of
 `Expresso.Check.Browser`: `find/3` finds the browser, `command/4` runs it with a time
 limit, and `window/4` finds the size of the window that gives a page of a size.
+
+`Expresso.Export.export_deck/4` does the same export for a deck that the caller already
+has. It does not load a deck.
 
 - **The PDF.** `Expresso.Export.print_document/2` makes a copy of the document with
   `data-print` and `data-print-steps` on its `html` element, and with a rule `@page` for
