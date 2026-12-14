@@ -16,17 +16,16 @@ let
     };
   });
   elixir-ls = beam.elixir-ls.override { inherit elixir; };
-  # Burrito pins the Zig it builds wrappers with; keep this in step with
-  # @zig_version_expected in burrito.ex (1.6.0 wants exactly 0.16.0).
+  # Zigler needs this Zig to compile the NIF of tools/. Keep it in step with
+  # .tool-versions.
   zig = pkgs.zig_0_16;
 
 in pkgs.mkShell rec {
   name = "Elixir";
-  # coreutils gives `timeout` to the release tests, also on macOS. graphviz
-  # gives `dot` to the tests with the tag `:graphviz`, and d2 gives `d2` to the
-  # tests with the tag `:d2`.
+  # graphviz gives `dot` to the tests with the tag `:graphviz`, and d2 gives
+  # `d2` to the tests with the tag `:d2`.
   buildInputs = with pkgs;
-    [ rebar rebar3 erlang elixir elixir-ls nodejs_24 zig xz coreutils graphviz d2 ]
+    [ rebar rebar3 erlang elixir elixir-ls nodejs_24 zig graphviz d2 ]
     ++ optional stdenv.hostPlatform.isLinux inotify-tools;
 
   shellHook = ''
