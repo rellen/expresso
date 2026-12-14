@@ -101,6 +101,7 @@ defmodule Expresso.E2E.CheckTest do
   defp assert_dim_warning(source, stderr) do
     {warnings, rest} =
       stderr
+      |> without_ansi()
       |> String.split("\n\n", trim: true)
       |> Enum.split_with(&String.starts_with?(&1, "warning: "))
 
@@ -110,6 +111,11 @@ defmodule Expresso.E2E.CheckTest do
 
     IO.write(:stderr, Enum.map(rest, &[&1, "\n\n"]))
   end
+
+  # The text without the ANSI escape codes. With ANSI on, as in `mix check`, the
+  # compiler writes `warning:` in color, and the text then does not start with
+  # `warning: `.
+  defp without_ansi(text), do: String.replace(text, ~r/\e\[[0-9;]*m/, "")
 
   test "--check=layout finds a long line of code at its step", %{tmp_dir: dir} do
     {status, output} = check(dir, @deck, :layout)
@@ -223,7 +229,7 @@ defmodule Expresso.E2E.CheckTest do
         )
       end)
 
-    assert warning =~ "warning: at a dim contrast of 4.5:1"
+    assert without_ansi(warning) =~ "warning: at a dim contrast of 4.5:1"
 
     # A script that takes the key `j` before the presenter, and an error.
     script = """
