@@ -416,7 +416,8 @@ defmodule Expresso.CommandLine do
   Run a command line, and return its exit status
 
   `Mix.Tasks.Expresso` calls this function. `program` is the name of the
-  command in the usage text, and `help` is the text for `--help`. For each result of `parse/1`:
+  command in the usage text, and `help` is the text for `--help`. For each
+  result of `parse/1`:
 
     * `:help` writes `help` to the standard output. The exit status is 0.
     * `:version` writes the version to the standard output. The exit status

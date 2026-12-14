@@ -3,9 +3,9 @@ defmodule Expresso.Element.Diagram.Tool do
   Finds and runs the tool that draws a graph, such as Graphviz, or Node for
   the MathML of a formula
 
-  Expresso does not hold the tools. `find/3` looks for
-  the program of a tool. A tool that is not present stops the render with a
-  message that names the tool and the way to install it.
+  Expresso does not hold the tools. `find/3` looks for the program of a tool. A
+  tool that is not present stops the render with a message that names the tool
+  and the way to install it.
 
   `System.cmd/3` cannot return the standard error and the standard output as
   two different texts. Therefore the tool writes the SVG to a file in a private

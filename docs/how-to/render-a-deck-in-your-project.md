@@ -1,8 +1,8 @@
 # Render a deck in your project
 
 This guide shows how to keep a deck in your own project and how to give its paths from the
-project. It shows how to render the deck with `mix expresso`, and how to give an AI agent the
-rules of the DSL. For each value of the option, see
+project. It shows how to render the deck with `mix expresso`, and how to give an AI agent
+the rules of the DSL. For each value of the option, see
 [The root option](../reference/root-option.md).
 
 ## Give each path from your project

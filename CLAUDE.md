@@ -185,7 +185,8 @@ first four `npm` commands need Node and `npm install`, and the hook runs `npm in
 `mix compile` does not need Node. It needs Zig, because Zigler compiles the GIF encoder of `tools/` in
 dev and in test.
 
-`mix check` runs each command above. It runs the formatter with `--check-formatted`. `.check.exs` gives the tools.
+`mix check` runs each command above. It runs the formatter with `--check-formatted`.
+`.check.exs` gives the tools.
 
 A warning of the compiler makes each `mix test` command above fail: a warning in `lib/`,
 `tools/`, `test/support/` or a test file. `mix.exs` gives this rule, so you do not add a

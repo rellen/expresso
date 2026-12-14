@@ -2,8 +2,9 @@ defmodule Expresso.Check.Tools do
   @moduledoc """
   Installs the tools for the browser levels of `--check` into a directory of the user
 
-  `mix expresso --install-check-tools` calls `install/2`. The check then finds each tool in `directory/1` and in the
-  cache of Playwright, so a project with no `node_modules` can run each level.
+  `mix expresso --install-check-tools` calls `install/2`. The check then finds
+  each tool in `directory/1` and in the cache of Playwright, so a project with no
+  `node_modules` can run each level.
 
   `--check=browser` in a Mix project also needs the Hex package
   `playwright_ex` in the deps of the project.

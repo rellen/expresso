@@ -45,6 +45,9 @@ runs:
         ZIG_DIR: ${{ runner.tool_cache }}/zig/${{ inputs.version }}
       run: '"${GITHUB_ACTION_PATH}/install.sh" "${VERSION}" "${ZIG_DIR}"'
 
+    # The variables `ZIG_GLOBAL_CACHE_DIR` and `ZIG_LOCAL_CACHE_DIR` put the
+    # cache of Zig in `runner.temp/zig-cache`, the directory that the step
+    # "Read the build cache of Zig" keeps.
     - name: Put Zig on the path
       shell: bash
       env:
