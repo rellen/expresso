@@ -138,7 +138,8 @@ that declares a deck module needs no other line.
 
 `Expresso.to_deck/1` reads `spark_is/0` to know a module of the DSL. Spark writes this
 function into each module that uses `Expresso`. For a different value the function returns
-an error tuple, and `Expresso.main/2` writes the message.
+an error tuple, and `Expresso.main/2` writes the message. `Expresso.to_deck!/1` accepts the
+same values. It returns the deck, or it raises an `ArgumentError` with the same message.
 
 `Expresso.Deck.render/1` does these steps:
 

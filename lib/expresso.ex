@@ -109,6 +109,15 @@ defmodule Expresso do
 
   def to_deck(_value), do: {:error, unknown_input_message()}
 
+  @doc """
+  Make a deck from the value of an input script, or raise an error
+
+  The function accepts the same values as `to_deck/1`. For a value that is not a
+  deck, it raises an `ArgumentError` with the message of `to_deck/1`.
+  """
+  @spec to_deck!(term()) :: Expresso.Deck.t()
+  def to_deck!(input), do: input |> to_deck() |> Shoddy.Result.unwrap!(& &1)
+
   defp dsl_module?(module) do
     Code.ensure_loaded?(module) and function_exported?(module, :spark_is, 0) and
       module.spark_is() == __MODULE__
