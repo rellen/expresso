@@ -87,7 +87,9 @@ The code follows the plan, with these changes:
 5. **The job `binary` of the workflow installs a browser.** One test of `test/release/`
    exports a deck with the binary. The binary gets a new home directory for each run, so
    the test gives it the path of the browser. The job runs on x86_64 and on aarch64, so
-   the key of the cache of the browser holds the architecture of the runner.
+   the key of the cache of the browser holds the architecture of the runner. A later
+   change, for pull request #738, removes the binary, the job `binary` and the tests of
+   `test/release/`.
 
 A later fix, for issue #602, makes a large image fit its page in the handout form. On
 paper, Chrome divides the pages into sheets, and it then does not give the body of a slide
