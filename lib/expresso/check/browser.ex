@@ -237,10 +237,9 @@ defmodule Expresso.Check.Browser do
       do: {:ok, found},
       else:
         {:error,
-         "--check=a11y needs axe-core. Run `mix expresso --install-check-tools`, or " <>
-           "`expresso --install-check-tools` with the binary. You can also run " <>
-           "`npm install --save-dev axe-core` in the directory of the deck, or give the path " <>
-           "of axe.min.js in EXPRESSO_AXE. docs/how-to/check-a-deck.md tells how."}
+         "--check=a11y needs axe-core. Run `mix expresso --install-check-tools`. You can " <>
+           "also run `npm install --save-dev axe-core` in the directory of the deck, or give " <>
+           "the path of axe.min.js in EXPRESSO_AXE. docs/how-to/check-a-deck.md tells how."}
   end
 
   @doc """

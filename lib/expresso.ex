@@ -7,8 +7,7 @@ defmodule Expresso do
   functions of `Expresso.Builder`. The two paths use the same transformers and
   verifiers. `to_deck/1` accepts the value of either path.
 
-  `main/2` is the entry point of the command `mix expresso <input> [output]` and
-  of the binary that Burrito makes.
+  `main/2` is the entry point of the command `mix expresso <input> [output]`.
 
   `docs/architecture.md` gives the render pipeline, the templates and the
   elements.
@@ -264,9 +263,7 @@ defmodule Expresso do
   # In `mix expresso`, OTP logs "Writer crashed (epipe)" when the reader of the
   # standard output stops. The default handler of the logger then fails to
   # write to the standard output, and it writes a second message. This filter
-  # drops that one report, so a closed standard output gives no message. The
-  # binary does not come here for a closed pipe: `Expresso.SignalHandler` tells
-  # why.
+  # drops that one report, so a closed standard output gives no message.
   defp ignore_closed_stdout_report do
     filter = {&__MODULE__.closed_stdout_filter/2, []}
 
