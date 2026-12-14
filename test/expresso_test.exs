@@ -308,6 +308,40 @@ defmodule ExpressoTest do
       refute File.exists?(output)
     end
 
+    test "raises an ArgumentError for :card_slide 0", %{tmp_dir: tmp_dir} do
+      output = Path.join(tmp_dir, "talk.html")
+      card = Path.join(tmp_dir, "card.png")
+
+      assert_raise ArgumentError, ~r/:card_slide takes a positive integer, not 0/, fn ->
+        Expresso.write!(DslDeck, output: output, card: card, card_slide: 0)
+      end
+
+      refute File.exists?(output)
+      refute File.exists?(card)
+    end
+
+    test "raises an ArgumentError for a list of sizes with :check", %{tmp_dir: tmp_dir} do
+      output = Path.join(tmp_dir, "talk.html")
+
+      assert_raise ArgumentError, ~r/:size takes/, fn ->
+        Expresso.write!(DslDeck, output: output, check: :basic, size: [{1280, 720}])
+      end
+
+      refute File.exists?(output)
+    end
+
+    test "raises an ArgumentError for a :size below the limit", %{tmp_dir: tmp_dir} do
+      output = Path.join(tmp_dir, "talk.html")
+      pdf = Path.join(tmp_dir, "talk.pdf")
+
+      assert_raise ArgumentError, ~r/:size takes .* from 200 to 8000/, fn ->
+        Expresso.write!(DslDeck, output: output, pdf: pdf, size: {100, 100})
+      end
+
+      refute File.exists?(output)
+      refute File.exists?(pdf)
+    end
+
     test "raises an ArgumentError for a value that is not a choice", %{tmp_dir: tmp_dir} do
       output = Path.join(tmp_dir, "talk.html")
 
