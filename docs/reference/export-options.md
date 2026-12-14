@@ -1,7 +1,7 @@
 # Export options
 
 The options `--pdf`, `--png` and `--card` write a PDF of a deck, a PNG file of each slide, and
-the picture of a link preview. `mix expresso` and the binary take these options. A headless
+the picture of a link preview. `mix expresso` takes these options. A headless
 Chrome or Chromium writes the files.
 
 ```sh

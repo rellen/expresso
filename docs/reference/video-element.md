@@ -115,7 +115,7 @@ Each tool writes the copies next to its document:
 
 | Tool | Where the copies go |
 | --- | --- |
-| `mix expresso talk.exs talk.html`, and the binary | `talk_files/`, next to `talk.html`. |
+| `mix expresso talk.exs talk.html` | `talk_files/`, next to `talk.html`. |
 | `--watch` | The watch server sends them, and a video can go to a time. With an output file, they also go next to that file. With no output file, the address starts with the name of the input file, such as `talk_files/` for `talk.exs`. |
 | `--check` | Next to the private document of a browser level, and next to the output file when the command has one. |
 | `--pdf` and `--png` | Next to the private documents of the export, and next to the output file when the command has one. |

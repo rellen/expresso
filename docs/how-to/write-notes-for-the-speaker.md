@@ -73,4 +73,4 @@ the slide.
   print.
 
 See [The note element](../reference/note-element.md) for each form of the Markdown, and
-for the notes in the binary of Expresso.
+for the notes in a release with no MDEx.
