@@ -74,7 +74,7 @@ defmodule Expresso.Watch.Files do
   # sobelow_skip ["Traversal.FileModule"]
   defp digest(path) do
     case File.read(path) do
-      # The release holds the `crypto` application, and
+      # The application of Expresso needs the `crypto` application, and
       # `Expresso.Element.Diagram.Cache` also uses SHA-256.
       {:ok, bytes} -> :crypto.hash(:sha256, bytes)
       {:error, _reason} -> nil
