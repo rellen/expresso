@@ -153,8 +153,8 @@ defmodule Expresso.Export do
 
   The function does the work of `export/4` with a deck that the caller already has, such
   as the deck of `Expresso.write!/2`. It does not run a script. It finds the browser
-  before the render, so a missing browser gives its error before the function writes a
-  file. A file of an element with `external true` goes into a directory next to `output`.
+  before the render, so the function returns the error of a missing browser before
+  it writes a file. A file of an element with `external true` goes into a directory next to `output`.
   """
   @spec export_deck(Expresso.Deck.t(), Path.t(), options(), %{String.t() => String.t()}) ::
           {:ok, [String.t()]} | {:error, String.t()}
