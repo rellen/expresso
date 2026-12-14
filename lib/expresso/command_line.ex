@@ -210,12 +210,19 @@ defmodule Expresso.CommandLine do
     end
   end
 
-  # A size of the window, such as `1280x720`. Each side is from 200 to 8000
-  # pixels.
+  @size_limits 200..8000
+
+  @doc """
+  Return the range of pixels that each side of a `--size` can have
+  """
+  @spec size_limits() :: Range.t()
+  def size_limits, do: @size_limits
+
+  # A size of the window, such as `1280x720`. Each side is in `size_limits/0`.
   defp take_size(value, rest, options, args) do
     with [width, height] <- String.split(value, ["x", "×"]),
-         {width, ""} when width in 200..8000 <- Integer.parse(width),
-         {height, ""} when height in 200..8000 <- Integer.parse(height) do
+         {width, ""} when width in @size_limits <- Integer.parse(width),
+         {height, ""} when height in @size_limits <- Integer.parse(height) do
       take_options(rest, %{options | sizes: options.sizes ++ [{width, height}]}, args)
     else
       _other ->

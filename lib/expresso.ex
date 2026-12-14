@@ -173,9 +173,14 @@ defmodule Expresso do
     output = options[:output] || default_output!(input)
 
     cond do
-      exports? -> export!(deck, output, export)
-      options[:check] -> check!(deck, output, options[:check], List.wrap(export.size))
-      true -> write_html!(deck, output)
+      exports? ->
+        export!(deck, output, export)
+
+      options[:check] ->
+        check!(deck, output, options[:check], if(export.size, do: [export.size], else: []))
+
+      true ->
+        write_html!(deck, output)
     end
 
     output
@@ -196,7 +201,36 @@ defmodule Expresso do
             "#{inspect(key)} takes one of #{inspect(values)}, not #{inspect(options[key])}"
     end
 
-    :ok
+    validate_card_slide!(options[:card_slide])
+    validate_size!(options[:size])
+  end
+
+  defp validate_card_slide!(slide) when is_integer(slide) and slide > 0, do: :ok
+
+  defp validate_card_slide!(slide) do
+    raise ArgumentError, ":card_slide takes a positive integer, not #{inspect(slide)}"
+  end
+
+  defp validate_size!(nil), do: :ok
+
+  defp validate_size!({width, height} = size) do
+    limits = Expresso.CommandLine.size_limits()
+
+    if is_integer(width) and is_integer(height) and width in limits and height in limits do
+      :ok
+    else
+      invalid_size!(size)
+    end
+  end
+
+  defp validate_size!(size), do: invalid_size!(size)
+
+  defp invalid_size!(size) do
+    limits = Expresso.CommandLine.size_limits()
+
+    raise ArgumentError,
+          ":size takes nil or a tuple {width, height} of integers from #{limits.first} " <>
+            "to #{limits.last}, not #{inspect(size)}"
   end
 
   defp write_html!(deck, output) do
