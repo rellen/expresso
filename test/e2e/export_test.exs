@@ -241,6 +241,23 @@ defmodule Expresso.E2E.ExportTest do
   LargeImageDeck
   """
 
+  describe "Expresso.write!/2" do
+    test "writes the HTML and the PDF, and prints the line of the export",
+         %{tmp_dir: dir} = context do
+      {:ok, deck} = Expresso.load_file(context.input)
+      output = Path.join(dir, "deck.html")
+
+      printed =
+        capture_io(fn ->
+          assert Expresso.write!(deck, output: output, pdf: context.pdf) == output
+        end)
+
+      assert printed == "Wrote #{context.pdf}: 3 pages.\n"
+      assert "<!DOCTYPE html>" <> _html = File.read!(output)
+      assert context.pdf |> File.read!() |> Export.pages() == 3
+    end
+  end
+
   describe "--pdf-pages handout with a large image" do
     test "each page holds the whole image of its step", %{tmp_dir: dir} = context do
       input = Path.join(dir, "large.exs")

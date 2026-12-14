@@ -132,3 +132,10 @@ The export looks for the browser as `--check=layout` does, in this sequence:
 
 See [The check option](check-option.md). The headless shell of Playwright starts
 quickly, and it gives each size.
+
+## From a script
+
+`Expresso.write!/2` takes each option of this page as a keyword, such as
+`pdf: "deck.pdf"` or `pdf_pages: :handout`. The name of the keyword is the name of the
+option with `_` in place of `-`. The documentation of `Expresso.write!/2` gives each
+keyword.

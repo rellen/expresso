@@ -236,6 +236,85 @@ defmodule ExpressoTest do
         Expresso.write!(DslDeck, outptu: "talk.html")
       end
     end
+
+    test "with :check, prints the report and returns the path", %{tmp_dir: tmp_dir} do
+      output = Path.join(tmp_dir, "talk.html")
+      deck = Builder.deck([Builder.slide("one", heading: "Hello", elements: [])], name: "Good")
+
+      {result, printed} =
+        ExUnit.CaptureIO.with_io(fn -> Expresso.write!(deck, output: output, check: :basic) end)
+
+      assert result == output
+      assert printed =~ "Check of #{output}: 1 slide\n"
+      assert String.ends_with?(printed, "\nNo problems.\n")
+      assert "<!DOCTYPE html>" <> _html = File.read!(output)
+    end
+
+    test "with :check, raises a RuntimeError when the report has a problem", %{
+      tmp_dir: tmp_dir
+    } do
+      output = Path.join(tmp_dir, "pale.html")
+      colors = Map.merge(Expresso.Palette.Builtin.fetch!(:default).colors, %{base03: "#dddddd"})
+
+      # Builder.deck/2 writes a warning to stderr for each color that fails.
+      printed =
+        ExUnit.CaptureIO.capture_io(fn ->
+          ExUnit.CaptureIO.capture_io(:stderr, fn ->
+            deck =
+              Builder.deck([Builder.slide("one", heading: "Pale", elements: [])],
+                name: "Pale",
+                theme: [colors: colors]
+              )
+
+            assert_raise RuntimeError, ~r/The check of .*pale\.html found problems/, fn ->
+              Expresso.write!(deck, output: output, check: :basic)
+            end
+          end)
+        end)
+
+      assert printed =~ "\nProblems:\n  - Theme: the theme gives "
+      assert File.exists?(output)
+    end
+
+    test "with :pdf, raises the error of the browser before it writes a file", %{
+      tmp_dir: tmp_dir
+    } do
+      output = Path.join(tmp_dir, "talk.html")
+      pdf = Path.join(tmp_dir, "talk.pdf")
+      previous = System.get_env("EXPRESSO_CHROMIUM")
+      System.put_env("EXPRESSO_CHROMIUM", Path.join(tmp_dir, "none"))
+
+      try do
+        assert_raise RuntimeError, ~r/EXPRESSO_CHROMIUM gives/, fn ->
+          Expresso.write!(DslDeck, output: output, pdf: pdf)
+        end
+
+        refute File.exists?(output)
+        refute File.exists?(pdf)
+      after
+        if previous,
+          do: System.put_env("EXPRESSO_CHROMIUM", previous),
+          else: System.delete_env("EXPRESSO_CHROMIUM")
+      end
+    end
+
+    test "raises an ArgumentError for :check with :pdf", %{tmp_dir: tmp_dir} do
+      output = Path.join(tmp_dir, "talk.html")
+
+      assert_raise ArgumentError, ~r/:check does not go with :pdf, :png or :card/, fn ->
+        Expresso.write!(DslDeck, output: output, check: :basic, pdf: "talk.pdf")
+      end
+
+      refute File.exists?(output)
+    end
+
+    test "raises an ArgumentError for a value that is not a choice", %{tmp_dir: tmp_dir} do
+      output = Path.join(tmp_dir, "talk.html")
+
+      assert_raise ArgumentError,
+                   ~r/:pdf_pages takes one of \[:slides, :handout\], not :poster/,
+                   fn -> Expresso.write!(DslDeck, output: output, pdf_pages: :poster) end
+    end
   end
 
   defp deck_source(module) do

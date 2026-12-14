@@ -247,6 +247,12 @@ Problems:
 | 0 | The report has no problem. A note does not change the status. |
 | 1 | The report has a problem, or the check stopped for an error. An error goes to the standard error, and the standard output then holds no report. |
 
+## From a script
+
+`Expresso.write!/2` takes the level as the keyword `check`, such as `check: :layout`.
+It prints the report, and it raises an error when the report has a problem. It takes
+one size, as the keyword `size`, such as `size: {1280, 720}`.
+
 ## Time
 
 `--check` takes the time of a render. `--check=layout` and `--check=a11y` add the start of
