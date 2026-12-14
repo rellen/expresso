@@ -4,7 +4,7 @@ This page tells you how to get the versions of the tools that the checks need.
 
 The versions are in `.tool-versions`: Elixir 1.20.5, Erlang/OTP 29.1, Node 24.20.0 and
 Zig 0.16.0. Zigler needs Zig to compile the GIF encoder of `tools/` in dev and in test,
-so `mix compile` and `mix test` need it. Burrito needs Zig for the binary.
+so `mix compile` and `mix test` need it.
 
 Four places give a toolchain, and each place gives these versions:
 
@@ -18,7 +18,7 @@ change the other three.
 
 ## On your machine
 
-Use the Nix shell. It gives each tool, and it gives Zig for Zigler and for Burrito.
+Use the Nix shell. It gives each tool, and it gives Zig for Zigler.
 
 ```sh
 nix develop      # or: direnv allow, after you copy .envrc.example to .envrc
@@ -38,17 +38,14 @@ channel gives 1.20.5, remove the override and move the pin.
 Hydra built the channel release, so `cache.nixos.org` gives each tool of the shell. The
 exceptions are Elixir, because of the override, and `elixir-ls`, because `shell.nix` builds
 it with that Elixir. On 2026-09-27,
-`nix develop` on Linux built the shell. The shell made the binary with Burrito, and the
-release tests passed.
+`nix develop` on Linux built the shell.
 
 To move the pin, do these steps:
 
 1. Find a release of `nixpkgs-unstable` that gives the versions of `.tool-versions`.
    https://nix-releases.s3.amazonaws.com/?delimiter=/&prefix=nixpkgs/ lists each release,
    and the name of a release ends with the first 12 characters of its commit.
-2. Make sure that Burrito has an ERTS for its OTP version. [The release tests](release.md#release-tests) gives
-   the reason.
-3. Put the commit in `flake.nix`, and run `nix flake lock`.
+2. Put the commit in `flake.nix`, and run `nix flake lock`.
 
 ## In a Claude Code session on the web
 
@@ -83,11 +80,6 @@ packages are older. The apt package of Erlang gives OTP 25, the apt package of E
   writes an escape sequence in place of a character such as a check mark.
 - An archive of Hex or of rebar from a different OTP release does not load. Therefore the
   hook writes each archive again with `--force`.
-
-Burrito needs Zig and `xz`. The container gives `xz`, and the hook gives Zig. Without Zig,
-`mix release expresso_cli_app` gives the error "You MUST have `zig` and `xz` installed to
-use Burrito". The Zig build takes approximately 400 MB of disk. [The release tests](release.md#release-tests)
-gives the commands that make the binary and test it.
 
 To run the hook again by hand:
 
