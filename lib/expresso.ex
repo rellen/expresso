@@ -133,8 +133,12 @@ defmodule Expresso do
   With `:pdf`, `:png` or `:card`, the function also exports the deck, as
   `mix expresso --pdf` does, and it prints a line for each export. With `:check`,
   the function checks the deck, as `mix expresso --check` does, and it prints the
-  report. `:check` does not go with an option of the export. The function does not
+  report. `:check` does not go with `:pdf`, `:png` or `:card`. The function does not
   run the script again, so a script can call it with each option.
+
+  A relative path in `:output`, `:pdf`, `:png` or `:card` goes from the current directory.
+  The default HTML file goes next to the `.exs` file. In a script, use
+  `Path.join(__DIR__, "deck.pdf")` to put a file next to the script.
 
   The function raises an `ArgumentError` for a bad option. It raises a
   `RuntimeError` when it cannot write a file, when an export fails, or when the

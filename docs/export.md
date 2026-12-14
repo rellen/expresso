@@ -128,7 +128,7 @@ error.
 `docs/reference/export-options.md` gives the options, and `docs/how-to/export-a-deck.md`
 gives the steps.
 
-A later change adds `Expresso.Export.export_deck/4`, which exports a deck that the
+A later change added `Expresso.Export.export_deck/4`, which exports a deck that the
 caller already has. `Expresso.write!/2` calls it, so a script for `Mix.install/2` can
 write its PDF, its PNG files and its card with no command line.
 

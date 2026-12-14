@@ -227,9 +227,8 @@ in a page of 1920 × 1080. The page runs `?check=a11y`. Then the session opens t
 presses the key of the next step at each step, and opens and closes each view with its key.
 A script that runs before the script of the page keeps each error and each `console.error`.
 
-`Expresso.Check.check_deck/4` does steps 1, 3, 4 and 5 for a deck that the caller
-already has. It writes the document to its output path in step 2, and it does not load
-a deck.
+`Expresso.Check.check_deck/4` does each step for a deck that the caller already has. In
+step 2, it renders that deck and does not load a deck.
 
 These are the reasons for its design:
 
