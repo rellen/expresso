@@ -152,8 +152,33 @@ defmodule ExpressoTest do
       assert message =~ "must return an Expresso.Deck struct"
     end
 
-    test "gives an error for a different term" do
-      assert {:error, _message} = Expresso.to_deck(:not_a_deck)
+    test "returns an error for a value that is not a module or a deck" do
+      assert {:error, message} = Expresso.to_deck(42)
+      assert message =~ "must return an Expresso.Deck struct"
+    end
+  end
+
+  describe "to_deck!/1" do
+    test "accepts a deck" do
+      deck = Builder.deck([], name: "a deck")
+
+      assert Expresso.to_deck!(deck) == deck
+    end
+
+    test "accepts a module that uses the DSL" do
+      assert %Expresso.Deck{name: "dsl deck"} = Expresso.to_deck!(DslDeck)
+    end
+
+    test "accepts the tuple of a defmodule expression" do
+      value = {:module, DslDeck, <<>>, nil}
+
+      assert %Expresso.Deck{name: "dsl deck"} = Expresso.to_deck!(value)
+    end
+
+    test "raises an ArgumentError for a module that does not use the DSL" do
+      assert_raise ArgumentError, ~r/must return an Expresso.Deck struct/, fn ->
+        Expresso.to_deck!(Enum)
+      end
     end
   end
 
