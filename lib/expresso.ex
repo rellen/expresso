@@ -118,6 +118,58 @@ defmodule Expresso do
   @spec to_deck!(term()) :: Expresso.Deck.t()
   def to_deck!(input), do: input |> to_deck() |> Shoddy.Result.unwrap!(& &1)
 
+  @doc """
+  Render a deck to an HTML file, and return the path of the file
+
+  `input` takes the same values as `to_deck/1`. A script that declares a deck can
+  call `write!(MyDeck)` as its last line, such as a script for `Mix.install/2`.
+
+  Without the `:output` option, the file goes next to the `.exs` file that
+  declares the module, with the extension `.html`. A deck struct, or a module
+  from a different source, such as IEx or a `.ex` file, needs the `:output`
+  option. A file of an element with `external true` goes into a directory next
+  to the HTML file, as with `mix expresso`. The function raises a `RuntimeError`
+  when it cannot write a file.
+
+  ## Options
+
+    * `:output` - the path of the HTML file.
+  """
+  @spec write!(term(), keyword()) :: Path.t()
+  def write!(input, options \\ []) do
+    options = Keyword.validate!(options, [:output])
+    deck = to_deck!(input)
+    output = options[:output] || default_output!(input)
+    directory = Expresso.MediaFiles.directory(output)
+
+    {html, files} =
+      Expresso.MediaFiles.collect(directory, fn -> Expresso.Deck.render(deck) end)
+
+    with :ok <- write_file(html, output),
+         :ok <- Expresso.MediaFiles.write(files, output) do
+      output
+    else
+      {:error, message} -> raise message
+    end
+  end
+
+  defp default_output!({:module, module, _binary, _result}), do: default_output!(module)
+
+  defp default_output!(module) when is_atom(module) do
+    source = to_string(module.module_info(:compile)[:source])
+
+    if Path.extname(source) == ".exs" and File.regular?(source) do
+      Path.rootname(source) <> ".html"
+    else
+      raise ArgumentError,
+            "#{inspect(module)} does not come from an .exs file. Give the :output option."
+    end
+  end
+
+  defp default_output!(%Expresso.Deck{}) do
+    raise ArgumentError, "A deck struct has no .exs file. Give the :output option."
+  end
+
   defp dsl_module?(module) do
     Code.ensure_loaded?(module) and function_exported?(module, :spark_is, 0) and
       module.spark_is() == __MODULE__
@@ -257,7 +309,9 @@ defmodule Expresso do
 
   defp output(rendered, "-"), do: output(rendered, nil)
 
-  defp output(rendered, output_path) do
+  defp output(rendered, output_path), do: write_file(rendered, output_path)
+
+  defp write_file(rendered, output_path) do
     case write_to_file(rendered, output_path) do
       :ok -> :ok
       {:error, reason} -> {:error, "Couldn't write output file: #{:file.format_error(reason)}"}

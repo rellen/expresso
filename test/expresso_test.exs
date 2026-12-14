@@ -182,6 +182,76 @@ defmodule ExpressoTest do
     end
   end
 
+  describe "write!/2" do
+    @describetag :tmp_dir
+
+    test "writes the HTML next to the .exs file of the module", %{tmp_dir: tmp_dir} do
+      script = Path.join(tmp_dir, "script_deck.exs")
+      File.write!(script, deck_source(ExpressoTest.ScriptDeck))
+      [{module, _binary}] = Code.compile_file(script)
+
+      output = Expresso.write!(module)
+
+      assert output == Path.join(tmp_dir, "script_deck.html")
+      assert File.read!(output) =~ "script deck"
+    end
+
+    test "writes the HTML to the path of the :output option", %{tmp_dir: tmp_dir} do
+      output = Path.join(tmp_dir, "talk.html")
+
+      assert Expresso.write!(DslDeck, output: output) == output
+      assert File.read!(output) =~ "dsl deck"
+    end
+
+    test "raises an ArgumentError for a module from an .ex file", %{tmp_dir: tmp_dir} do
+      source = Path.join(tmp_dir, "lib_deck.ex")
+      File.write!(source, deck_source(ExpressoTest.LibDeck))
+      [{module, _binary}] = Code.compile_file(source)
+
+      assert_raise ArgumentError, ~r/does not come from an .exs file/, fn ->
+        Expresso.write!(module)
+      end
+
+      refute File.exists?(Path.join(tmp_dir, "lib_deck.html"))
+    end
+
+    test "raises a RuntimeError when it cannot write the file", %{tmp_dir: tmp_dir} do
+      output = Path.join([tmp_dir, "missing", "talk.html"])
+
+      assert_raise RuntimeError, ~r/Couldn't write output file/, fn ->
+        Expresso.write!(DslDeck, output: output)
+      end
+    end
+
+    test "raises an ArgumentError for a deck struct with no :output option" do
+      deck = Builder.deck([], name: "a deck")
+
+      assert_raise ArgumentError, ~r/A deck struct has no .exs file/, fn ->
+        Expresso.write!(deck)
+      end
+    end
+
+    test "raises an ArgumentError for an unknown option" do
+      assert_raise ArgumentError, ~r/unknown keys \[:outptu\]/, fn ->
+        Expresso.write!(DslDeck, outptu: "talk.html")
+      end
+    end
+  end
+
+  defp deck_source(module) do
+    """
+    defmodule #{inspect(module)} do
+      use Expresso
+
+      name "#{module |> Module.split() |> List.last() |> Macro.underscore() |> String.replace("_", " ")}"
+
+      slide do
+        heading "Hello"
+      end
+    end
+    """
+  end
+
   describe "render/1 for a deck from the DSL" do
     setup do
       html = DslDeck |> Expresso.parse() |> Expresso.Deck.render()
