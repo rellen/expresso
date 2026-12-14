@@ -16,7 +16,8 @@ The task renders each example deck to an HTML file, and `Expresso.Recorder` reco
 Two example decks draw a graph, so the task needs Graphviz and D2. `graph-tools.md` tells
 how to install them.
 `Expresso.Gif` then encodes the frames as a GIF. The task and the two modules are in
-`tools/`, so only dev and test compile them. The list of the examples is in `Mix.Tasks.Expresso.Gifs`. An example has:
+`tools/`, so only dev and test compile them. The list of the examples is in
+`Mix.Tasks.Expresso.Gifs`. An example has:
 
 - a name, which gives the name of the file;
 - a deck file;

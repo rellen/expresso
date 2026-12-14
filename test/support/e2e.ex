@@ -27,9 +27,9 @@ defmodule Expresso.E2E do
   @timeout 10_000
 
   # The time in milliseconds for the start of Playwright and of Chromium in
-  # `setup_all`. `mix check` runs the browser tests while the release and the
-  # dependency test compile, and in one run Chromium did not end its start in
-  # 10 seconds. A start usually takes less than 1 second, so this time limits
+  # `setup_all`. `mix check` runs the browser tests while the other tools
+  # of `mix check` run, and in one run Chromium did not end its start in 10
+  # seconds. A start usually takes less than 1 second, so this time limits
   # only a start that hangs.
   @start 60_000
 

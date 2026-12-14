@@ -122,8 +122,8 @@ error tuple. The standard output then holds no text. A failed write of the outpu
 also an error.
 
 The function also has a clause for `nil`, which writes the usage text of the mix task to
-the standard error and returns an error tuple. The two commands never call the function
-with `nil`: "Two commands" below tells what they do for a command with no argument.
+the standard error and returns an error tuple. `Mix.Tasks.Expresso` never calls the
+function with `nil`: "Command line" below tells what it does for a command with no argument.
 
 `Expresso.to_deck/1` accepts three values:
 
@@ -158,7 +158,7 @@ Step 5 is necessary because Floki drops a doctype node. Therefore the renderer c
 write the doctype, and the deck function adds it after step 4. Without the doctype a
 browser uses the quirks mode, and the layout is not correct.
 
-### Two commands
+### Command line
 
 `Mix.Tasks.Expresso` runs the command line of `mix expresso`. It calls
 `Expresso.CommandLine.run/3` with the name of the command and its help text. `run/3` reads

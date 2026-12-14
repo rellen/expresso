@@ -155,8 +155,9 @@ An example is `The script: TypeError: x is undefined`.
 
 ### Install the tools
 
-`mix expresso --install-check-tools` installs the tools of the browser levels. It needs `node` and
-`npm` on the `PATH`, and it takes no other argument. It runs these commands, in sequence:
+`mix expresso --install-check-tools` installs the tools of the browser levels. It needs
+`node` and `npm` on the `PATH`, and it takes no other argument. It runs these commands, in
+sequence:
 
 1. `npm install --prefix <directory> playwright axe-core`, with the directory of
    `EXPRESSO_TOOLS`. `Expresso.Check.Tools.packages/0` returns the version of each package.

@@ -86,15 +86,15 @@ print. The speaker view shows them. See [The deck options](deck-options.md).
 [MDEx](https://hexdocs.pm/mdex) makes the HTML of the notes. It is a dependency of
 Expresso, and `mix expresso` in your project uses it with no step from you.
 
-A release with no MDEx shows the text of each note as you wrote it, with its line breaks.
+A release of your own that holds Expresso has no MDEx, because Expresso takes MDEx with
+`runtime: false`. It shows the text of each note as you wrote it, with its line breaks.
 `--check` then gives this note:
 
 ```
 The notes of the speaker show as plain text, because MDEx is not available.
 ```
 
-A release of your own that holds Expresso is the same. Add `{:mdex, "~> 0.14"}` to the
-dependencies of that release to get the Markdown.
+Add `{:mdex, "~> 0.14"}` to the dependencies of that release to get the Markdown.
 
 ## Accessibility
 

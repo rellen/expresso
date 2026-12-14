@@ -35,8 +35,8 @@ workflow.
 `mix check` also runs the browser tests, the tests of the graph tools and the dependency
 test. The tests of the graph tools need Graphviz, D2 and Node, see `graph-tools.md`.
 Therefore `mix check` needs Node, the Chromium of Playwright and Zig. It also runs the five
-`npm` commands, so it needs `npm install` first. The hook runs `npm install` in a remote session. `mix hex.audit`
-and `npm run audit` need the network.
+`npm` commands, so it needs `npm install` first. The hook runs `npm install` in a remote
+session. `mix hex.audit` and `npm run audit` need the network.
 
 The browser tests start after the unit tests. The dependency test
 starts after the browser tests. `.check.exs` gives `retry: false`, so each run
