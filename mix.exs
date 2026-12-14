@@ -172,7 +172,9 @@ defmodule Expresso.MixProject do
   def application do
     [
       # `inets` gives `:httpd`, the web server of the watch mode.
-      extra_applications: [:logger, :inets]
+      # `Expresso.MediaFiles`, `Expresso.Element.Diagram.Cache` and
+      # `Expresso.Watch.Files` call `:crypto.hash`.
+      extra_applications: [:logger, :inets, :crypto]
     ]
   end
 
