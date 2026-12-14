@@ -248,8 +248,8 @@ defmodule Expresso.Steps do
   @spec json(Deck.t()) :: String.t()
   def json(deck) do
     # The keys are strings and not atoms. The order of the atom keys of a small
-    # map comes from the order in which the VM made the atoms, and the binary
-    # of Burrito makes them in a different order. A map with string keys keeps
+    # map comes from the order in which the VM made the atoms, and a different VM
+    # can make them in a different order. A map with string keys keeps
     # them in alphabetical order.
     %{
       "steps" => Enum.map(entries(deck), &Record.write(:written_entry, &1)),

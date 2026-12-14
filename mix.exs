@@ -10,7 +10,6 @@ defmodule Expresso.MixProject do
       compilers: [:presenter] ++ Mix.compilers(),
       elixirc_paths: elixirc_paths(Mix.env()),
       deps: deps(),
-      releases: releases(),
       aliases: aliases(),
       elixirc_options: elixirc_options(Mix.env()),
       dialyzer: [plt_core_path: "_build/#{Mix.env()}", plt_add_apps: [:mix, :mdex]],
@@ -173,36 +172,7 @@ defmodule Expresso.MixProject do
   def application do
     [
       # `inets` gives `:httpd`, the web server of the watch mode.
-      extra_applications: [:logger, :inets],
-      mod: {Expresso.BurritoEntryPoint, []}
-    ]
-  end
-
-  # Zigler writes the library of each NIF in `tools/` to `priv/lib`, and the
-  # release copies `priv`. The binary does not use these libraries, so this step
-  # removes them before Burrito wraps the release.
-  defp drop_tool_libraries(release) do
-    release.path
-    |> Path.join("lib/expresso-*/priv/lib")
-    |> Path.wildcard()
-    |> Enum.each(&File.rm_rf!/1)
-
-    release
-  end
-
-  def releases do
-    [
-      expresso_cli_app: [
-        steps: [:assemble, &drop_tool_libraries/1, &Burrito.wrap/1],
-        burrito: [
-          targets: [
-            macos_x86: [os: :darwin, cpu: :x86_64],
-            macos_arm: [os: :darwin, cpu: :aarch64],
-            linux_x86: [os: :linux, cpu: :x86_64],
-            linux_arm: [os: :linux, cpu: :aarch64]
-          ]
-        ]
-      ]
+      extra_applications: [:logger, :inets]
     ]
   end
 
@@ -215,7 +185,6 @@ defmodule Expresso.MixProject do
       {:phoenix_html, "~> 4.3"},
       {:temple, "~> 0.14"},
       {:mdex, "~> 0.14", runtime: false},
-      {:burrito, "~> 1.6"},
       {:esbuild, "~> 0.10", runtime: false},
       {:eqrcode, "~> 0.2"},
       {:makeup, "~> 1.2"},
