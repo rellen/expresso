@@ -333,6 +333,21 @@ function covered(element: Element, slide: Element): boolean {
   return false;
 }
 
+// The size of one user unit of the view box of an SVG element, in CSS pixels
+// of the slide. The font size of an SVG text is in user units. A scale of the
+// slide itself does not count, as it does not count for the font size of an
+// HTML text. The function returns 1 for an element with no known scale.
+function userScale(element: Element, slide: Element): number {
+  const matrix = (element as SVGGraphicsElement).getScreenCTM?.();
+  const width = (slide as HTMLElement).offsetWidth;
+  if (!matrix || !width) {
+    return 1;
+  }
+  const unit = Math.sqrt(Math.abs(matrix.a * matrix.d - matrix.b * matrix.c));
+  const zoom = slide.getBoundingClientRect().width / width;
+  return unit / zoom || 1;
+}
+
 // The name of an element for the report: the name that the layout check
 // gives, or the start of its text for a part of a template, such as a
 // heading.
@@ -391,12 +406,20 @@ export function measure(slide: Element): string[] {
       continue;
     }
     const style = getComputedStyle(element);
-    const color = resolveColor(style.color, probe);
+    // SVG text paints with `fill`, and not with `color`.
+    const svg = element instanceof SVGElement;
+    if (svg && (style.fill === "none" || style.fill.startsWith("url("))) {
+      continue;
+    }
+    const color = resolveColor(svg ? style.fill : style.color, probe);
+    if (color !== null && svg) {
+      color.alpha *= alpha(style.fillOpacity);
+    }
     if (color !== null && color.alpha === 0) {
       continue;
     }
     const least = minimum(
-      Number.parseFloat(style.fontSize),
+      Number.parseFloat(style.fontSize) * (svg ? userScale(element, slide) : 1),
       Number(style.fontWeight),
     );
     range.selectNodeContents(node);

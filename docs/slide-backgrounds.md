@@ -55,7 +55,10 @@ Each decision is settled.
    an image or on a gradient. The page draws the layers of the background on a canvas, as
    the style sheet shows them, and it compares the color of each text with the pixels
    behind it. The result is a finding with the rule `background-contrast`, in the form of
-   a finding of axe-core.
+   a finding of axe-core. An SVG text, such as the text of a chart, paints with `fill` and
+   not with `color`. The page then reads `fill` and `fill-opacity`, and it skips a `fill`
+   of `none` or `url(...)`. It also converts the font size from user units of the view box
+   to pixels before it picks the minimum.
 8. **The measure uses the lowest contrast of a small canvas.** The canvas is not more than
    480 pixels wide. One pixel is then the mean of a small area, so one bright point of a
    photo does not fail a text, and a text on a bright half of a photo fails.

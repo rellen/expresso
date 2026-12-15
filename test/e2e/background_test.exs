@@ -190,7 +190,10 @@ defmodule Expresso.E2E.BackgroundCheckTest do
   # has a text with a background of its own on the dark image. Slide 8 has a
   # translucent text on the light image, and slide 9 has a transparent text
   # on the dark image. Slide 10 has a pale text in `oklch()` on the light
-  # image, which the computed style keeps.
+  # image, which the computed style keeps. Slide 11 has a chart on the dark
+  # image, with white `color` and dark `fill` for its text. Slide 12 has a
+  # chart on the same image, with black `color` and white `fill`. SVG text
+  # paints with `fill`, so slide 11 fails and slide 12 passes.
   @deck """
   defmodule BackgroundCheckDeck do
     use Expresso
@@ -198,7 +201,9 @@ defmodule Expresso.E2E.BackgroundCheckTest do
     name "background check deck"
     root #{inspect(@fixtures)}
     css ".own { background: #ffffff; } .faint { color: rgba(0, 0, 0, 0.12); } " <>
-          ".clear { color: transparent; } .pale { color: oklch(0.97 0 0); }"
+          ".clear { color: transparent; } .pale { color: oklch(0.97 0 0); } " <>
+          ".ink { color: #ffffff; } .ink text { fill: #222222; } " <>
+          ".glow { color: #000000; } .glow text { fill: #ffffff; }"
 
     slide "dark" do
       background "dark.png"
@@ -273,6 +278,30 @@ defmodule Expresso.E2E.BackgroundCheckTest do
         text_area(text: "Pale", class: "pale")
       end
     end
+
+    slide "ink" do
+      background "dark.png"
+      sr_heading false
+
+      chart :bar do
+        title "Orders"
+        class "ink"
+        categories ["2024", "2025"]
+        series "Orders", [120, 180]
+      end
+    end
+
+    slide "glow" do
+      background "dark.png"
+      sr_heading false
+
+      chart :bar do
+        title "Orders"
+        class "glow"
+        categories ["2024", "2025"]
+        series "Orders", [120, 180]
+      end
+    end
   end
   """
 
@@ -310,7 +339,8 @@ defmodule Expresso.E2E.BackgroundCheckTest do
              {"Slide 4 “halves”, step 1", "the heading “On the two halves of a photo”"},
              {"Slide 6 “steps”, step 2", "the text area “At step 2”"},
              {"Slide 8 “faint”, step 1", "the text area “Faint”"},
-             {"Slide 10 “pale”, step 1", "the text area “Pale”"}
+             {"Slide 10 “pale”, step 1", "the text area “Pale”"},
+             {"Slide 11 “ink”, step 1", "the chart “05010015020020242025120180OrdersOrders20…”"}
            ]
 
     assert output =~
