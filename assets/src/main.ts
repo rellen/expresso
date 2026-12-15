@@ -531,6 +531,40 @@ function openSpeaker(): void {
   found.location.href = address.href;
 }
 
+// Tell if the browser loaded this document again from the same address.
+function reloaded(): boolean {
+  const entry = performance.getEntriesByType("navigation")[0] as
+    PerformanceNavigationTiming | undefined;
+  return entry?.type === "reload";
+}
+
+// After a reload of the present view, find the speaker view again. Without a
+// partner, the timed advance would move this window alone, and the speaker
+// view would not know it. `window.open` with no address returns the open
+// speaker view and does not load it again. A browser that blocks the call
+// gives null, and the next message of the speaker view makes the connection.
+// The call opens an empty window when no speaker view is open, so this
+// function closes that window. It asks only after a reload, because the first
+// load of a deck can have no speaker view. The speaker view answers the
+// request with its state, which holds the field `paused`.
+function reconnect(): void {
+  if (isSpeaker || !reloaded()) {
+    return;
+  }
+  const found = window.open("", "expresso-speaker");
+  if (found === null) {
+    return;
+  }
+  if (empty(found)) {
+    found.close();
+    return;
+  }
+  if (opened(found)) {
+    partner = found;
+    found.postMessage(request(), targetOrigin);
+  }
+}
+
 // Tell if a window shows no document yet. A browser refuses to read the
 // address of a document from another origin, such as from another file.
 function empty(other: Window): boolean {
@@ -613,6 +647,7 @@ loaded = true;
 if (isSpeaker && partner !== null && !partner.closed) {
   partner.postMessage(request(), targetOrigin);
 }
+reconnect();
 
 // `show` does nothing when the fragment gives no new step, so the video of the
 // first step needs its own call, and so do the images of a handout view.
@@ -1272,10 +1307,11 @@ function opened(source: Window | null): boolean {
 }
 
 // A message from the other window. A message from each other window, or from
-// a different origin, has no effect. After a reload, the present view has no
-// partner, and the next message of the speaker view makes the connection
-// again. The present view answers a request of the speaker view with its full
-// state and its own time. For a step with a time, it also sends the time that
+// a different origin, has no effect. After a reload, the present view
+// finds the speaker view again. If the browser blocked that search, the next
+// message of the speaker view makes the connection. The present view answers
+// a request of the speaker view with its full state and its own time. The
+// speaker view answers a request of the present view with its state. For a step with a time, it also sends the time that
 // the step used.
 window.addEventListener("message", (event: MessageEvent<unknown>) => {
   const source = event.source as Window | null;
@@ -1291,7 +1327,16 @@ window.addEventListener("message", (event: MessageEvent<unknown>) => {
     return;
   }
   if (isRequest(event.data)) {
-    if (!isSpeaker) {
+    if (isSpeaker) {
+      // The present view asks after its reload. The speaker view then has the
+      // state that the presenter saw last, such as a stopped clock.
+      const now = Date.now();
+      time = stamp(fresh(time, now), now);
+      partner.postMessage(
+        message(program, state, deck, time, scheme()),
+        targetOrigin,
+      );
+    } else {
       const own = fresh(time, Date.now());
       partner.postMessage(
         message(program, state, deck, own, scheme()),
