@@ -82,6 +82,7 @@ export type FakeWindow = {
   location: { href: string };
   postMessage: (data: unknown, origin: string) => void;
   focus: () => void;
+  close: () => void;
 };
 
 type Key = {
@@ -166,6 +167,9 @@ type Options = {
   // The windows with a name that are open at the load, such as a speaker
   // view before a reload of the present view.
   windows?: Record<string, FakeWindow>;
+  // True for a load that is a reload of the window, as the navigation entry
+  // of the browser tells it.
+  reload?: boolean;
   // True for a screen that asks for a dark scheme.
   dark?: boolean;
   // The commands of each link of the `goto` option, in the order of the
@@ -277,6 +281,9 @@ export function fakeWindow(opener: unknown = null): FakeWindow {
     },
     focus: () => {
       window.focused++;
+    },
+    close: () => {
+      window.closed = true;
     },
   };
   return window;
@@ -903,6 +910,13 @@ export function fakePage(
     },
   };
   global.window = fake;
+  if (options.reload === true) {
+    Object.defineProperty(globalThis, "performance", {
+      configurable: true,
+      writable: true,
+      value: { getEntriesByType: () => [{ type: "reload" }] },
+    });
+  }
   global.location = location;
   global.history = {
     replaceState: (_data: unknown, _unused: string, url: string) => {

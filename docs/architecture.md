@@ -2770,7 +2770,8 @@ The tables do not give these rules:
 - A second `s` shows the window of the speaker view again with `focus()`, and it opens no
   second window. It does not change the address of an open speaker view, because a new
   address loads the window again, and the timer then starts again at `0:00`. After a
-  reload of the present view, the present view has no partner. `s` then calls
+  reload of the present view, the present view finds the open speaker view at once. If a
+  browser blocked that search, the present view has no partner. `s` then calls
   `window.open` with no address, which returns the open speaker view and does not load
   it again. When the present view opened that window, the present view takes it as its
   partner and sends its position. Each other window, such as a new window at
@@ -3282,8 +3283,11 @@ gives a black screen to the audience, and `d` changes the code of the audience. 
 message also holds the variant of the theme that `t` chose. See "Two variants of a
 theme". A window accepts a message only from the other window. The present view
 gets the speaker view from `window.open`, and the speaker view gets the present view from
-`window.opener`. After a reload of the present view, the next message of the speaker view
-or the next `s` makes the connection again. The present view takes a window as its
+`window.opener`. After a reload of the present view, the present view calls `window.open`
+with no address, which returns the open speaker view, and it sends a request. The speaker
+view answers with its state, including the field `paused`. Thus the timed advance does
+not move the present view alone. A browser can block that call. The next message of the
+speaker view or the next `s` then makes the connection again. The present view takes a window as its
 partner only when the `opener` of that window is the present view. A frame of the
 document, such as the page of an embed, has no opener, so it cannot control the present
 view. `BroadcastChannel` is not
