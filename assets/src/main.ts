@@ -681,8 +681,10 @@ function check(): void {
         settleCounts();
         place();
       };
+      // The audit leaves the last step on the screen. Each check shows the
+      // current step again after it ends. A change of the step here, with the
+      // animations on, would start transitions that axe-core then reads.
       problems = audit(deck.steps, show);
-      apply(state, deck, program);
       report(problems);
       const axe = parameters.get("check") === "a11y" ? engine() : undefined;
       const findings =

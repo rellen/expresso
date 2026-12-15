@@ -421,4 +421,38 @@ defmodule Expresso.E2E.CheckTest do
     assert {status, output} == {0, output}
     assert String.ends_with?(output, "\nNo problems.\n")
   end
+
+  # A deck of one slide with two steps. The text keeps its full color at step
+  # 1, and it dims below the contrast limit at step 2. The check ends at the
+  # last step, so the current step is the slide of the last step.
+  @dimmed """
+  defmodule DimmedCheckDeck do
+    use Expresso
+
+    name "dimmed check deck"
+
+    slide "only" do
+      steps 2
+
+      callout :tip do
+        speed 5000
+        on 2, state: :dim
+        text_area(text: "Dim at step 2")
+      end
+    end
+  end
+  """
+
+  # Issue #659: the check restores the current step between the layout check
+  # and axe-core. With the animations on, that change started transitions, and
+  # axe-core read the colors in the middle of one. The report then named
+  # step 1 for a text that fails at step 2 only.
+  test "--check=a11y names the step where the text fails, and not an earlier step", %{
+    tmp_dir: dir
+  } do
+    {_status, output} = check(dir, @dimmed, :a11y)
+
+    refute output =~ "Slide 1 “only”, step 1: color-contrast"
+    assert output =~ "Slide 1 “only”, step 2: color-contrast"
+  end
 end
