@@ -25,7 +25,9 @@ defmodule Expresso.Export do
   window of 1200 × 630. `docs/export.md` gives the design.
 
   Each address has `?paused`, so the clock of a deck with the `advance`
-  option does not go to a different step before the picture.
+  option does not go to a different step before the picture. Each address
+  also has `?noembeds`, so the browser loads no page of an embed. The
+  fallback of the embed shows in its place.
 
   `eager/1` removes `loading="lazy"` from each copy for the browser.
   """
@@ -275,7 +277,7 @@ defmodule Expresso.Export do
       "--no-pdf-header-footer",
       "--virtual-time-budget=#{@budget}",
       "--print-to-pdf=#{file}",
-      "file://#{page}?paused"
+      "file://#{page}?paused&noembeds"
     ]
 
     with {:ok, _output} <- Browser.command(browser, args, directory, timeout: @timeout),
@@ -472,7 +474,7 @@ defmodule Expresso.Export do
       "--force-prefers-reduced-motion",
       "--virtual-time-budget=#{@budget}",
       "--screenshot=#{file}",
-      "file://#{page}?paused##{slide}.#{step}"
+      "file://#{page}?paused&noembeds##{slide}.#{step}"
     ]
 
     opts = [timeout: @timeout, profile: "profile-#{slide}-#{step}"]

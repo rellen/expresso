@@ -71,6 +71,25 @@ defmodule Expresso.E2E.EmbedTest do
     """)
   end
 
+  for parameter <- ["?check", "?noembeds"] do
+    test "#{parameter} in the address loads no page, so the fallback stays", %{
+      page: page,
+      tmp_dir: tmp_dir
+    } do
+      page = open(page, render(Deck, tmp_dir) <> unquote(parameter) <> "#1.1")
+
+      # Wait until the document loaded, then look at each frame.
+      wait_for(page, ~s|document.readyState === "complete"|)
+      press(page, "j")
+      wait_for(page, ~s|location.hash.startsWith("#2")|)
+
+      assert page |> frames() |> Enum.filter(&(&1["src"] || &1["srcdoc"])) == []
+
+      assert js(page, ~s|document.querySelector(".screen #slide-1 .embed-fallback").hidden|) ==
+               false
+    end
+  end
+
   test "the present view loads each page one time, when its slide shows", %{
     page: page,
     tmp_dir: tmp_dir

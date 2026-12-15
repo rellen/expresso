@@ -268,7 +268,8 @@ parameters:
 | `?all` | `deck.html?all` | The handout view with each step, as after `a`. |
 | `?paused` | `deck.html?paused` | The clock of the steps is stopped at the load, as after `a`. See [the advance option](advance-option.md). |
 | `?rehearse` | `deck.html?rehearse` | A rehearsal: the clock of the steps does not run. See [The time of each slide](#time-of-each-slide). |
-| `?check` | `deck.html?check` | The layout check. See [the layout check](layout-check.md). |
+| `?check` | `deck.html?check` | The layout check. It loads no page of an embed. See [the layout check](layout-check.md). |
+| `?noembeds` | `deck.html?noembeds` | The document loads no page of an embed, and the fallback of each embed shows. The export of the PDF and PNG files uses it. |
 
 A step that the slide does not have shows the nearest step of that slide. Thus an old link
 still opens the correct slide after the slide loses a step.

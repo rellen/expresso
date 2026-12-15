@@ -201,8 +201,9 @@ The check finds each tool before it renders the deck. A missing tool gives an er
 tells how to install it.
 
 The browser runs with `--no-sandbox`, as the browser of Playwright does. It opens only the
-copy of the document, in a temporary directory with its own profile. The directory has a
-random name, and the other users of the computer cannot read it. The check removes the
+copy of the document, in a temporary directory with its own profile. The copy loads no page of
+an embed, and the fallback of each embed shows. The directory has a random name, and the
+other users of the computer cannot read it. The check removes the
 directory after the run, and also when you stop the check with Ctrl-C.
 
 ## Report
