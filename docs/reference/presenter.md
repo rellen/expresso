@@ -264,7 +264,7 @@ parameters:
 | `#<slide>.<step>` | `deck.html#4.2` | Step 2 of slide 4. A reload shows the same step. The slide is the place of the slide in the deck, so a hidden slide counts. |
 | `#<slide>` | `deck.html#4` | The first step of slide 4. |
 | `?scheme=` | `deck.html?scheme=dark` | The `dark` or the `light` variant of a theme. See [Give a deck a light and a dark variant](../how-to/give-a-deck-two-variants.md). |
-| `?duration=` | `deck.html?duration=15` | The length of the talk in minutes. It replaces the `duration` option of the deck. |
+| `?duration=` | `deck.html?duration=15` | The length of the talk in minutes. It replaces the `duration` option of the deck. A value outside the range from 1/60 to 10000 has no effect. |
 | `?all` | `deck.html?all` | The handout view with each step, as after `a`. |
 | `?paused` | `deck.html?paused` | The clock of the steps is stopped at the load, as after `a`. See [the advance option](advance-option.md). |
 | `?rehearse` | `deck.html?rehearse` | A rehearsal: the clock of the steps does not run. See [The time of each slide](#time-of-each-slide). |
