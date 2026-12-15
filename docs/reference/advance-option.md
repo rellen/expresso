@@ -108,7 +108,7 @@ Press `a` to start the clock. The time of the step starts then.
 | --- | --- |
 | `mix expresso <input> --check=layout` and `--check=a11y` | The check shows each step itself, so the page has no clock. |
 | `mix expresso <input> --check=browser` | The check opens the document with `?paused`. |
-| `mix expresso <input> --pdf` and `--png` | The export opens the document with `?paused`. A picture of a step shows that step. |
+| `mix expresso <input> --pdf` and `--png` | The export opens the document with `?paused&noembeds`. A picture of a step shows that step. |
 | The handout view and paper | They show each step from step 1, as for each deck. |
 
 ## Custom property

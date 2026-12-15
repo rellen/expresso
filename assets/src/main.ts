@@ -470,10 +470,19 @@ function writeHash(): void {
 }
 
 // Load the pages of the current slide. The present view of this window shows
-// the slide, so the speaker view loads no page.
+// the slide, so the speaker view loads no page. The layout check and the
+// export of the PDF and the PNG files load no page, because the content of a
+// third-party page is not trusted and their browser has no operating system
+// sandbox. The fallback of each embed shows in its place.
+const noEmbeds = parameters.has("check") || parameters.has("noembeds");
 function embeds(): void {
   const entry = current(state, deck);
-  if (!isSpeaker && state.view === "present" && entry !== undefined) {
+  if (
+    !noEmbeds &&
+    !isSpeaker &&
+    state.view === "present" &&
+    entry !== undefined
+  ) {
     loadEmbeds(entry.slide);
   }
 }
