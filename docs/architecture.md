@@ -3241,7 +3241,7 @@ back to `0:00`, and the timer then starts at the next change of the step.
 
 The `duration` option of the deck gives the length of the talk in minutes. The list of the
 steps gives it in milliseconds, and `?duration=` in the address replaces it with a number
-of minutes. `talkLength` in `speaker.ts` reads the two values. The renderer writes a
+of minutes, from 1/60 to 10000. `talkLength` in `speaker.ts` reads the two values. The renderer writes a
 fourth element of the speaker view, `speaker-left`, and the speaker view writes the time
 left into it. `pace` gives its value of `data-pace`: `on`, `behind` or `over`. For a talk
 with no length, the element has no text, and the style sheet hides it.

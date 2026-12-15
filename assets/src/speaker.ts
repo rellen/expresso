@@ -19,17 +19,19 @@ export function clock(milliseconds: number): string {
 // The length of the talk in milliseconds, or null for a talk with no length.
 // The address parameter `?duration=` gives a number of minutes, and it
 // replaces `duration`, the length from the list of the steps. A parameter that
-// is not a positive number has no effect. A value such as `1e305` also has no
-// effect, because its length in milliseconds is not a finite number.
+// is not a number from one second to 10000 minutes has no effect. A value such
+// as `1e305` or `1e-300` is outside this range.
+const MIN_MINUTES = 1 / 60;
+const MAX_MINUTES = 10_000;
+
 export function talkLength(
   duration: number | null,
   parameter: string | null,
 ): number | null {
   const minutes =
     parameter === null || parameter === "" ? NaN : Number(parameter);
-  const length = minutes * 60_000;
-  if (Number.isFinite(length) && length > 0) {
-    return length;
+  if (minutes >= MIN_MINUTES && minutes <= MAX_MINUTES) {
+    return minutes * 60_000;
   }
   return duration;
 }
