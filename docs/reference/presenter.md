@@ -60,6 +60,11 @@ slide 12. The number shows in the top right corner until `Enter`. A modifier key
 key alone, such as `Shift` or `Caps Lock`, does not remove the number, and it does not close
 a black screen. Thus you can type each digit with `Shift`, as on a French keyboard.
 
+A letter key works with Caps Lock on and with `Shift`. It also works on a keyboard layout of
+another script, such as Cyrillic or Greek: the key at the place of `B` then gives the same
+result as `b`. A Latin layout with another arrangement, such as Dvorak, keeps the letters that it
+sends.
+
 A slide with `hidden true` is not a part of the talk. The keys above skip it, and the
 numbers count only the slides of the talk. The overview, the menu and a link go to it. See
 [the hidden option](hidden-option.md).

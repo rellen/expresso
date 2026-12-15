@@ -32,7 +32,7 @@ import type { State } from "./state.ts";
 // A key, a click or a swipe. A click holds the commands of the element under
 // the click, such as a page of the overview, or `null`.
 export type Event =
-  | Readonly<{ kind: "key"; key: string }>
+  | Readonly<{ kind: "key"; key: string; code?: string }>
   | Readonly<{
       kind: "click";
       region: Region;
@@ -65,13 +65,41 @@ export function helpMode(program: Program, state: State): string | undefined {
   return modeOf(program, { ...state, blank: false, help: false })?.name;
 }
 
+// The commands of a key in a mode, or `undefined`. The lookup tries these
+// names in order:
+//
+// 1. The value of `KeyboardEvent.key`, as it is.
+// 2. The same value in lower case, when it is one character. Caps Lock and the
+//    Shift key give an upper-case letter.
+// 3. The Latin letter of `KeyboardEvent.code`, such as `b` for `KeyB`, when
+//    the value of the key is not a Latin letter. A Cyrillic layout gives such
+//    a value. A Latin layout with another arrangement, such as Dvorak, does
+//    not use this step.
+function keyed(
+  mode: Mode,
+  key: string,
+  code: string | undefined,
+): readonly Command[] | undefined {
+  const found = mode.keys.get(key);
+  if (found !== undefined || Array.from(key).length !== 1) {
+    return found;
+  }
+  const lower = key.toLowerCase();
+  const folded = mode.keys.get(lower);
+  if (folded !== undefined || /^[a-z]$/.test(lower)) {
+    return folded;
+  }
+  const letter = /^Key([A-Z])$/.exec(code ?? "")?.[1];
+  return letter === undefined ? undefined : mode.keys.get(letter.toLowerCase());
+}
+
 function commandsOf(mode: Mode, event: Event): readonly Command[] {
   if (mode.any !== null) {
     return mode.any;
   }
   switch (event.kind) {
     case "key":
-      return mode.keys.get(event.key) ?? mode.other ?? [];
+      return keyed(mode, event.key, event.code) ?? mode.other ?? [];
     case "click":
       if (mode.element !== null && event.element !== null) {
         return [...mode.element, ...event.element];

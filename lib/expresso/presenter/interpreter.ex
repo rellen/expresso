@@ -32,12 +32,15 @@ defmodule Expresso.Presenter.Interpreter do
   An event
 
   A click can hold the commands of the element under it, such as a page of the
-  overview. A message holds the slide and the step of the other window, and
-  its fields of the option `sync`, such as the black screen. The script
-  already made sure of their types.
+  overview. A key can hold the value of `KeyboardEvent.code` as a third element.
+  The interpreter then finds the binding of a letter key in upper case, and of a
+  letter key on a layout of another script. A message holds the slide and the
+  step of the other window, and its fields of the option `sync`, such as the
+  black screen. The script already made sure of their types.
   """
   @type event ::
           {:key, String.t()}
+          | {:key, String.t(), String.t()}
           | {:click, :left_third | :right}
           | {:click, :left_third | :right, [term()] | nil}
           | {:swipe, :left | :right}
@@ -191,7 +194,8 @@ defmodule Expresso.Presenter.Interpreter do
     do: Enum.all?(condition, fn {key, value} -> state[key] == value end)
 
   defp commands(%{any: any}, _event) when is_list(any), do: any
-  defp commands(mode, {:key, key}), do: Map.get(mode.keys, key) || mode.other || []
+  defp commands(mode, {:key, key}), do: commands(mode, {:key, key, nil})
+  defp commands(mode, {:key, key, code}), do: keyed(mode, key, code) || mode.other || []
 
   defp commands(%{element: each}, {:click, _region, element})
        when is_list(each) and is_list(element),
@@ -199,6 +203,24 @@ defmodule Expresso.Presenter.Interpreter do
 
   defp commands(mode, {:click, region, _element}), do: Map.get(mode.click, region, [])
   defp commands(mode, {:swipe, direction}), do: Map.get(mode.swipe, direction, [])
+
+  # The commands of a key in a mode, or nil. The lookup tries the value of
+  # `KeyboardEvent.key`, as it is. Then it tries the same value in lower case,
+  # when it is one character. Last, when the value is not a Latin letter, it
+  # tries the Latin letter of `KeyboardEvent.code`, such as "b" for "KeyB".
+  defp keyed(mode, key, code) do
+    with nil <- Map.get(mode.keys, key),
+         1 <- String.length(key),
+         lower = String.downcase(key),
+         nil <- Map.get(mode.keys, lower),
+         false <- lower =~ ~r/^[a-z]$/,
+         [_, letter] <- Regex.run(~r/^Key([A-Z])$/, code || "") do
+      Map.get(mode.keys, String.downcase(letter))
+    else
+      found when is_list(found) -> found
+      _no -> nil
+    end
+  end
 
   defp apply_command(_program, _event, {:builtin, name}, {state, effects}),
     do: {state, effects ++ [name]}
@@ -218,6 +240,9 @@ defmodule Expresso.Presenter.Interpreter do
     do: %{state | selected: slide(program, state)}
 
   defp command(_program, {:key, key}, {:append, :digits}, state),
+    do: %{state | digits: state.digits <> key}
+
+  defp command(_program, {:key, key, _code}, {:append, :digits}, state),
     do: %{state | digits: state.digits <> key}
 
   defp command(program, _event, {:step, by}, state), do: step(program, state, by)

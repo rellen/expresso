@@ -159,3 +159,43 @@ test("the loop from the last step to the first step has the border of slide 1", 
     direction: "forward",
   });
 });
+
+test("an upper-case letter runs the commands of the lower-case letter", () => {
+  const { deck, program } = load("1,2");
+  const state = program.state;
+  const plain = run(program, deck, state, { kind: "key", key: "b" });
+
+  assert.notEqual(plain.state, state);
+  assert.deepEqual(run(program, deck, state, { kind: "key", key: "B" }), plain);
+});
+
+test("a letter of another script runs the commands of the letter of the key code", () => {
+  const { deck, program } = load("1,2");
+  const state = program.state;
+  const plain = run(program, deck, state, { kind: "key", key: "b" });
+
+  for (const key of ["и", "И"]) {
+    const input = { kind: "key", key, code: "KeyB" } as const;
+    assert.deepEqual(run(program, deck, state, input), plain);
+  }
+});
+
+test("the key code does not change a Latin letter or a key with no binding", () => {
+  const { deck, program } = load("1,2");
+  const state = program.state;
+  const unbound = run(program, deck, state, { kind: "key", key: "q" });
+
+  // A Dvorak layout sends `c` for the physical key `KeyJ`.
+  const dvorak = { kind: "key", key: "c", code: "KeyJ" } as const;
+  assert.deepEqual(
+    run(program, deck, state, dvorak),
+    run(program, deck, state, { kind: "key", key: "c" }),
+  );
+  const other = { kind: "key", key: "Ж", code: "Semicolon" } as const;
+  assert.deepEqual(run(program, deck, state, other), unbound);
+  const named = { kind: "key", key: "Tab", code: "KeyB" } as const;
+  assert.deepEqual(
+    run(program, deck, state, named),
+    run(program, deck, state, { kind: "key", key: "Tab" }),
+  );
+});

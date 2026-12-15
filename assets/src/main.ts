@@ -838,7 +838,7 @@ document.addEventListener("keydown", (event: KeyboardEvent) => {
   if (inside(MENU_BUTTON) && (event.key === "Enter" || event.key === " ")) {
     return;
   }
-  handle({ kind: "key", key: event.key }, event);
+  handle({ kind: "key", key: event.key, code: event.code }, event);
 });
 
 // The button of the menu, for a touch screen with no keyboard. The style
