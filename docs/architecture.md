@@ -1584,7 +1584,11 @@ for the user. It follows the design of the embed, with these differences:
 - **A step does not start it again.** The player calls `play()` only at the start of the
   slide, at the first step where the video shows, and after the player paused it for a
   cover or a step. A video that ended, or that the presenter paused with the controls,
-  stays paused until the next visit to its slide.
+  stays paused until the next visit to its slide. With `loop`, the
+  next step of the last step is the first step. A deck with one slide stays on its slide,
+  so `show` in `main.ts` tells the player about this wrap, and a video that ended plays
+  again in each round. A key for the previous step is not a wrap. A video that plays goes
+  on at a wrap.
 - **It has no sound.** A browser plays a video automatically only when it is muted. With
   `controls`, the video takes the clicks, and the presenter can turn the sound on.
 - **The captions are a `track`.** The `captions` option gives a WebVTT file, and the

@@ -441,7 +441,11 @@ function show(changed: State, local = true, at = Date.now()): void {
   if (document.readyState === "complete") {
     embeds();
   }
-  videos();
+  // With `loop`, the `next` of the last step is the first step. A key for the
+  // previous step does not make this move.
+  videos(
+    state.index < before.index && current(before, deck)?.next === state.index,
+  );
   images();
   if (isSpeaker && loaded && moved && started === null) {
     started = Date.now();
@@ -476,14 +480,15 @@ function embeds(): void {
 
 // Play the videos and the sounds of the current slide. Only the present view
 // of this window plays them, so the speaker view and the handout view show
-// the poster of a video and play no sound. `media.ts` gives the rules.
-function videos(): void {
+// the poster of a video and play no sound. `wrapped` is true for the move of
+// `loop` from the last step to the first step. `media.ts` gives the rules.
+function videos(wrapped = false): void {
   const entry = current(state, deck);
   const present = !isSpeaker && state.view === "present";
   const slide = present && entry !== undefined ? entry.slide : null;
   const covered = state.blank || state.menu || state.overview;
-  playVideos(slide, entry?.step ?? 1, covered);
-  playAudios(slide, entry?.step ?? 1, covered);
+  playVideos(slide, entry?.step ?? 1, covered, wrapped);
+  playAudios(slide, entry?.step ?? 1, covered, wrapped);
 }
 
 // The handout view shows each page, so it asks for the file of each image
@@ -624,7 +629,7 @@ images();
 // the browser received a large file, and the call above finds no list. The
 // video of the current step plays when the browser read the whole document.
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", videos, { once: true });
+  document.addEventListener("DOMContentLoaded", () => videos(), { once: true });
 }
 
 // The pages load after the document, so the slides show at once. A page that
