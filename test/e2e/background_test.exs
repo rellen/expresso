@@ -318,6 +318,34 @@ defmodule Expresso.E2E.BackgroundCheckTest do
                "its slide, or 3:1 for large text. Give the background option a higher dim: "
   end
 
+  # The css option gives `--accent` in `oklch()`, which the computed style
+  # keeps. The slide is dark, and its dark text is on a light color layer, so
+  # the text passes. The canvas must draw the color layer. Without it, the
+  # canvas shows the dark slide only, and the text fails.
+  @modern """
+  defmodule BackgroundModernDeck do
+    use Expresso
+
+    name "background modern deck"
+    css ":root { --background: #111111; --accent: oklch(0.98 0 0); } .dark { color: #222222; }"
+
+    slide "layer" do
+      background color: :accent
+      sr_heading false
+
+      text_box do
+        text_area(text: "Dark", class: "dark")
+      end
+    end
+  end
+  """
+
+  test "--check=a11y draws a color layer that is in a modern color space", %{tmp_dir: dir} do
+    {_status, output} = check(dir, @modern, :a11y)
+
+    refute output =~ "background-contrast"
+  end
+
   test "--check=layout does not measure the background", %{tmp_dir: dir} do
     {status, output} = check(dir, @deck, :layout)
 

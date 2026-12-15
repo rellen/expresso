@@ -11,6 +11,7 @@ import {
   parsePosition,
   placed,
   resolveColor,
+  solid,
 } from "../src/background.ts";
 import type { Probe } from "../src/background.ts";
 
@@ -122,6 +123,17 @@ test("resolveColor returns null for a color that the canvas refuses", () => {
   assert.equal(resolveColor("not a color", probe), null);
   assert.equal(probe.painted, 0);
   assert.equal(resolveColor("oklch(0.97 0 0)", null), null);
+});
+
+test("solid keeps a color in a modern color space that has an opacity", () => {
+  const probe = fakeProbe({
+    "oklch(0.98 0 0)": [250, 250, 250, 255],
+    "lab(98 0 0 / 0)": [0, 0, 0, 0],
+  });
+  assert.equal(solid("oklch(0.98 0 0)", probe), "oklch(0.98 0 0)");
+  assert.equal(solid("lab(98 0 0 / 0)", probe), null);
+  assert.equal(solid("rgb(1, 2, 3)", probe), "rgb(1, 2, 3)");
+  assert.equal(solid("rgba(0, 0, 0, 0)", probe), null);
 });
 
 test("placed gives the box of an image that covers its container", () => {
