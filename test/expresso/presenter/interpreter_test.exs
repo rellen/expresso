@@ -82,6 +82,29 @@ defmodule Expresso.Presenter.InterpreterTest do
     end
   end
 
+  describe "the letter keys" do
+    test "an upper-case letter runs the commands of the lower-case letter" do
+      assert key(at(2, 2), "B") == key(at(2, 2), "b")
+      assert key(at(2, 2), "B") == %{at(2, 2) | blank: true}
+      assert key(at(2, 2), "J") == at(2, 3)
+    end
+
+    test "a letter of another script runs the commands of the letter of the key code" do
+      for key <- ["и", "И"] do
+        assert run(@three, at(2, 2), {:key, key, "KeyB"}) == %{at(2, 2) | blank: true}, key
+      end
+
+      assert run(@three, at(2, 2), {:key, "о", "KeyJ"}) == at(2, 3)
+    end
+
+    test "the key code does not change a Latin letter or a key with no binding" do
+      state = at(2, 2)
+      assert run(@three, state, {:key, "c", "KeyJ"}) == run(@three, state, {:key, "c"})
+      assert run(@three, state, {:key, "Ж", "Semicolon"}) == state
+      assert run(@three, state, {:key, "Tab", "KeyB"}) == state
+    end
+  end
+
   describe "the views" do
     test "p changes to the handout view, and p again changes back" do
       handout = key(at(2, 2), "p")

@@ -85,7 +85,11 @@ export function apply(
   const [kind, first, second, third] = event;
   switch (kind) {
     case "key":
-      return run(program, deck, state, { kind: "key", key: first as string });
+      return run(program, deck, state, {
+        kind: "key",
+        key: first as string,
+        ...(second === undefined ? {} : { code: second as string }),
+      });
     case "click": {
       const input: Event = {
         kind: "click",

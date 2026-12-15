@@ -25,7 +25,7 @@ defmodule Expresso.Test.PresenterFixtures do
     * `"cases"` - random events on random decks, and the result of the Elixir
       interpreter after each event.
 
-  An event is one of these arrays: `["key", key]`, `["click", region,
+  An event is one of these arrays: `["key", key]`, `["key", key, code]`, `["click", region,
   commands]`, `["swipe", direction]`, `["hash", fragment]` and `["message",
   slide, step, fields]`. The fields of a message are an object with a value
   for each field of the option `sync`. The commands of a click are the
@@ -231,12 +231,29 @@ defmodule Expresso.Test.PresenterFixtures do
     }
   end
 
+  # A key event in the fixture file, and the same event for the Elixir
+  # interpreter. A letter key has two more variants: in upper case, and as a
+  # Cyrillic letter with the code of the key, as a Cyrillic layout sends it.
+  defp key_event(key, variant) when variant in [2, 3] and byte_size(key) == 1 do
+    if key =~ ~r/^[a-z]$/ do
+      case variant do
+        2 -> {["key", String.upcase(key)], {:key, String.upcase(key)}}
+        3 -> {["key", "я", "Key" <> String.upcase(key)], {:key, "я", "Key" <> String.upcase(key)}}
+      end
+    else
+      key_event(key, 0)
+    end
+  end
+
+  defp key_event(key, _variant), do: {["key", key], {:key, key}}
+
   # An event in the fixture file, and the same event for the Elixir interpreter.
   defp event(slides, r) do
     case uniform(20, r) do
       {n, r} when n <= 14 ->
         {key, r} = pick(@keys, r)
-        {{["key", key], {:key, key}}, r}
+        {variant, r} = uniform(4, r)
+        {key_event(key, variant), r}
 
       {15, r} ->
         {region, r} = pick([:right, :left_third], r)

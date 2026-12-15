@@ -69,6 +69,19 @@ function event(program: Program, deck: Deck) {
       weight: 1,
       arbitrary: fc.constantFrom(...UNBOUND).map((k) => ["key", k]),
     },
+    // A letter key with Caps Lock, and on a Cyrillic layout.
+    {
+      weight: 2,
+      arbitrary: fc
+        .constantFrom(...keys.filter((k) => /^[a-z]$/.test(k)))
+        .chain(
+          (k) =>
+            fc.constantFrom(
+              ["key", k.toUpperCase()],
+              ["key", "я", `Key${k.toUpperCase()}`],
+            ) as fc.Arbitrary<string[]>,
+        ),
+    },
     {
       weight: 1,
       arbitrary: fc

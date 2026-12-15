@@ -31,6 +31,9 @@ defmodule Expresso.Presenter.Definition do
   ## The events
 
     * `{:key, key}` - the value of `KeyboardEvent.key`, such as `"j"` or `" "`.
+      A binding of a letter key uses the letter in lower case. The key `"B"`, with
+      Caps Lock, and a letter of another script, such as `"и"` on the key `KeyB`, then
+      run it too.
     * `{:click, :left_third}` and `{:click, :right}` - a click or a tap.
     * `{:swipe, :left}` and `{:swipe, :right}` - a movement of one finger.
     * `:element` - a click on an element that holds commands.
