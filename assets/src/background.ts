@@ -238,21 +238,22 @@ export function lowest(
 }
 
 // A color of a computed style that the canvas can draw, or null for a color
-// with no opacity.
-function solid(text: string): string | null {
-  const color = parseColor(text);
+// with no opacity. A color in a modern color space, such as `oklch()`, has an
+// opacity when the probe paints it.
+export function solid(text: string, probe: Probe | null): string | null {
+  const color = resolveColor(text, probe);
   return color === null || color.alpha === 0 ? null : text;
 }
 
 // The first color under the background of the slide that has an opacity: the
 // color of the slide, of an element around it, or white.
-function base(slide: Element): string {
+function base(slide: Element, probe: Probe | null): string {
   for (
     let element: Element | null = slide;
     element !== null;
     element = element.parentElement
   ) {
-    const color = solid(getComputedStyle(element).backgroundColor);
+    const color = solid(getComputedStyle(element).backgroundColor, probe);
     if (color !== null) {
       return color;
     }
@@ -272,6 +273,7 @@ function draw(
   background: Element,
   width: number,
   height: number,
+  probe: Probe | null,
 ): void {
   for (const layer of Array.from(background.children)) {
     const style = getComputedStyle(layer);
@@ -304,7 +306,7 @@ function draw(
       context.fillRect(0, 0, width, height);
       continue;
     }
-    const color = solid(style.backgroundColor);
+    const color = solid(style.backgroundColor, probe);
     if (color !== null) {
       context.fillStyle = color;
       context.fillRect(0, 0, width, height);
@@ -316,7 +318,11 @@ function draw(
 // Tell if an element or an element around it, inside the slide, has a
 // background of its own. Such a text is not on the background of the slide,
 // and axe-core measures it.
-function covered(element: Element, slide: Element): boolean {
+function covered(
+  element: Element,
+  slide: Element,
+  probe: Probe | null,
+): boolean {
   for (
     let each: Element | null = element;
     each !== null && each !== slide;
@@ -324,7 +330,7 @@ function covered(element: Element, slide: Element): boolean {
   ) {
     const style = getComputedStyle(each);
     if (
-      solid(style.backgroundColor) !== null ||
+      solid(style.backgroundColor, probe) !== null ||
       style.backgroundImage !== "none"
     ) {
       return true;
@@ -364,13 +370,13 @@ export function measure(slide: Element): string[] {
   if (context === null) {
     return [];
   }
-  context.fillStyle = base(slide);
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  draw(context, background, canvas.width, canvas.height);
   const pixel = document.createElement("canvas");
   pixel.width = 1;
   pixel.height = 1;
   const probe = pixel.getContext("2d", { willReadFrequently: true });
+  context.fillStyle = base(slide, probe);
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  draw(context, background, canvas.width, canvas.height, probe);
 
   const names: string[] = [];
   const range = document.createRange();
@@ -386,7 +392,7 @@ export function measure(slide: Element): string[] {
         opacityProperty: true,
         visibilityProperty: true,
       }) === false ||
-      covered(element, slide)
+      covered(element, slide, probe)
     ) {
       continue;
     }
