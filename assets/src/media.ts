@@ -14,7 +14,8 @@
 // `audio.ts` make a player each.
 //
 // A player starts a medium only at the start of its slide, at the first step
-// where it shows, and after the player paused it. A medium that ended, or that
+// where it shows, and after the player paused it. The wrap of `loop` on a
+// deck with one slide is a new visit for a medium that is paused. A medium that ended, or that
 // the presenter paused with the controls, stays paused at a later step.
 
 // The part of a media element that this module uses. A test gives a fake.
@@ -59,11 +60,14 @@ function aborted(error: unknown): boolean {
 // present view, or null in the speaker view and in the handout view.
 // `covered` is true while a black screen, the menu or the overview covers the
 // slide: each medium then pauses, and it goes on from the same time after. A
-// move to another slide and back starts it again from the start.
+// move to another slide and back starts it again from the start. `wrapped` is
+// true for the wrap of `loop` from the last step to the first step: a medium
+// that is paused then starts again, also on the same slide.
 export type Player = (
   slide: number | null,
   step: number,
   covered: boolean,
+  wrapped?: boolean,
 ) => void;
 
 // Make the player of one kind of media: the id of its JSON element, such as
@@ -116,7 +120,7 @@ export function player(list: string, key: string): Player {
     return sources;
   }
 
-  return (slide, step, covered) => {
+  return (slide, step, covered, wrapped = false) => {
     const files = read();
     const section =
       files === null || slide === null || covered
@@ -126,6 +130,15 @@ export function player(list: string, key: string): Player {
     shown = slide;
     if (entered) {
       begun.clear();
+    } else if (wrapped && slide !== null && !covered) {
+      // The wrap of `loop` from the last step to the first step stays on the
+      // same slide in a deck with one slide. It is a new visit for each
+      // medium that is paused. A medium that plays goes on.
+      for (const medium of Array.from(begun)) {
+        if (medium.paused) {
+          begun.delete(medium);
+        }
+      }
     }
     const playing = new Set<Media>();
     if (files !== null && section !== null) {

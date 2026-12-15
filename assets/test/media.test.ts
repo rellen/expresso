@@ -99,3 +99,58 @@ test("a player keeps the answer for a complete document with no list", () => {
   play(1, 1, false);
   assert.equal(medium.src, "");
 });
+
+// With `loop`, the step after the last step is the first step. A deck with one
+// slide stays on the same slide, so the wrap must start a medium that ended.
+test("a player starts an ended medium again at the wrap of the loop", () => {
+  const medium = video();
+  page("complete", medium);
+  const elements = (globalThis as { document: { getElementById: unknown } })
+    .document;
+  const lookup = elements.getElementById as (id: string) => unknown;
+  (globalThis as { document?: unknown }).document = {
+    readyState: "complete",
+    getElementById: (id: string) =>
+      id === "expresso-videos" ? list : lookup(id),
+  };
+  const play = player("expresso-videos", "video");
+  let plays = 0;
+  const original = medium.play;
+  medium.play = () => {
+    plays += 1;
+    return original();
+  };
+
+  play(1, 1, false);
+  assert.equal(plays, 1);
+  medium.paused = true; // The medium ended.
+  play(1, 2, false);
+  play(1, 3, false);
+  assert.equal(plays, 1);
+  play(1, 2, false);
+  play(1, 1, false);
+  assert.equal(plays, 1);
+  play(1, 1, false, true);
+  assert.equal(plays, 2);
+  assert.equal(medium.paused, false);
+});
+
+test("a player does not rewind a medium that plays at the wrap of the loop", () => {
+  const medium = video();
+  page("complete", medium);
+  const lookup = (
+    globalThis as { document: { getElementById: (id: string) => unknown } }
+  ).document.getElementById;
+  (globalThis as { document?: unknown }).document = {
+    readyState: "complete",
+    getElementById: (id: string) =>
+      id === "expresso-videos" ? list : lookup(id),
+  };
+  const play = player("expresso-videos", "video");
+
+  play(1, 1, false);
+  medium.currentTime = 5;
+  play(1, 2, false);
+  play(1, 1, false, true);
+  assert.equal(medium.currentTime, 5);
+});
