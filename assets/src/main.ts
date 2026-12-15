@@ -888,6 +888,17 @@ const { link: LINK, page: PAGE, row: ROW } = COMMAND_HOLDERS;
 const INTERACTIVE =
   "a, button, input, select, textarea, label, summary, audio, video, iframe, [contenteditable]";
 
+// A browser that does not know `closedby` does not close the table of the
+// times at a click on its backdrop, so the script closes it. A click on the
+// padding also has the dialog as its target.
+function closeTimesAtBackdrop(event: MouseEvent): void {
+  const target = event.target as Element | null;
+  const table = target?.closest?.("#times");
+  if (table && table === target && outside(table, event)) {
+    (table as HTMLDialogElement).close();
+  }
+}
+
 // True for a click that goes to the browser: a click with a modifier or with
 // a button other than the main button, a click on an interactive element, and
 // a click that ends a selection of text. A link with commands is not such an
@@ -899,14 +910,8 @@ function ignores(event: MouseEvent): boolean {
   if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) {
     return true;
   }
-  // A browser that does not know `closedby` does not close the table of the
-  // times at a click on its backdrop, so the script closes it. A click on the
-  // padding also has the dialog as its target.
+  closeTimesAtBackdrop(event);
   const target = event.target as Element | null;
-  const table = target?.closest?.("#times");
-  if (table && table === target && outside(table, event)) {
-    (table as HTMLDialogElement).close();
-  }
   if (browserTarget(target)) {
     return true;
   }
@@ -1075,6 +1080,7 @@ document.addEventListener("pointermove", (event: PointerEvent) => {
   continueStroke(event);
 });
 document.addEventListener("pointerdown", (event: PointerEvent) => {
+  pressedOverlay = overlayOpen();
   track(event);
   startStroke(event);
 });
@@ -1188,7 +1194,28 @@ document.addEventListener("pointerout", (event: PointerEvent) => {
   }
 });
 
+// True when the last press began while the table of the times or the list of
+// keys was open. Light dismiss of an older Chromium closes the dialog at
+// `pointerup`, so the click of a tap then has the element under the finger as
+// its target. This click must not change the step.
+let pressedOverlay = false;
+
+function overlayOpen(): boolean {
+  return ["times", "help"].some(
+    (id) => (document.getElementById(id) as HTMLDialogElement | null)?.open,
+  );
+}
+
+document.addEventListener("pointercancel", () => {
+  pressedOverlay = false;
+});
+
 document.addEventListener("click", (event: MouseEvent) => {
+  if (pressedOverlay) {
+    pressedOverlay = false;
+    closeTimesAtBackdrop(event);
+    return;
+  }
   if (zooms(event)) {
     zoomAt(event);
     return;
