@@ -227,7 +227,8 @@ defmodule Expresso.CommandLine do
     else
       _other ->
         {:error,
-         "Invalid size: #{value}. Give a width and a height from 200 to 8000, such as 1280x720."}
+         "Invalid size: #{value}. Give a width and a height from " <>
+           "#{@size_limits.first} to #{@size_limits.last}, such as 1280x720."}
     end
   end
 
