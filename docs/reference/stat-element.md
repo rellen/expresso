@@ -44,6 +44,9 @@ With `count true`, the number counts from `from` to the value:
 - A stat with `at` counts at the first step at which it shows.
 - A stat without `at` in a container with `at`, such as a column, counts at the first step
   at which the container shows.
+- A step back from a later slide into a slide shows the value of a stat with `at` at once, if
+  the stat showed at that step. A stat without `at` counts again. A step forward does not
+  change the count.
 - The count lasts three times the time that each animation of the element takes. The `speed`
   option of the deck, the slide or the stat gives this time.
 - The number keeps its decimals and its commas during the count.

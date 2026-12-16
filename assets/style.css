@@ -1859,6 +1859,9 @@ body[data-view="handout"] .chart-frames {
  * shows, so a stat with no steps in a container with no steps counts when its
  * slide shows. The rule selects only a `.slide`, so a copy in the handout
  * view, the overview, the menu or the speaker view shows its value at once.
+ * A slide that comes into view from a later slide has `data-enter="back"`. A
+ * stat that has steps, or that is in an element with steps, then shows its value
+ * at once. A stat with no steps still counts.
  * `assets/src/chart.ts` writes the value of `--chart-n` as the text. The
  * count lasts three times the time of the element, so the eye can follow it.
  * The number is at most a quarter of the width of the stat, so three stats fit
@@ -1922,6 +1925,13 @@ body[data-view="handout"] .chart-frames {
 @starting-style {
   .slide .stat-count {
     --chart-n: var(--stat-from);
+  }
+  /* A slide that comes into view from a later slide shows the value of a stat
+     with steps at once. A stat in an element with steps does the same. */
+  .slide[data-enter="back"] [data-on] .stat-count {
+    --chart-n: calc(
+      var(--stat-from) + (var(--stat-to) - var(--stat-from)) * var(--stat-shown)
+    );
   }
 }
 /*

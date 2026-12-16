@@ -164,7 +164,8 @@ function slide(number: number): HTMLElement {
 // does. It shows the slide of the current step at that step, and it hides each
 // other slide. The generated style block reads `data-step`, and
 // docs/overlays.md gives the CSS contract. The slide gets `data-back` after a
-// step back on it, and it loses the attribute at the next change. A deck with no slide gets the
+// step back on it, and it loses the attribute at the next change. The slide
+// gets `data-enter="back"` when it comes into view from a later slide. A deck with no slide gets the
 // projections only. The list of keys shows the rows of the mode under it, and
 // the speaker view writes the texts of its elements.
 export function apply(state: State, deck: Deck, program: Program): void {
@@ -183,14 +184,27 @@ export function apply(state: State, deck: Deck, program: Program): void {
     shown !== undefined &&
     shown.style.display !== "none" &&
     Number(shown.dataset.step) > entry.step;
+  // The number of the slide that shows before this change, if one shows.
+  let before: number | undefined;
   for (let number = 1; number <= deck.slides.length; number++) {
-    slide(number).style.display = "none";
+    const element = slide(number);
+    if (element.style.display === "flex") {
+      before = number;
+    }
+    element.style.display = "none";
   }
   if (entry === undefined || shown === undefined) {
     return;
   }
   shown.dataset.step = String(entry.step);
   shown.toggleAttribute("data-back", back);
+  // A slide that comes into view from a later slide gets `data-enter="back"`.
+  // The style sheet then shows the value of a stat with steps at once.
+  if (before !== undefined && before > entry.slide) {
+    shown.dataset.enter = "back";
+  } else {
+    delete shown.dataset.enter;
+  }
   shown.style.display = "flex";
   if (state.view === "speaker") {
     speaker(state, deck);
