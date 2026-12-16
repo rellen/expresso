@@ -200,6 +200,62 @@ test("the key code does not change a Latin letter or a key with no binding", () 
   );
 });
 
+test("the key code gives a letter only for a key that is not a Latin letter and has no binding", () => {
+  const { deck, program } = load("1,2");
+  const state = program.state;
+  const plain = run(program, deck, state, { kind: "key", key: "b" });
+  const unbound = run(program, deck, state, { kind: "key", key: "Ж" });
+
+  assert.notDeepEqual(plain, unbound);
+  // The lower case of `İ` is two characters, and it is not a Latin letter.
+  const dotted = { kind: "key", key: "İ", code: "KeyB" } as const;
+  assert.deepEqual(run(program, deck, state, dotted), plain);
+  // An upper-case Latin letter with no binding does not use the key code.
+  const upper = { kind: "key", key: "Q", code: "KeyB" } as const;
+  assert.deepEqual(
+    run(program, deck, state, upper),
+    run(program, deck, state, { kind: "key", key: "q" }),
+  );
+  // Only a whole code, `Key` and one capital letter, gives a letter.
+  for (const code of ["KeyBx", "xKeyB", "Key", "Keyb", "Digit1"]) {
+    const input = { kind: "key", key: "Ж", code } as const;
+    assert.deepEqual(run(program, deck, state, input), unbound, code);
+  }
+});
+
+test("the lower case of a key with a binding wins over the key code, also for a letter of another script", () => {
+  const { deck, program } = load("1,2");
+  const mode = program.modes.find((each) => each.name === "present");
+  assert.ok(mode);
+  const keys = new Map(mode.keys);
+  keys.set("ж", [["goto", 2]]);
+  const bound = { ...program, modes: [{ ...mode, keys }] };
+  const input = { kind: "key", key: "Ж", code: "KeyB" } as const;
+
+  assert.equal(run(bound, deck, program.state, input).state.index, 2);
+});
+
+test("the commands goto and go refuse an index outside the deck", () => {
+  const { deck, program } = load("1,2");
+  const mode = program.modes.find((each) => each.name === "present");
+  assert.ok(mode);
+  const last = deck.steps.length - 1;
+  const state = program.state;
+  const index = (value: number, name: "goto" | "go"): number => {
+    const found = {
+      ...program,
+      modes: [{ ...mode, other: [[name, value]] as Command[] }],
+    };
+    return run(found, deck, state, { kind: "key", key: "q" }).state.index;
+  };
+
+  assert.equal(index(last, "goto"), last);
+  assert.equal(index(deck.steps.length, "goto"), state.index);
+  assert.equal(index(-1, "goto"), state.index);
+  assert.equal(index(0, "goto"), 0);
+  assert.equal(index(2, "goto"), 2);
+});
+
 test("a repeat of a key that toggles or opens something makes no change", () => {
   const { deck, program } = load("1,2");
   const state = program.state;

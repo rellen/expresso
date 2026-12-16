@@ -49,6 +49,21 @@ test("a decoder returns a value that agrees with it", () => {
   assert.deepEqual(partial({ a: integer() })({}), {});
 });
 
+test("a tuple decoder refuses a value that is not an array of its length", () => {
+  const pair = tuple(literal("step"), integer());
+
+  assert.equal(error(pair, "step"), "$: expected an array of 2");
+  assert.equal(
+    error(pair, { length: 2, 0: "step", 1: 1 }),
+    "$: expected an array of 2",
+  );
+  assert.equal(error(pair, ["step"]), "$: expected an array of 2");
+  assert.equal(error(pair, ["step", 1, 2]), "$: expected an array of 2");
+  assert.equal(error(tuple(), [1]), "$: expected an array of 0");
+  assert.deepEqual(tuple()([]), []);
+  assert.equal(error(pair, ["step", 1.5]), "$[1]: expected an integer");
+});
+
 test("an error names the path of the wrong part", () => {
   const decoder = object({ modes: list(object({ keys: list(string()) })) });
 
