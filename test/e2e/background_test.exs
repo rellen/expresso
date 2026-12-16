@@ -404,6 +404,67 @@ defmodule Expresso.E2E.BackgroundCheckTest do
     refute output =~ "background-contrast"
   end
 
+  # The text is black on a white slide. `set: [opacity: x]` writes `--opacity`,
+  # and the style sheet applies it in `filter: opacity()`. The computed
+  # `opacity` stays 1. At 0.3, the text paints as grey with a contrast under
+  # 4.5:1. A text with a filter opacity of 0 does not show, so it has no finding. An ancestor with
+  # a partial `opacity` has the same effect as the filter.
+  @faded """
+  defmodule BackgroundFadedDeck do
+    use Expresso
+
+    name "background faded deck"
+    css ":root { --background: #ffffff; } .black { color: #000000; } .ghost { opacity: 0.3; } .gone { color: #ffffff; filter: opacity(0); }"
+
+    slide "filter" do
+      background color: :background
+      sr_heading false
+      steps 2
+
+      text_box do
+        class "black"
+        on 2, set: [opacity: 0.3]
+        text_area(text: "Filter")
+      end
+    end
+
+    slide "gone" do
+      background color: :background
+      sr_heading false
+
+      text_box do
+        class "gone"
+        text_area(text: "Gone")
+      end
+    end
+
+    slide "ancestor" do
+      background color: :background
+      sr_heading false
+
+      text_box do
+        class "black ghost"
+        text_area(text: "Ancestor")
+      end
+    end
+  end
+  """
+
+  test "--check=a11y measures the text with the filter opacity and the opacity of an ancestor", %{
+    tmp_dir: dir
+  } do
+    {_status, output} = check(dir, @faded, :a11y)
+
+    problems =
+      for line <- String.split(output, "\n"), line =~ "background-contrast" do
+        [where, rest] = String.split(line, ": background-contrast, ", parts: 2)
+        [_help, elements] = String.split(rest, "a higher dim: ", parts: 2)
+        {String.replace_prefix(where, "  - ", ""), elements}
+      end
+
+    assert [{"Slide 1 “filter”, step 2", _}, {"Slide 3 “ancestor”, step 1", _}] = problems
+  end
+
   test "--check=layout does not measure the background", %{tmp_dir: dir} do
     {status, output} = check(dir, @deck, :layout)
 
