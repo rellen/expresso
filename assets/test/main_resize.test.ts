@@ -37,9 +37,19 @@ function box(): (string | undefined)[] {
   return [left, top, width, height];
 }
 
-test("a new size of the window measures the moves of each formula again", () => {
+test("a burst of resize events measures the moves of each formula once, in the next frame", () => {
   selectors.length = 0;
+  const before = page.frames.length;
   page.resize(1600, 900);
+  page.resize(1500, 900);
+  page.resize(1400, 900);
+
+  // The events make no measure at once.
+  assert.deepEqual(
+    selectors.filter((each) => each === "[data-move-to]"),
+    [],
+  );
+  page.frames.slice(before).forEach((frame) => frame());
 
   // `place` of `move.ts` finds the parts with `move_to`.
   assert.deepEqual(

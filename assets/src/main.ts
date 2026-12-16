@@ -641,8 +641,19 @@ place();
 
 // A part of a formula with `move_to` moves by a distance that `move.ts`
 // measures. A new size of the window and a font that loads change the
-// distance.
-window.addEventListener("resize", place);
+// distance. A drag of the window edge sends many `resize` events in one
+// frame, so the measure waits for the next frame, and one measure serves all
+// the events of the frame.
+let placeQueued = false;
+window.addEventListener("resize", () => {
+  if (!placeQueued) {
+    placeQueued = true;
+    requestAnimationFrame(() => {
+      placeQueued = false;
+      place();
+    });
+  }
+});
 if ("fonts" in document) {
   const again = (): void => {
     forget();
