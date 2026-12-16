@@ -200,9 +200,13 @@ starts that browser in place of its own.
 The check finds each tool before it renders the deck. A missing tool gives an error that
 tells how to install it.
 
-The browser runs with `--no-sandbox`, as the browser of Playwright does. It opens only the
-copy of the document, in a temporary directory with its own profile. The copy loads no page of
-an embed, and the fallback of each embed shows. The directory has a random name, and the
+The browser starts with its sandbox. Chrome cannot start with its sandbox in some places,
+for example as root in a container, or on a CI runner that limits user namespaces. There, set
+the environment variable `EXPRESSO_NO_SANDBOX` to `1` or `true`, and the browser starts with
+`--no-sandbox`. Each other value keeps the sandbox. Without the sandbox, a flaw of the
+browser can give a page the rights of your user, so set the variable only where you must.
+The browser opens only the copy of the document, in a temporary directory with its own
+profile. The copy loads no page of an embed, and the fallback of each embed shows. The directory has a random name, and the
 other users of the computer cannot read it. The check removes the
 directory after the run, and also when you stop the check with Ctrl-C.
 

@@ -188,6 +188,36 @@ defmodule Expresso.CheckTest do
     end
   end
 
+  describe "the sandbox of the browser" do
+    # A browser that prints its arguments.
+    defp echo_browser(dir) do
+      path = Path.join(dir, "echo-browser")
+      File.write!(path, "#!/bin/sh\necho \"$@\"\n")
+      File.chmod!(path, 0o755)
+      path
+    end
+
+    test "starts with the sandbox when the variable is not set", %{tmp_dir: dir} do
+      assert {:ok, output} = Browser.command(echo_browser(dir), [], dir, env: %{})
+      assert output =~ "--headless"
+      refute output =~ "--no-sandbox"
+    end
+
+    test "starts with the sandbox when the variable has another value", %{tmp_dir: dir} do
+      env = %{"EXPRESSO_NO_SANDBOX" => "0"}
+      assert {:ok, output} = Browser.command(echo_browser(dir), [], dir, env: env)
+      refute output =~ "--no-sandbox"
+    end
+
+    test "starts with --no-sandbox when the variable is 1 or true", %{tmp_dir: dir} do
+      for value <- ["1", "true"] do
+        env = %{"EXPRESSO_NO_SANDBOX" => value}
+        assert {:ok, output} = Browser.command(echo_browser(dir), [], dir, env: env)
+        assert output =~ "--no-sandbox"
+      end
+    end
+  end
+
   describe "the tools of the levels" do
     test "a missing browser gives an error that tells how to install one", %{tmp_dir: dir} do
       assert {:error, message} = Browser.find(%{"EXPRESSO_CHROMIUM" => Path.join(dir, "none")})

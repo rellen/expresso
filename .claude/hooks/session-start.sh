@@ -161,6 +161,14 @@ if [ -x /opt/pw-browsers/chromium ]; then
   fi
 fi
 
+# The check and the export start Chrome with its sandbox. The container runs as
+# root, where the sandbox of Chrome cannot start, so the session opts out.
+# `docs/reference/check-option.md` gives the details.
+export EXPRESSO_NO_SANDBOX="1"
+if [ -n "${CLAUDE_ENV_FILE:-}" ]; then
+  echo 'export EXPRESSO_NO_SANDBOX="1"' >> "${CLAUDE_ENV_FILE}"
+fi
+
 cd "${CLAUDE_PROJECT_DIR:-.}"
 
 # An archive of Hex or of rebar from a different OTP release does not load.

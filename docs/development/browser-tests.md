@@ -45,6 +45,11 @@ of the container. Without the variable, Playwright uses its own browser:
 npx playwright install --only-shell chromium
 ```
 
+The tests of the check and of the export start Chrome through `Expresso.Check.Browser`,
+with its sandbox. The hook and the workflow set `EXPRESSO_NO_SANDBOX=1`, because the
+container runs as root and the runner limits user namespaces. On a normal computer, leave
+the variable unset. The browser tests that use Playwright do not read this variable.
+
 The workflow runs the same command in `.github/actions/setup-playwright`, and a cache
 keeps the browser from one run to the next. The runner image already has each system
 library of the headless browser, so the workflow does not use `--with-deps`.

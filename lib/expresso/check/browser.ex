@@ -438,6 +438,36 @@ defmodule Expresso.Check.Browser do
   end
 
   @doc """
+  Return the arguments that set the sandbox of the browser
+
+  The browser starts with its sandbox. The function returns
+  `["--no-sandbox"]` only when `EXPRESSO_NO_SANDBOX` in `env` is `1` or
+  `true`, in lower case or in upper case. Each other value, and a missing
+  variable, keep the sandbox.
+
+  ## Examples
+
+      iex> Expresso.Check.Browser.sandbox_args(%{"EXPRESSO_NO_SANDBOX" => "1"})
+      ["--no-sandbox"]
+      iex> Expresso.Check.Browser.sandbox_args(%{"EXPRESSO_NO_SANDBOX" => "TRUE"})
+      ["--no-sandbox"]
+      iex> Expresso.Check.Browser.sandbox_args(%{"EXPRESSO_NO_SANDBOX" => "0"})
+      []
+      iex> Expresso.Check.Browser.sandbox_args(%{})
+      []
+  """
+  @spec sandbox_args(%{String.t() => String.t()}) :: [String.t()]
+  def sandbox_args(env) do
+    case env["EXPRESSO_NO_SANDBOX"] do
+      value when is_binary(value) ->
+        if String.downcase(value) in ["1", "true"], do: ["--no-sandbox"], else: []
+
+      _ ->
+        []
+    end
+  end
+
+  @doc """
   Run the headless browser with arguments, and return its standard output
 
   The function gives the browser the arguments that each run needs, such as
@@ -446,7 +476,8 @@ defmodule Expresso.Check.Browser do
   at the same time do not use the same profile. The option `:timeout` is the
   time in milliseconds that the run can take, 600 000 by default. A browser
   that does not end in this time is stopped, and the function returns an
-  error.
+  error. The option `:env` gives the environment, `System.get_env/0` by
+  default. `sandbox_args/1` tells how the environment changes the arguments.
   """
   @spec command(Path.t(), [String.t()], Path.t(), keyword()) ::
           {:ok, binary()} | {:error, String.t()}
@@ -454,16 +485,17 @@ defmodule Expresso.Check.Browser do
     timeout = Keyword.get(opts, :timeout, @timeout)
     profile = Keyword.get(opts, :profile, "profile")
 
+    env = Keyword.get_lazy(opts, :env, &System.get_env/0)
+
     args =
       [
         "--headless",
-        "--no-sandbox",
         "--disable-gpu",
         "--hide-scrollbars",
         "--mute-audio",
         "--no-first-run",
         "--user-data-dir=#{Path.join(directory, profile)}"
-      ] ++ args
+      ] ++ sandbox_args(env) ++ args
 
     # The browser writes its own log to the standard error. The shell drops
     # that log, so the output of the command holds only the document. The
