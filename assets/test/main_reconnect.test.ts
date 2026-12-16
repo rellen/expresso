@@ -42,3 +42,15 @@ test("a move of the present view reaches the speaker view", () => {
   assert.equal(page.location.hash, "#1.2");
   assert.equal(speaker.received.length, 2);
 });
+
+test("a new size of the window goes to the speaker view", () => {
+  const before = speaker.received.length;
+  page.resize(1440, 900);
+
+  assert.equal(speaker.received.length, before + 1);
+  assert.deepEqual(speaker.received[speaker.received.length - 1], {
+    expresso: "size",
+    width: 1440,
+    height: 900,
+  });
+});

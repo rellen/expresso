@@ -39,7 +39,13 @@ test("a request from the speaker view gets the state, only for the origin of the
   page.receive({ expresso: "request" }, speaker, ORIGIN);
 
   assert.deepEqual(lastPosition(speaker), position({ slide: 2 }));
-  assert.deepEqual(speaker.targets, [ORIGIN]);
+  assert.deepEqual(speaker.received[0], {
+    expresso: "size",
+    width: 1200,
+    height: 600,
+  });
+  assert.ok(speaker.targets.length > 0);
+  assert.ok(speaker.targets.every((target) => target === ORIGIN));
 });
 
 test("a message from a different origin has no effect after the connection", () => {

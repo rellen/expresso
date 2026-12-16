@@ -486,6 +486,20 @@ export const decodeRequest: Decoder<Request> = /* @__PURE__ */ openObject({
   expresso: /* @__PURE__ */ literal("request"),
 });
 
+// The message that the present view sends to the speaker view with the size of
+// its window in CSS pixels. The speaker view lays out the current slide at that
+// size, so a part of the slide holds the same content in each window.
+export type Size = Readonly<{
+  expresso: "size";
+  width: number;
+  height: number;
+}>;
+export const decodeSize: Decoder<Size> = /* @__PURE__ */ openObject({
+  expresso: /* @__PURE__ */ literal("size"),
+  width: /* @__PURE__ */ number(1, 100000),
+  height: /* @__PURE__ */ number(1, 100000),
+});
+
 // The message that the present view sends after its answer to a request, when
 // the step that shows has a time. `used` is the time in milliseconds that the
 // step used. The speaker view then continues the clock of that step.

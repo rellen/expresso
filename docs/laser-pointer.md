@@ -38,9 +38,14 @@ Each decision is settled.
    step. A dot that stays on moves on the screen with each move of the mouse, also when
    the presenter does not point. The key `d` has the same rule.
 5. **The place is a part of the slide, from 0 to 1.** The window of the audience and the
-   speaker view have different sizes, and the speaker view shows the slide at 60% of its
-   size. A place in pixels is correct in one window only. The box of the slide is the
-   window in the present view, and the page of the current step in the speaker view.
+   speaker view have different sizes, and the speaker view shows the slide at a part of
+   its size. A place in pixels is correct in one window only. The box of the slide is the
+   window in the present view, and the page of the current step in the speaker view. A
+   part of the box holds the same content in the two windows only when the two boxes have
+   the same layout. Thus the present view sends its size in CSS pixels to the speaker
+   view, and the speaker view lays out the page at that size and scales it to its place.
+   Issue #639 found that the page of the speaker view had its own layout, and the same
+   part then held different content.
 6. **A message of its own, with no time.** The message of the position holds a time, and
    a window refuses an older message. The dot moves at each frame, and its place is not a
    part of the state. The message `pointer` holds only `x` and `y`, and the decoder of
@@ -75,6 +80,13 @@ The code follows the plan, with these changes:
    on a link was a drag of the browser, and the dot stopped. Issue #631 found this
    defect. While the laser pointer or the drawing is on, `main.ts` stops the event
    `dragstart`.
+
+6. **The speaker view has the layout of the present window.** The message `size` gives
+   the width and the height of the present window. The page of the current step then has
+   that width and height, with the font size that the present view has, and the style
+   sheet scales it to its place with `zoom`. A length of a slide in `vw` or `vh` uses the
+   custom properties `--vw`, `--vh` and `--svh`, which the speaker view sets from the same
+   size. Before the first message, the speaker view keeps its own layout.
 
 `docs/reference/presenter.md` has the section "Laser pointer", and
 `docs/how-to/present-a-deck.md` has the section "Point at a part of a slide".
