@@ -2859,6 +2859,20 @@ section[data-step] .part-copy[data-on][data-el] {
 .handout {
   display: none;
 }
+/*
+ * The presenter script measures the formulas of the handout, which a screen
+ * does not show. While it measures, the handout is in the layout, but it
+ * does not show, and it does not change the layout of the screen.
+ */
+:root[data-measure="handout"] .handout {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  visibility: hidden;
+  pointer-events: none;
+}
 .handout-page {
   box-sizing: border-box;
   display: flex;

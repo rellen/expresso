@@ -220,9 +220,15 @@ class FakeElement {
     return { left, top, right: left + width, bottom: top + height, width };
   }
 
+  removeAttribute(name: string): void {
+    layout.old = true;
+    this.attributes.delete(name);
+  }
+
   getClientRects(): Rect[] {
     read();
-    return [this.rect(this)];
+    const rect = this.rect(this);
+    return rect.width > 0 ? [rect] : [];
   }
 }
 
@@ -266,6 +272,7 @@ test("a second measure multiplies the font size of a copy", () => {
     document: body,
     window: { innerWidth: 1280, innerHeight: 720 },
     CSS: { escape: (value: string) => value },
+    getComputedStyle: () => ({ fontSize: "16px" }),
   });
 
   place();
@@ -311,6 +318,7 @@ test("place makes a fixed number of layouts for any number of formulas", () => {
     document: body,
     window: { innerWidth: 1000, innerHeight: 600 },
     CSS: { escape: (value: string) => value },
+    getComputedStyle: () => ({ fontSize: "16px" }),
   });
 
   layout.old = true;
@@ -320,4 +328,42 @@ test("place makes a fixed number of layouts for any number of formulas", () => {
     layout.count <= 4,
     `place made ${layout.count} layouts for 6 formulas`,
   );
+});
+
+test("place shows the handout for a moment to measure its formulas, in rem", () => {
+  const root = new FakeElement("html", {}, at(0, 1280));
+  // A page of the handout has a size only while the root has the attribute.
+  const size = (width: number) => (): Rect =>
+    root.getAttribute("data-measure") === "handout"
+      ? { left: 0, top: 0, width, height: 20 }
+      : { left: 0, top: 0, width: 0, height: 0 };
+  const formula = new FakeElement("math", {}, size(200), [
+    new FakeElement(
+      "mi",
+      { "data-part": "x", "data-move-to": "y", "data-el": "a" },
+      () => ({ ...size(50)(), left: 10 }),
+    ),
+    new FakeElement("mi", { "data-part": "y" }, () => ({
+      ...size(50)(),
+      left: 130,
+    })),
+  ]);
+  const math = new FakeElement("span", { class: "math" }, size(200), [formula]);
+  const handout = new FakeElement("div", { class: "handout" }, size(1280), [
+    math,
+  ]);
+  const body = new FakeElement("body", {}, at(0, 1280), [handout]);
+  Object.assign(globalThis, {
+    document: Object.assign(body, { documentElement: root }),
+    window: { innerWidth: 1280, innerHeight: 720 },
+    CSS: { escape: (value: string) => value },
+    getComputedStyle: () => ({ fontSize: "40px" }),
+  });
+
+  forget();
+  place();
+  const [part] = formula.querySelectorAll("mi");
+  // The part moves by 120px, which is 3rem at a root font size of 40px.
+  assert.equal(part?.style.properties["--to-x-y"], "3rem");
+  assert.equal(root.getAttribute("data-measure"), null);
 });
