@@ -130,7 +130,10 @@ The export looks for the browser as `--check=layout` does, in this sequence:
 3. Chrome and Chromium on the `PATH`.
 4. The usual places on macOS.
 
-See [The check option](check-option.md). The headless shell of Playwright starts
+The browser starts with its sandbox. Set `EXPRESSO_NO_SANDBOX=1` when Chrome cannot start
+with it, for example as root in a container. The export then starts Chrome with
+`--no-sandbox`, which removes a layer of protection. See
+[The check option](check-option.md). The headless shell of Playwright starts
 quickly, and it gives each size.
 
 ## From a script

@@ -89,6 +89,10 @@ env:
   # The version of D2 for `.github/actions/setup-graph-tools`, as the session
   # hook gives it.
   D2_VERSION: "0.7.1"
+  # Chrome starts with its sandbox, unless this variable is `1`. The runner is
+  # a normal user on Ubuntu 24.04, which limits user namespaces, so the sandbox
+  # of Chrome can fail there. `Expresso.Check.Browser.sandbox_args/1` reads it.
+  EXPRESSO_NO_SANDBOX: "1"
 
 jobs:
   format:
