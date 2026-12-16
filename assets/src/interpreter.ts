@@ -32,7 +32,13 @@ import type { State } from "./state.ts";
 // A key, a click or a swipe. A click holds the commands of the element under
 // the click, such as a page of the overview, or `null`.
 export type Event =
-  | Readonly<{ kind: "key"; key: string; code?: string }>
+  | Readonly<{
+      kind: "key";
+      key: string;
+      code?: string;
+      // True for a key that the user holds, from the second event on.
+      repeat?: boolean;
+    }>
   | Readonly<{
       kind: "click";
       region: Region;
@@ -93,13 +99,30 @@ function keyed(
   return letter === undefined ? undefined : mode.keys.get(letter.toLowerCase());
 }
 
+// The commands that a held key runs again. They move a step, a slide or a
+// cursor, so a held key moves on. `clear` is in the list because the option
+// `each` adds it to each key of a mode.
+const REPEATED = new Set(["step", "select_by", "move", "clear"]);
+
+// The commands of a held key, from its second event on. A key that moves holds
+// its commands. Each other key, and the event that closes a black screen or
+// the list of keys, runs no command: a held `b` must not show the black screen
+// and close it again, and a held `f` must not switch the full screen on and
+// off.
+function repeated(commands: readonly Command[]): readonly Command[] {
+  return commands.every((each) => REPEATED.has(each[0])) ? commands : [];
+}
+
 function commandsOf(mode: Mode, event: Event): readonly Command[] {
+  const held = event.kind === "key" && event.repeat === true;
   if (mode.any !== null) {
-    return mode.any;
+    return held ? [] : mode.any;
   }
   switch (event.kind) {
-    case "key":
-      return keyed(mode, event.key, event.code) ?? mode.other ?? [];
+    case "key": {
+      const commands = keyed(mode, event.key, event.code) ?? mode.other ?? [];
+      return held ? repeated(commands) : commands;
+    }
     case "click":
       if (mode.element !== null && event.element !== null) {
         return [...mode.element, ...event.element];

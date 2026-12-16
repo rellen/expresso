@@ -92,6 +92,8 @@ type Key = {
   metaKey?: boolean;
   // True while an input method composes a character.
   isComposing?: boolean;
+  // True for a key that the user holds, from the second event on.
+  repeat?: boolean;
   // The element that has the focus, such as a field of text.
   target?: unknown;
 };
