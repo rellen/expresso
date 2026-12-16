@@ -2247,7 +2247,10 @@ design:
   value at once when its view opens. `--shown` does not inherit, so each element with
   steps copies it into `--on-shown`, which inherits. A stat reads `--on-shown` into
   `--stat-shown`, so it counts at its own step or at the step of its nearest container
-  with steps, such as a column.
+  with steps, such as a column. The presenter script writes `data-enter="back"` on a slide
+  that comes into view from a later slide. A second rule in `@starting-style` then gives a
+  stat with steps, or in an element with steps, the value of its step at once. A stat with
+  no steps still counts.
 - **A text for a screen reader.** The number that counts is hidden from a screen reader,
   and a text that the style sheet hides from the eye holds the value. A screen reader
   thus never reads a number in the middle of the count.

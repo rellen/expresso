@@ -62,6 +62,27 @@ defmodule Expresso.E2E.StatTest do
     end
   end
 
+  # Issue #696. A stat with `at` and a stat with no `at`, then a last slide.
+  defmodule BackDeck do
+    use Expresso
+
+    slide "stats" do
+      stat 1250 do
+        label "orders"
+        count true
+      end
+
+      stat 4.2 do
+        count true
+        at from: 2
+      end
+    end
+
+    slide "after" do
+      heading "After"
+    end
+  end
+
   @numbers "#slide-2 .stat-number"
   @big "#slide-3 .stat-number"
 
@@ -190,6 +211,27 @@ defmodule Expresso.E2E.StatTest do
 
       finish_animations(page, "#slide-3")
       wait_for_texts(page, @big, ["1,234,567", "12,345.67"])
+    end
+
+    # Issue #696. A step back into a slide shows the value of a stat with `at`
+    # at once, and a stat with no `at` still counts.
+    test "a step back into a slide shows a stat with at at once, and a stat with no at counts",
+         %{slow: page, tmp_dir: tmp_dir} do
+      page = page |> open(render(BackDeck, tmp_dir, "back")) |> slow_motion(10)
+      press(page, "j")
+      assert position(page) == "1.2"
+      finish_animations(page, "#slide-1")
+      wait_for_texts(page, "#slide-1 .stat-number", ["1,250", "4.2"])
+
+      press(page, "j")
+      wait_for_position(page, "2.1")
+      press(page, "k")
+      wait_for_position(page, "1.2")
+
+      assert animations(page, "#slide-1 figure:nth-of-type(2) .stat-count") == 0
+      assert animations(page, "#slide-1 figure:nth-of-type(1) .stat-count") > 0
+
+      wait_for_texts(page, "#slide-1 .stat-number", ["0", "4.2"])
     end
 
     # Issue #697. A copy of a slide shows when its view opens, and it does

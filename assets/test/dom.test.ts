@@ -160,6 +160,23 @@ test("apply writes no data-back on a slide that comes from a later slide", () =>
   assert.equal(nth(doc.slides, 0).flags?.has("data-back"), false);
 });
 
+test("apply writes data-enter back on a slide that comes from a later slide", () => {
+  const doc = fakeDocument([3, 1]);
+  const list = deck();
+  const enter = () => nth(doc.slides, 0).dataset.enter;
+
+  apply(at(list, 1, 3), list, program);
+  assert.equal(enter(), undefined);
+
+  apply(at(list, 2, 1), list, program);
+  apply(at(list, 1, 3), list, program);
+  assert.equal(enter(), "back");
+
+  // A step on the same slide removes the mark.
+  apply(at(list, 1, 2), list, program);
+  assert.equal(enter(), undefined);
+});
+
 test("apply writes the view on the body", () => {
   const doc = fakeDocument([1]);
   const list = deck();
