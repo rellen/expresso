@@ -552,6 +552,51 @@ export function laser(point: { left: number; top: number } | null): void {
   dot.setAttribute("data-shown", "");
 }
 
+// The size of the present window, or null before its first message. The
+// speaker view lays out its pages at this size.
+let mirrored: Readonly<{ width: number; height: number }> | null = null;
+
+// Lay out the pages of the speaker view at the size of the present window,
+// and scale each page to its place. A null size gives the own layout back.
+// The function returns true when the layout changed.
+export function mirror(
+  size: Readonly<{ width: number; height: number }> | null,
+): boolean {
+  const root = document.documentElement;
+  const same =
+    mirrored?.width === size?.width && mirrored?.height === size?.height;
+  mirrored = size;
+  if (size === null) {
+    delete root.dataset.mirrored;
+    for (const name of [
+      "--mirror-width",
+      "--mirror-height",
+      "--mirror-zoom-current",
+      "--mirror-zoom-next",
+    ]) {
+      root.style.removeProperty(name);
+    }
+    return !same;
+  }
+  const fit = (part: number): number =>
+    Math.min(
+      (part * window.innerWidth) / size.width,
+      (part * window.innerHeight) / size.height,
+    );
+  root.style.setProperty("--mirror-width", `${size.width}px`);
+  root.style.setProperty("--mirror-height", `${size.height}px`);
+  root.style.setProperty("--mirror-zoom-current", String(fit(0.6)));
+  root.style.setProperty("--mirror-zoom-next", String(fit(0.37)));
+  root.dataset.mirrored = `${size.width}x${size.height}`;
+  return !same;
+}
+
+// The width of the slide in CSS pixels before the scale: the width of the
+// present window, or the own width.
+function slideWidth(): number {
+  return mirrored?.width ?? window.innerWidth;
+}
+
 // Write the lines of the drawing of the current slide into the element
 // `drawing`, and put that element on the box of the slide. The element is an
 // SVG whose box goes from 0 to 1 in each direction, as the points of a line
@@ -575,7 +620,7 @@ export function showDrawing(lines: readonly Line[], view: View): void {
     layer.style.height = `${box.height}px`;
     layer.style.setProperty(
       "--draw-scale",
-      String(window.innerWidth > 0 ? box.width / window.innerWidth : 1),
+      String(slideWidth() > 0 ? box.width / slideWidth() : 1),
     );
   }
   layer.replaceChildren(

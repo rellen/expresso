@@ -41,7 +41,9 @@ Each decision is settled.
 5. **A point is a part of the slide, from 0 to 1.** This is the rule of the laser
    pointer, and `laser.ts` gives the functions. The SVG element has the box
    `0 0 1 1` and the size of the slide, so a path needs no change for a window of a
-   different size.
+   different size. The speaker view lays out its page at the size of the present
+   window, so a part of the slide holds the same content in each window. Decision 5 of
+   `docs/laser-pointer.md` gives the rule.
 6. **The width of a line is in the units of the page.** With `non-scaling-stroke`, the
    box of the SVG does not make a line wide in one direction. `--draw-scale` is the size
    of the slide in the window, so a line in the speaker view is as thin as its slide is

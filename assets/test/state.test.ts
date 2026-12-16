@@ -12,9 +12,11 @@ import {
   fresh,
   isMessage,
   isRequest,
+  isSize,
   limit,
   message,
   request,
+  size,
   side,
   stamp,
   swipe,
@@ -191,4 +193,23 @@ test("swipe returns the direction of a swipe, and nothing for a short or vertica
   assert.equal(swipe(-49, 0), undefined);
   assert.equal(swipe(60, 60), undefined);
   assert.equal(swipe(0, -200), undefined);
+});
+
+test("size gives the message with the size of the present window, and isSize accepts only that", () => {
+  assert.deepEqual(size(1920, 1080), {
+    expresso: "size",
+    width: 1920,
+    height: 1080,
+  });
+  assert.equal(isSize(size(1920, 1080)), true);
+  for (const data of [
+    null,
+    { expresso: "size" },
+    { expresso: "size", width: 0, height: 10 },
+    { expresso: "size", width: 10, height: -1 },
+    { expresso: "size", width: "10", height: 10 },
+    { expresso: "request" },
+  ]) {
+    assert.equal(isSize(data), false, JSON.stringify(data));
+  }
 });

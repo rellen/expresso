@@ -146,8 +146,10 @@ import {
   fresh,
   isMessage,
   isRequest,
+  isSize,
   limit,
   message,
+  size as sizeMessage,
   request,
   side,
   stamp,
@@ -169,6 +171,7 @@ import {
   onTimes,
   program as readProgram,
   scheme,
+  mirror,
   showDrawing,
   showScheme,
   showTimes,
@@ -346,6 +349,28 @@ function send(): void {
     );
   }
 }
+
+// Send the size of this window in CSS pixels to the speaker view. The speaker
+// view lays out its pages at this size, so a part of the slide holds the same
+// content in the two windows. `docs/architecture.md` gives the design.
+function sendSize(): void {
+  if (!isSpeaker && partner !== null && !partner.closed) {
+    partner.postMessage(
+      sizeMessage(window.innerWidth, window.innerHeight),
+      targetOrigin,
+    );
+  }
+}
+// The size of the present window, as the speaker view got it.
+let presentSize: Readonly<{ width: number; height: number }> | null = null;
+window.addEventListener("resize", () => {
+  if (isSpeaker) {
+    // The scale of each page depends on the size of this window.
+    mirror(presentSize);
+  } else {
+    sendSize();
+  }
+});
 
 // The pairs of the morph from the slide of one state to the slide of another.
 // `assets/src/morph.ts` gives the rules.
@@ -1400,6 +1425,9 @@ window.addEventListener("message", (event: MessageEvent<unknown>) => {
         targetOrigin,
       );
     } else {
+      // The size comes first, so the speaker view has the layout of the
+      // slide when the state arrives.
+      sendSize();
       const own = fresh(time, Date.now());
       partner.postMessage(
         message(program, state, deck, own, scheme()),
@@ -1420,6 +1448,20 @@ window.addEventListener("message", (event: MessageEvent<unknown>) => {
           clockMessage(entry, used(stepClock, now)),
           targetOrigin,
         );
+      }
+    }
+    return;
+  }
+  // The size of the present window. The speaker view lays out its pages at
+  // this size. The measure of a formula depends on the layout, so it starts
+  // again.
+  if (isSize(event.data)) {
+    if (isSpeaker) {
+      presentSize = event.data;
+      if (mirror(presentSize)) {
+        forget();
+        place();
+        showDrawing(shownLines(), state.view);
       }
     }
     return;

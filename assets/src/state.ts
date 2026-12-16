@@ -12,12 +12,13 @@
 import { is } from "./decode.ts";
 import type { Deck, Entry } from "./deck.ts";
 import type { Program } from "./program.ts";
-import { decodeMessage, decodeRequest } from "./schema.ts";
+import { decodeMessage, decodeRequest, decodeSize } from "./schema.ts";
 import type {
   Direction,
   Message,
   Region,
   Request,
+  Size,
   Scheme,
   State,
 } from "./schema.ts";
@@ -171,4 +172,16 @@ export function isRequest(data: unknown): data is Request {
 // decodes each message.
 export function isMessage(data: unknown): data is Message {
   return is(decodeMessage, data);
+}
+
+// The message that the present view sends to the speaker view with the size of
+// its window in CSS pixels.
+export function size(width: number, height: number): Size {
+  return { expresso: "size", width, height };
+}
+
+// Tell if data from the other window is a message with the size of the present
+// window.
+export function isSize(data: unknown): data is Size {
+  return is(decodeSize, data);
 }

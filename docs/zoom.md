@@ -37,7 +37,9 @@ Each decision is settled.
    or tap zooms.
 3. **An area is a part of the slide, from 0 to 1.** This is the rule of the laser pointer
    and of the drawing. The two windows can have different sizes, and the same part of the
-   slide then fills each one.
+   slide then fills each one. The speaker view lays out its page at the size of the
+   present window, so an area made from an element box holds that element in each window.
+   Decision 5 of `docs/laser-pointer.md` gives the rule.
 4. **The message holds the area, and not the transform.** Each window makes the scale
    from the area. A transform in pixels is correct in one window only.
 5. **The transform is on the element that holds the slide.** That element is the present

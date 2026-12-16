@@ -38,8 +38,43 @@ html {
    * length then becomes smaller with the text of the slide in a small window.
    */
   --px: calc(1rem / 48);
+  /*
+   * One percent of the width of the window, and of its height. A length of
+   * a slide that depends on the window, such as the width of a chart, uses
+   * these values in place of `vw`, `vh` and `svh`. The speaker view lays the
+   * current slide out at the size of the present window, and it then sets
+   * the three values to one percent of that size. The slide then has the
+   * same lengths in the two windows. `docs/architecture.md` gives the
+   * design.
+   */
+  --vw: 1vw;
+  --vh: 1vh;
+  --svh: 1vh;
   color: var(--text);
   background-color: var(--background);
+}
+/* The condition has no space after the colon, as the minified style sheet
+   has it, because the browser keeps the text of a condition of `@supports`. */
+/* prettier-ignore */
+@supports (height:1svh) {
+  html {
+    --svh: 1svh;
+  }
+}
+/*
+ * The speaker view, after a message of the present view with its size. The
+ * script writes `--mirror-width` and `--mirror-height` in pixels. The slide
+ * gets the font size that the present view gets from the same size.
+ */
+:root[data-mirrored] {
+  --vw: calc(var(--mirror-width) / 100);
+  --vh: calc(var(--mirror-height) / 100);
+  --svh: calc(var(--mirror-height) / 100);
+  font-size: min(
+    48px,
+    var(--mirror-width) * 48 / 1280,
+    var(--mirror-height) * 48 / 720
+  );
 }
 h1 {
   font-size: 2rem;
@@ -492,9 +527,9 @@ html[data-transition="zoom"][data-direction="back"]::view-transition-new(
   margin: 0;
 }
 .chart svg {
-  width: var(--chart-width, 80vw);
+  width: var(--chart-width, calc(80 * var(--vw)));
   max-width: 100%;
-  max-height: min(var(--chart-height, 72vh), 100%);
+  max-height: min(var(--chart-height, calc(72 * var(--vh))), 100%);
   overflow: visible;
   font-size: 20px;
 }
@@ -514,9 +549,9 @@ html[data-transition="zoom"][data-direction="back"]::view-transition-new(
   margin: 0;
 }
 .tree svg {
-  width: var(--tree-width, 80vw);
+  width: var(--tree-width, calc(80 * var(--vw)));
   max-width: 100%;
-  max-height: min(var(--tree-height, 72vh), 100%);
+  max-height: min(var(--tree-height, calc(72 * var(--vh))), 100%);
   overflow: visible;
   font-size: 20px;
 }
@@ -794,7 +829,7 @@ html[data-transition="zoom"][data-direction="back"]::view-transition-new(
  */
 .tree-frames {
   display: none;
-  width: var(--tree-width, 80vw);
+  width: var(--tree-width, calc(80 * var(--vw)));
   max-width: 100%;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
   gap: 0.5rem 1rem;
@@ -1371,7 +1406,7 @@ body[data-view="handout"] .tree-frames {
  */
 .chart-frames {
   display: none;
-  width: var(--chart-width, 80vw);
+  width: var(--chart-width, calc(80 * var(--vw)));
   max-width: 100%;
   grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
   gap: 0.5rem 1rem;
@@ -1548,7 +1583,7 @@ body[data-view="handout"] .chart-frames {
   margin: 0;
 }
 .qr-code svg {
-  width: var(--qr-size, 40vh);
+  width: var(--qr-size, calc(40 * var(--vh)));
   max-width: 100%;
   max-height: 100%;
   min-height: 0;
@@ -1591,7 +1626,7 @@ body[data-view="handout"] .chart-frames {
 .embed-box {
   position: relative;
   width: min(
-    var(--embed-width, 80vw),
+    var(--embed-width, calc(80 * var(--vw))),
     calc(100cqh * var(--embed-aspect, 16/9))
   );
   max-width: 100%;
@@ -1602,12 +1637,12 @@ body[data-view="handout"] .chart-frames {
 }
 .callout .embed-box {
   width: min(
-    var(--embed-width, 80vw),
-    calc((100vh - 6rem) * var(--embed-aspect, 16/9))
+    var(--embed-width, calc(80 * var(--vw))),
+    calc((100 * var(--vh) - 6rem) * var(--embed-aspect, 16/9))
   );
   width: min(
-    var(--embed-width, 80vw),
-    calc((100svh - 6rem) * var(--embed-aspect, 16/9))
+    var(--embed-width, calc(80 * var(--vw))),
+    calc((100 * var(--svh) - 6rem) * var(--embed-aspect, 16/9))
   );
 }
 @media screen {
@@ -1616,12 +1651,12 @@ body[data-view="handout"] .chart-frames {
   }
   body[data-view="handout"] .embed-box {
     width: min(
-      var(--embed-width, 80vw),
-      calc((100vh - 6rem) * var(--embed-aspect, 16/9))
+      var(--embed-width, calc(80 * var(--vw))),
+      calc((100 * var(--vh) - 6rem) * var(--embed-aspect, 16/9))
     );
     width: min(
-      var(--embed-width, 80vw),
-      calc((100svh - 6rem) * var(--embed-aspect, 16/9))
+      var(--embed-width, calc(80 * var(--vw))),
+      calc((100 * var(--svh) - 6rem) * var(--embed-aspect, 16/9))
     );
   }
 }
@@ -2122,7 +2157,7 @@ body[data-view="handout"] .chart-frames {
 }
 .embed .window .embed-box {
   width: min(
-    var(--embed-width, 80vw),
+    var(--embed-width, calc(80 * var(--vw))),
     calc((100cqh - var(--window-bar)) * var(--embed-aspect, 16/9))
   );
 }
@@ -3171,6 +3206,29 @@ body[data-view="handout"][data-print-notes="false"] .notes {
   body[data-view="speaker"] .handout-page[data-speaker="next"] {
     grid-area: next;
     zoom: 0.37;
+  }
+  /*
+   * After a message of the present view with its size, the two pages have
+   * that size in CSS pixels, so a part of a page holds the same content as
+   * the same part of the present view. The script writes the scale that
+   * fits each page in its place.
+   */
+  :root[data-mirrored] body[data-view="speaker"] .handout-page[data-speaker] {
+    flex: none;
+    width: var(--mirror-width);
+    height: var(--mirror-height);
+    align-self: start;
+    justify-self: start;
+  }
+  :root[data-mirrored]
+    body[data-view="speaker"]
+    .handout-page[data-speaker="current"] {
+    zoom: var(--mirror-zoom-current, 0.6);
+  }
+  :root[data-mirrored]
+    body[data-view="speaker"]
+    .handout-page[data-speaker="next"] {
+    zoom: var(--mirror-zoom-next, 0.37);
   }
   body[data-view="speaker"] .handout-page .notes {
     display: none;

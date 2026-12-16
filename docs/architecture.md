@@ -2798,6 +2798,16 @@ The tables do not give these rules:
   move the dot only, because `main.ts` does not give them to the interpreter. `main.ts`
   also stops the browser at a click on a link, so the window stays on the deck.
   `docs/laser-pointer.md` gives the design.
+- The speaker view has the layout of the present window. The present view sends the
+  message `size` with `innerWidth` and `innerHeight` after each request of the speaker
+  view and after each `resize`. The speaker view writes `--mirror-width` and
+  `--mirror-height` on the `html` element, with the attribute `data-mirrored`. The style
+  sheet then gives each page of the speaker view that width and height, scales it with
+  `zoom`, and takes the root font size from the same size. A length of a slide uses
+  `--vw`, `--vh` and `--svh` in place of `vw`, `vh` and `svh`, so it also has the size of
+  the present window. A part of the slide then holds the same content in the two windows,
+  and the places of the laser pointer, of the drawing and of the zoom agree. Before the
+  first message, the speaker view keeps its own layout.
 - `x` toggles the field `draw`, which is the drawing, and it sets `laser` to `false`. `h`
   toggles the field `highlighter`, which gives the tool of the next line. The two fields
   are in the option `sync`. While `draw` is true, a drag of the mouse or of a finger makes
