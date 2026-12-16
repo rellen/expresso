@@ -199,3 +199,81 @@ test("the key code does not change a Latin letter or a key with no binding", () 
     run(program, deck, state, { kind: "key", key: "Tab" }),
   );
 });
+
+test("a repeat of a key that toggles or opens something makes no change", () => {
+  const { deck, program } = load("1,2");
+  const state = program.state;
+
+  for (const key of ["b", "w", "l", "x", "z", "d", "g", "o", "m", "f"]) {
+    const result = run(program, deck, state, {
+      kind: "key",
+      key,
+      repeat: true,
+    });
+    assert.equal(result.state, state, key);
+    assert.deepEqual(result.effects, [], key);
+    assert.equal(prevented(state, result), false, key);
+  }
+});
+
+test("a repeat does not close a black screen, and the first press does", () => {
+  const { deck, program } = load("1,2");
+  const blank = run(program, deck, program.state, { kind: "key", key: "b" });
+
+  assert.equal(blank.state.blank, true);
+  const again = run(program, deck, blank.state, {
+    kind: "key",
+    key: "b",
+    repeat: true,
+  });
+  assert.equal(again.state, blank.state);
+  const first = run(program, deck, blank.state, { kind: "key", key: "b" });
+  assert.equal(first.state.blank, false);
+});
+
+test("a repeat of a key of the step moves the step again", () => {
+  const { deck, program } = load("1,2");
+  const state = program.state;
+
+  for (const key of ["j", "ArrowRight", " ", "PageDown"]) {
+    const input = { kind: "key", key, repeat: true } as const;
+    const result = run(program, deck, state, input);
+    assert.equal(result.state.index, state.index + 1, key);
+    assert.equal(result.state.digits, "", key);
+  }
+  const back = run(
+    program,
+    deck,
+    { ...state, index: 2 },
+    {
+      kind: "key",
+      key: "k",
+      repeat: true,
+    },
+  );
+  assert.equal(back.state.index, 1);
+});
+
+test("a repeat of a key in the overview and in the menu moves the cursor", () => {
+  const { deck, program } = load("1,2");
+  const overview = run(program, deck, program.state, { kind: "key", key: "o" });
+  const next = run(program, deck, overview.state, {
+    kind: "key",
+    key: "j",
+    repeat: true,
+  });
+  assert.equal(next.state.selected, overview.state.selected + 1);
+  const left = run(program, deck, overview.state, {
+    kind: "key",
+    key: "o",
+    repeat: true,
+  });
+  assert.equal(left.state, overview.state);
+  const menu = run(program, deck, program.state, { kind: "key", key: "m" });
+  const down = run(program, deck, menu.state, {
+    kind: "key",
+    key: "j",
+    repeat: true,
+  });
+  assert.equal(down.state.cursor, menu.state.cursor + 1);
+});

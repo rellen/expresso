@@ -843,7 +843,13 @@ function call(builtin: Builtin): void {
 // program does not use, such as in the handout view.
 function handle(input: Event, event?: UIEvent): void {
   const result = run(program, deck, state, input);
-  if (prevented(state, result)) {
+  // A held key that the program ignores still stops the default operation of
+  // the browser, as its first event did. Thus a held space bar does not scroll.
+  const first =
+    input.kind === "key" && input.repeat === true
+      ? run(program, deck, state, { ...input, repeat: false })
+      : result;
+  if (prevented(state, first)) {
     event?.preventDefault();
   }
   show(result.state);
@@ -889,7 +895,10 @@ document.addEventListener("keydown", (event: KeyboardEvent) => {
   if (inside(MENU_BUTTON) && (event.key === "Enter" || event.key === " ")) {
     return;
   }
-  handle({ kind: "key", key: event.key, code: event.code }, event);
+  handle(
+    { kind: "key", key: event.key, code: event.code, repeat: event.repeat },
+    event,
+  );
 });
 
 // The button of the menu, for a touch screen with no keyboard. The style
