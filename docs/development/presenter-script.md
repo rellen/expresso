@@ -244,6 +244,24 @@ These are the reasons for the choice of the tools:
   80 it changed the layout of 3 files. Prettier takes approximately one second for
   `assets/`. Look at oxfmt again after its version 1.0.
 
+## Size of the bundle
+
+The renderer puts `priv/static/presenter.js` inline in each deck. Thus each byte of the
+bundle is a byte of each deck. The test `test/expresso/presenter_bundle_size_test.exs`
+fails when the raw bundle is larger than 64 KiB (65,536 bytes). The raw bundle is the file
+that esbuild writes, before any compression.
+
+The bundle was approximately 56 KB on 2026-12-16. The budget leaves room for planned
+growth, and it catches a large growth that nobody planned.
+
+To raise the budget, a pull request that crosses it does these steps:
+
+1. Change `@budget` in the test.
+2. Give the reason for the growth in the description of the pull request.
+
+Do not raise the budget to make the test pass with no reason. First look for a smaller
+way to write the new code.
+
 ## Coverage of the script
 
 `npm test` runs `node --test` under `c8`, which measures the coverage of `assets/src` from
