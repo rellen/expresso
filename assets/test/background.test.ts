@@ -233,6 +233,34 @@ test("parseGradient reads the angle and the colors of a computed gradient", () =
   assert.equal(parseGradient("linear-gradient(90deg, rgb(0, 0, 0))"), null);
 });
 
+test("parseGradient keeps a stop of a modern color space", () => {
+  const probe = fakeProbe({
+    "oklch(0.98 0 0)": [250, 250, 250, 255],
+    "lab(97 0 0)": [247, 247, 247, 255],
+  });
+  assert.deepEqual(
+    parseGradient(
+      "linear-gradient(135deg, oklch(0.98 0 0), rgb(255, 255, 255))",
+      probe,
+    ),
+    { degrees: 135, colors: ["oklch(0.98 0 0)", "rgb(255, 255, 255)"] },
+  );
+  assert.deepEqual(
+    parseGradient(
+      "linear-gradient(90deg, lab(97 0 0), rgb(0, 0, 0), rgb(255, 255, 255))",
+      probe,
+    ),
+    {
+      degrees: 90,
+      colors: ["lab(97 0 0)", "rgb(0, 0, 0)", "rgb(255, 255, 255)"],
+    },
+  );
+  assert.equal(
+    parseGradient("linear-gradient(90deg, nonsense(1), rgb(0, 0, 0))", probe),
+    null,
+  );
+});
+
 test("parseGradient gives 180 degrees to a gradient with no angle", () => {
   // Chrome omits the default angle when it serializes `linear-gradient(180deg, ...)`.
   assert.deepEqual(
