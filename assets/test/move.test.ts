@@ -53,11 +53,47 @@ test("names gives the data-part and each class of an element", () => {
 // source.
 type Rect = { left: number; top: number; width: number; height: number };
 
+// The fake counts the layouts that a browser makes. A write to the document
+// makes the layout old. The next read of a box then forces a new layout.
+const layout = { old: false, count: 0 };
+
+function read(): void {
+  if (layout.old) {
+    layout.old = false;
+    layout.count += 1;
+  }
+}
+
 class FakeStyle {
-  fontSize = "";
-  width = "";
-  left = "";
-  top = "";
+  #values: Record<string, string> = {};
+  get fontSize(): string {
+    return this.#values.fontSize ?? "";
+  }
+  set fontSize(value: string) {
+    this.#values.fontSize = value;
+    layout.old = true;
+  }
+  get width(): string {
+    return this.#values.width ?? "";
+  }
+  set width(value: string) {
+    this.#values.width = value;
+    layout.old = true;
+  }
+  get left(): string {
+    return this.#values.left ?? "";
+  }
+  set left(value: string) {
+    this.#values.left = value;
+    layout.old = true;
+  }
+  get top(): string {
+    return this.#values.top ?? "";
+  }
+  set top(value: string) {
+    this.#values.top = value;
+    layout.old = true;
+  }
   properties: Record<string, string> = {};
   setProperty(name: string, value: string): void {
     this.properties[name] = value;
@@ -70,6 +106,7 @@ class FakeElement {
   style = new FakeStyle();
   readonly classList = {
     add: (name: string): void => {
+      layout.old = true;
       this.setAttribute("class", `${this.getAttribute("class") ?? ""} ${name}`);
     },
     contains: (name: string): boolean => this.classes().includes(name),
@@ -94,6 +131,7 @@ class FakeElement {
   }
 
   get offsetWidth(): number {
+    read();
     return this.rect(this).width;
   }
 
@@ -106,6 +144,7 @@ class FakeElement {
   }
 
   setAttribute(name: string, value: string): void {
+    layout.old = true;
     this.attributes.set(name, value);
   }
 
@@ -161,6 +200,7 @@ class FakeElement {
   after(node: FakeElement): void {
     const parent = this.parentElement;
     assert.ok(parent !== null);
+    layout.old = true;
     node.parentElement = parent;
     parent.children.splice(parent.children.indexOf(this) + 1, 0, node);
   }
@@ -168,17 +208,20 @@ class FakeElement {
   remove(): void {
     const parent = this.parentElement;
     if (parent !== null) {
+      layout.old = true;
       parent.children.splice(parent.children.indexOf(this), 1);
       this.parentElement = null;
     }
   }
 
   getBoundingClientRect(): Box & { width: number } {
+    read();
     const { left, top, width, height } = this.rect(this);
     return { left, top, right: left + width, bottom: top + height, width };
   }
 
   getClientRects(): Rect[] {
+    read();
     return [this.rect(this)];
   }
 }
@@ -234,4 +277,47 @@ test("a second measure multiplies the font size of a copy", () => {
   forget();
   place();
   assert.equal(copy.style.fontSize, "0.556em");
+});
+
+test("place makes a fixed number of layouts for any number of formulas", () => {
+  const formulas = Array.from({ length: 6 }, (_, index) => {
+    const copy = new FakeElement(
+      "math",
+      {
+        class: "math-copy math-part part-copy",
+        "data-part": "x@copy",
+        "data-copy-of": "x",
+        "data-move-to": "y",
+        "data-el": `e${index}`,
+      },
+      (element) => ({
+        left: 0,
+        top: 0,
+        width: 100 * (Number.parseFloat(element.style.fontSize) || 1),
+        height: 20,
+      }),
+    );
+    const formula = new FakeElement("math", {}, at(0, 200), [
+      new FakeElement("mi", { "data-part": "x" }, at(10, 50)),
+      new FakeElement("mi", { "data-part": "y" }, at(100, 50)),
+    ]);
+    return new FakeElement("span", { class: "math" }, at(0, 200), [
+      formula,
+      copy,
+    ]);
+  });
+  const body = new FakeElement("body", {}, at(0, 1280), formulas);
+  Object.assign(globalThis, {
+    document: body,
+    window: { innerWidth: 1000, innerHeight: 600 },
+    CSS: { escape: (value: string) => value },
+  });
+
+  layout.old = true;
+  layout.count = 0;
+  place();
+  assert.ok(
+    layout.count <= 4,
+    `place made ${layout.count} layouts for 6 formulas`,
+  );
 });
