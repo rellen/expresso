@@ -464,6 +464,12 @@ focus. The step is the same as a `pause` in front of the element, but it stays w
 element when the element moves in the deck. `Expresso.Element.Code.lead/1` gives the
 number of the steps.
 
+A lead step is also the step at which the element shows, when the element has a relative
+`at` option, such as `at from: :next`, or gets one from `auto_reveal`. The transformer then
+adds no second step before the first group, so no step of the slide is empty. A chart or a
+tree takes the same rule. An absolute option, such as `at from: 2`, already works in this
+way.
+
 Step 7 is necessary because the renderer renders each element of a slide. A `pause`
 entity holds no content, and it has no render function. The transformer removes the
 entity after the entity gives its value to the counter.
