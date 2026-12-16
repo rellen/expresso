@@ -50,6 +50,11 @@ defmodule Expresso.Overlay.Expand do
   descendants of the children read the same counter. Therefore they show one
   after the other from the first step of the element.
 
+  An element with a lead step, such as a code element with `whole_first`, shows at
+  its lead step. When the element has a relative `at` option or gets one from
+  `auto_reveal`, the specification takes that step, and the function adds no
+  second step before the first group.
+
   An implicit specification has the mark `implicit`. When a marked specification
   takes step 1, the function writes `first_step: 0` into `metadata`, so the
   slide opens at step 0 with no child of `reveal`. A slide with no such
@@ -269,7 +274,9 @@ defmodule Expresso.Overlay.Expand do
         {%On{on | at: at}, counter}
       end)
 
-    {focus, children, counter, frames_from} = resolve_inside(element, spec, entry, counter)
+    {focus, children, counter, frames_from} =
+      resolve_inside(element, spec, entry, counter, shared)
+
     element = element |> put(at, on, children) |> put_focus(focus)
 
     {element, counter} =
@@ -293,24 +300,28 @@ defmodule Expresso.Overlay.Expand do
   # an atom.
   defp revealing?(element), do: Map.get(element, :reveal) not in [nil, false, []]
 
-  # The lead steps, the groups of the highlight option and the children of an
+  # The lead step, the groups of the highlight option and the children of an
   # element. They read a local counter that starts at the first step of an
   # element with an absolute specification, and the counter of the slide does
   # not change. Otherwise they read the counter of the slide. The last value
   # goes to the frames of a chart, with the entry value of the counter.
-  defp resolve_inside(element, spec, entry, counter) do
+  defp resolve_inside(element, spec, entry, counter, shared) do
     if absolute?(spec) do
       first = Overlay.first_step(spec)
-      {focus, children, local} = resolve_steps(element, first)
+      {focus, children, local} = resolve_steps(element, first, false)
       {focus, children, counter, {first, local}}
     else
-      {focus, children, counter} = resolve_steps(element, counter)
+      own = spec != nil and not shared
+      {focus, children, counter} = resolve_steps(element, counter, own)
       {focus, children, counter, {entry, counter}}
     end
   end
 
-  defp resolve_steps(element, counter) do
-    counter = counter + lead(element)
+  # An element with a relative specification that takes a step of its own
+  # (`own`) shows at its lead step, so the lead step adds nothing to the
+  # counter.
+  defp resolve_steps(element, counter, own) do
+    counter = if own, do: counter, else: counter + lead(element)
     {focus, counter} = Enum.map_reduce(focus(element), counter, &resolve_element(&1, &2, false))
     {element, counter} = groups(element, counter)
 
