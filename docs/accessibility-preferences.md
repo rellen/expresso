@@ -39,7 +39,8 @@ The method has these limits:
 - Nobody used a screen reader. The session has no NVDA and no VoiceOver.
 - The script measures a text inside an SVG shape against the slide, and not against the
   shape. The pictures gave the answer for such a text.
-- Firefox and Safari are not in the investigation.
+- Firefox and Safari are not in this first investigation. The last section gives a measurement
+  in Firefox. Safari is still not measured.
 
 ## Forced colors
 
@@ -270,7 +271,7 @@ on a white canvas can give a different defect.
 | A `video` element with controls | The browser draws the controls on a white panel under the picture. | The same white panel. The time and the track of the controls do not show. | No change. |
 | A table | Each text has 21:1. The lines between the rows have the color `CanvasText`. | The same. | The caption has 7:1, and each other text has 21:1. |
 | The notes of the speaker view | Each text has 21:1. A link has `LinkText` with 14:1, and an underline. | Each text has 21:1. A link has 19.6:1. | Each text has 21:1. |
-| Firefox | Not measured. | Not measured. | Not measured. |
+| Firefox | Not measured here. See "Firefox" at the end of this document. | The same. | The same. |
 
 These results need an explanation:
 
@@ -291,8 +292,8 @@ These results need an explanation:
 - **A video element.** A page with no style sheet gives the same white panel in Chromium,
   so the defect is in the browser. Neither `color-scheme` nor `forced-color-adjust` on the
   `video` element changes it. A video without controls has no panel.
-- **Firefox.** This session has only Chromium, and the task did not allow an install. It is
-  still not known if the Playwright option `forcedColors` has an effect in Firefox.
+- **Firefox.** This session had only Chromium, and the task did not allow an install. Issue
+  #610 later measured Firefox. See "Firefox" at the end of this document.
 
 ### Change
 
@@ -318,8 +319,7 @@ without the change.
   gave the frame an outline. See "Change".
 - **The state `highlight` from an `on` entity.** The compiler accepts it, and it has no
   effect in each mode. Issue #607 later gave it a bar. See "Result".
-- **Firefox.** A session with Firefox can run the script of the first investigation and the
-  measurements of this section.
+- **Firefox.** Issue #610 measured it. See "Firefox" at the end of this document.
 
 ## Native theme and the audio controls
 
@@ -378,3 +378,76 @@ The two tests of the audio buttons in `test/e2e/forced_colors_test.exs` do not r
 macOS is in the dark appearance. `Expresso.E2E.dark_native_theme/0` returns the reason, and
 the result of the run shows the two tests as skipped. The style sheet did not change.
 "Native theme of the browser" in `docs/development/browser-tests.md` tells how to run them.
+
+## Firefox
+
+Issue #610 asked for the measurements of the first investigation and of issue #603 in
+Firefox. This section gives the state on 2026-12-16. Only this document changed.
+
+### Method of the Firefox measurement
+
+The browser was Firefox 159, which Playwright 1.65.2 starts, on macOS. The window was 1280
+by 720 pixels. Each measurement used a new page.
+
+First, a test page found out if the context option `forcedColors` has an effect in Firefox.
+It has an effect:
+
+- `matchMedia('(forced-colors: active)').matches` is true.
+- The computed color of a text with the color `rgb(255, 204, 0)` becomes `rgb(0, 0, 0)`.
+- The background color `rgb(51, 102, 153)` of the page becomes `rgb(255, 255, 255)`.
+- A `box-shadow` becomes `none`, and a border color becomes `rgb(0, 0, 0)`.
+
+The option `colorScheme` has no effect on these colors in Firefox. With `dark`, the canvas
+is still white and the text is still black. Chromium gives a black canvas and white text.
+Thus the two schemes of the Playwright option give one measurement in Firefox, and the
+columns for the light and the dark scheme below are the same.
+
+The measurements used five modes: the usual mode, forced colors with the light scheme,
+forced colors with the dark scheme, `prefers-contrast: more`, and the two options together.
+A script went through each step of 10 decks and read the color of each text and the
+background behind it. The decks were `examples/dsl_deck.exs`, `examples/demo.exs`, and
+eight decks of `examples/animations/`: a chart, the dim state, the colors of code, a
+formula with parts, a Mermaid diagram, a background, the typewriter effect and speaker
+notes. A second script measured each part of the list of issue #603 with the same
+selectors as `test/e2e/forced_colors_test.exs`. It also made a picture of each part.
+
+### Results of the Firefox measurement
+
+In forced colors, the results are the same with the light and the dark scheme.
+
+| Part | Result in Firefox |
+| --- | --- |
+| The contrast of each text | No text of the 10 decks is under 4.5:1. Each text of `dsl_deck.exs` and `demo.exs` has 21:1. The lowest value is 5.93:1, in the deck of a formula with parts, and the usual mode gives the same value. The picture of the Mermaid diagram shows each box, each label and each arrow. |
+| A chart | The chart has a white plate and `forced-color-adjust: none`. Its 13 texts have 7.0:1 or more. With the theme `:dracula`, the plate has the background color of the theme and the 13 texts have 7.2:1 or more. |
+| A diagram, an image and a formula with a part | Each one has a white plate and `forced-color-adjust: none`. |
+| The dim state | A dimmed line of code and a dimmed box of a tree have an opacity of 0.6. The line and the box in focus have an opacity of 1. |
+| The progress bar | It has the color `CanvasText`, with 21:1 on the canvas. |
+| The laser pointer | The dot has the system color `Highlight`, which is `rgb(51, 153, 255)` in Firefox, with 2.9:1 on the canvas. Its ring of 2 pixels has the color `CanvasText`, with 21:1. The ring marks the edge, so the dot shows. |
+| The drawing | A line of the pen has 21:1. A line of the highlighter has the color `Highlight` and an opacity of 0.4, with 1.5:1. Chromium gives 2.1:1, and the usual mode gives 1.75:1. A highlighter lets the text under it show, so it needs no higher value. |
+| The bar of a code line in focus | The line in focus has a bar of 7.2 pixels in the color `CanvasText`. The other lines have a bar with an opacity of 0, and they dim. |
+| The state `highlight` from an `on` entity | Each of the text, the item, the row of a table, the code and the footnote has the bar in the color `CanvasText` at its step. |
+| The cursor of the typewriter effect | The last shown character has a border of 3 pixels in `CanvasText`, and a margin of -3 pixels. No other character has a border. |
+| An `audio` element with controls | The icons of the play button, the volume button and the menu button show, with the light theme and with the theme `:dracula`. The picture shows them in black on white. |
+| A `video` element with controls | Firefox draws the controls on a light, translucent panel at the bottom of the picture, and its icons and its track show. The defect that Chromium has, from issue #609, is not in Firefox. |
+| An `embed` | The frame has an outline of 1 pixel in `CanvasText`. |
+| A table | Each of the 10 texts has 21:1. The lines between the rows have the color `CanvasText`. |
+| The speaker view | Each text has 21:1. |
+| `prefers-contrast: more` | The query is true in Firefox. Each text of the 10 decks has 7.0:1 or more, and the progress bar has 7.1:1. |
+| `prefers-contrast: more` with forced colors | The forced colors win, and the results are the same as for forced colors alone. |
+
+### Defects
+
+The measurement found no defect of the deck in Firefox. It opened no issue.
+
+### What the measurement does not tell
+
+- The Playwright option imitates the mode. A user of Firefox on Windows gets forced colors
+  from a high contrast theme, with the colors of that theme. A theme can have colors such
+  as yellow on black. A person with such a system must test this case.
+- Firefox on macOS and on Linux has forced colors only if the user sets the option of
+  colors of the page to always use the colors of the system. Nobody tested that path.
+- The measurement did not change the appearance of macOS. The test of the audio controls
+  in Chromium depends on it, as "Native theme and the audio controls" tells. Firefox draws
+  its own controls, and the measurement found no such dependence, but it tried only one
+  appearance.
+- The measurement used no screen reader and no Safari. Issue #604 holds these parts.
