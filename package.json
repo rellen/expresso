@@ -9,9 +9,12 @@
     "test": "c8 node --test --test-timeout=30000 --test-force-exit \"assets/test/**/*.test.ts\"",
     "format": "prettier --write assets",
     "format:check": "prettier --check assets",
-    "audit": "npm audit"
+    "audit": "npm audit",
+    "mutate": "stryker run"
   },
   "devDependencies": {
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/tap-runner": "10.1.1",
     "@types/node": "24.19.4",
     "axe-core": "4.14.1",
     "c8": "12.0.0",
@@ -25,9 +28,10 @@
     "typescript": "7.0.2"
   },
   "overrides": {
-    "test-exclude": {
-      "glob": "14.0.6",
-      "minimatch": "11.0.10"
+    "glob": "14.0.6",
+    "minimatch": "11.0.10",
+    "typed-rest-client": {
+      "qs": "6.16.1"
     }
   }
 }

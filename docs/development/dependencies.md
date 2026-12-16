@@ -102,15 +102,17 @@ has no list of advisories to ignore.
 
 The `overrides` entry of `package.json` gives a version of a package that a different
 package needs, when the range of that package does not permit the fixed version. Each entry
-is a decision against an advisory:
+is a decision against an advisory. The entry for `glob` and `minimatch` holds for each
+package, because c8 and StrykerJS both need them:
 
 | Package | Version | Reason |
 | --- | --- | --- |
-| `glob`, under `test-exclude` | 14.0.6 | c8 12.0.0 needs `test-exclude` 8.0.0, which asks for `glob` `^13.0.6`. Each version of that range has GHSA-qxr8-q827-836c, which 14.0.6 corrects. |
-| `minimatch`, under `test-exclude` | 11.0.10 | `test-exclude` 8.0.0 asks for `minimatch` `^10.2.2`. Each version of that range has GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4, which 11.0.8 corrects. |
+| `glob` | 14.0.6 | c8 12.0.0 needs `test-exclude` 8.0.0, and `@stryker-mutator/tap-runner` 10.1.1 needs `glob` `~13.0.0`. Each version of that range has GHSA-qxr8-q827-836c, which 14.0.6 corrects. |
+| `minimatch` | 11.0.10 | `test-exclude` 8.0.0 asks for `minimatch` `^10.2.2`, and `@stryker-mutator/core` 10.1.1 asks for `~10.2.4`. Each version of that range has GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4, which 11.0.8 corrects. |
+| `qs`, under `typed-rest-client` | 6.16.1 | `typed-rest-client` 2.3.1, which StrykerJS needs, asks for `qs` 6.15.1 exactly. That version has four advisories, for example GHSA-q8mj-m7cp-5q26, which 6.16.1 corrects. |
 
-`npm test` passes with these versions, and c8 counts the same files. When a new version of
-`test-exclude` permits the fixed versions, remove the entry.
+`npm test` and `npm run mutate` pass with these versions, and c8 counts the same files.
+When a new version of a parent package permits the fixed versions, remove the entry.
 
 ## Dependency updates
 
