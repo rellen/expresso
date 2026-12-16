@@ -1728,6 +1728,20 @@ body[data-view="handout"] .chart-frames {
   font-weight: 700;
 }
 /*
+ * A row with steps draws its line only when it shows. The table has
+ * `border-collapse: collapse`, so Chromium and Firefox draw the border of a
+ * cell in a hidden row, and WebKit does not. `--on-shown` of the row is 0
+ * until its step, so the line is transparent, and it fades in with the row.
+ */
+.table tr[data-on] > * {
+  border-bottom-color: color-mix(
+    in srgb,
+    currentColor calc(var(--on-shown) * 100%),
+    transparent
+  );
+  transition: border-bottom-color var(--dur) var(--ease);
+}
+/*
  * The caption of a table names it. With `caption_hidden`, the rule of the
  * hidden texts below hides it from the eye and not from a screen reader.
  */
