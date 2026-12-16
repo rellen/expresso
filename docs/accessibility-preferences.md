@@ -451,3 +451,61 @@ The measurement found no defect of the deck in Firefox. It opened no issue.
   its own controls, and the measurement found no such dependence, but it tried only one
   appearance.
 - The measurement used no screen reader and no Safari. Issue #604 holds these parts.
+
+## Safari
+
+Issue #604 asks for four examinations. This section gives the result of one part only:
+step 3, "Safari with no screen reader". It gives the state on 2026-12-16. Only this document
+changed.
+
+### What the examination used
+
+The examination did not use Safari. It used the WebKit browser of Playwright 1.65.2 (WebKit
+27.2) on macOS. This browser has the engine of Safari, but it is not Safari. It has no
+user interface of Safari, no setting of Safari, no setting of macOS for the user, and no
+VoiceOver. Thus a result here tells what the engine does. It does not tell what Safari does.
+
+The window was 1280 by 720 pixels. The same script ran in Chromium 159, and the pictures
+of the two browsers were compared. A second script paused the animations of a view
+transition at a known time and read the computed styles of its parts.
+
+The decks were `examples/dsl_deck.exs` and `examples/demo.exs`. Neither deck has a morph
+or a video. Thus the examination also used these decks of `examples/animations/`: `morph`,
+`morph_code`, `morph_key`, `transition_fade`, `transition_slide`, `transition_zoom`,
+`transition_none`, `transition_custom`, `transition_override`, `speaker_notes`, `video`,
+`video_controls`, `video_captions`, `video_external` and `video_at`.
+
+### Results of the Safari examination
+
+| Part | Result in WebKit |
+| --- | --- |
+| Each step of the two decks | The presenter goes through the 31 steps of `dsl_deck.exs` and the 5 steps of `demo.exs`, in the same sequence as in Chromium. The page has no error and no warning in the console. After each change has ended, each picture differs from the picture of Chromium by 2 to 4 percent of the pixel values, because of the fonts and the anti-aliasing. One difference is in the next row. |
+| A table that shows its rows one by one | At the step before the first row, Chromium and Firefox draw the lines between the rows that are not shown. WebKit does not draw them. The computed styles of the rows are the same in the three browsers. Defect 1 below. |
+| The transitions `fade`, `slide`, `zoom`, a custom transition and `none` | `document.startViewTransition` exists, and each transition runs 400 ms. The computed opacity, transform and clip path of `::view-transition-old(slide)` and of `::view-transition-new(slide)` at 100 ms are the same as in Chromium, to the fourth digit. A transition set for one slide overrides the transition of the deck, as in Chromium. |
+| The pictures of a transition before its end | They differ from Chromium. In WebKit, a picture of a paused `slide` transition shows the new slide in the middle of the page and not outside it. A page of three lines, with no part of Expresso, shows a difference in the same direction. Thus the cause is probably the engine or the screenshot, not the deck. The examination cannot tell what a user sees in Safari. A person must watch it. |
+| The morph | The presenter names the same groups as in Chromium: 2 for `morph`, 1 for `morph_key` and 11 for `morph_code`. The end state is the same as in Chromium. The same remark applies to the pictures of the movement. |
+| A video | The browser plays the WebM clip with the codecs VP8 and VP9. A video with the data in the document and a video with `external true` both play, and the time advances. A video with `at 2` is hidden and paused before its step, plays at its step, pauses when the user goes back, and plays again. These states are the same as in Chromium. The controls of WebKit show, and the captions of `video_captions` show above them. |
+| The speaker view | The key `s` opens the second window, and the two windows keep the same step in both directions, for each of 3 decks. The window shows the notes, the time and the position as in Chromium. The two pictures differ by 3 percent of the pixel values. |
+| Print | With `emulateMedia({ media: "print" })`, the three browsers give the same pages: one page of 1280 by 720 pixels for each step, no progress bar, and the poster in place of a video. Each picture differs by 2 to 4 percent. |
+
+### Defects
+
+The examination found one defect of low priority, and no other defect.
+
+1. Before its first row shows, a table in Chromium and in Firefox draws the lines of the
+   rows that are not shown. A viewer sees empty rows. WebKit does not draw these lines.
+
+### What the examination does not tell
+
+- Playwright WebKit is not Safari. Safari has other defaults for the pop-up window of the
+  speaker view, for the autoplay of a video, and for a document that opens with a `file:`
+  address. The examination could not test these.
+- The pictures of a view transition in WebKit do not show a movement. A person must watch
+  the transitions and the morph in Safari.
+- `page.pdf` works in Chromium only. The examination of the print used the print media and
+  screenshots. It did not use the print dialog or the PDF of Safari. The breaks of the
+  pages, and the sizes of the page and the margin, are not tested.
+- The examination used no screen reader. The two parts with VoiceOver and with NVDA of issue
+  #604 stay open.
+- The examination did not use a high contrast theme of Windows. That part of issue #604
+  stays open.
