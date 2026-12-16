@@ -2,7 +2,7 @@ defmodule Mix.Tasks.Expresso.Gifs do
   @moduledoc """
   Record a GIF or a PNG of each example deck of `examples/`
 
-      mix expresso.gifs [output] [name ...]
+      mix expresso.gifs [--partition I/N] [output] [name ...]
 
   The task renders each example deck to an HTML file with `Expresso.main/2`.
   `Expresso.Recorder` then opens each HTML file in Chromium, does the actions
@@ -10,6 +10,14 @@ defmodule Mix.Tasks.Expresso.Gifs do
   example into the output directory, with `Expresso.Gif`, or one PNG for a
   still. The default output directory is `_build/gifs`. With a list of names,
   the task records only those examples.
+
+  The option `--partition I/N` records one part of the examples. `N` is the
+  number of parts, and `I` is the part to record, from 1 to `N`. Part `I` holds
+  each example whose position in `examples/0` has the remainder `I - 1` after a
+  division by `N`. The parts are of nearly equal size, and each example is in
+  exactly one part. The task renders only the decks that its part needs. The
+  option and a list of names together select the examples of the list that are
+  in the part. CI runs two parts in parallel jobs.
 
   The task makes the GIFs for the guides in `docs/` from the decks of
   `examples/animations/`. It makes the GIFs and the stills for
@@ -385,12 +393,12 @@ defmodule Mix.Tasks.Expresso.Gifs do
   def run(args) do
     Mix.Task.run("compile")
     {:ok, _apps} = Application.ensure_all_started(:playwright_ex)
-    {output, names} = parse(args)
+    {output, names, partition} = parse(args)
     work = Path.join(System.tmp_dir!(), "expresso-gifs-#{System.unique_integer([:positive])}")
     File.mkdir_p!(work)
     File.mkdir_p!(output)
 
-    examples = selected(names)
+    examples = selected(names, partition)
 
     # Several examples can share one deck and one theme, and the pair renders
     # one time.
@@ -441,15 +449,60 @@ defmodule Mix.Tasks.Expresso.Gifs do
   defp describe(%{still: true}, _frames), do: "a still"
   defp describe(_example, frames), do: "#{length(frames)} frames"
 
-  defp parse([]), do: {"_build/gifs", []}
-  defp parse([output | names]), do: {output, names}
+  defp parse(args) do
+    {options, rest} =
+      case OptionParser.parse(args, strict: [partition: :string]) do
+        {options, rest, []} -> {options, rest}
+        {_options, _rest, [{flag, _value} | _]} -> Mix.raise("unknown option: #{flag}")
+      end
 
-  defp selected([]), do: examples()
+    partition = options |> Keyword.get(:partition) |> parse_partition()
 
-  defp selected(names) do
-    case Enum.reject(names, fn name -> Enum.any?(examples(), &(&1.name == name)) end) do
-      [] -> Enum.filter(examples(), &(&1.name in names))
-      unknown -> Mix.raise("unknown example: #{Enum.join(unknown, ", ")}")
+    case rest do
+      [] -> {"_build/gifs", [], partition}
+      [output | names] -> {output, names, partition}
+    end
+  end
+
+  defp parse_partition(nil), do: nil
+
+  defp parse_partition(text) do
+    with [index, count] <- String.split(text, "/"),
+         {index, ""} <- Integer.parse(index),
+         {count, ""} <- Integer.parse(count),
+         true <- count >= 1 and index >= 1 and index <= count do
+      {index, count}
+    else
+      _ -> Mix.raise("invalid partition: #{text}. Use I/N, with 1 <= I <= N.")
+    end
+  end
+
+  @doc """
+  Return the examples of part `index` of `count` parts
+
+  The part holds each example whose position in the list, from 0, has the
+  remainder `index - 1` after a division by `count`. The parts of a list
+  together hold each example exactly once.
+  """
+  @spec partition([example()], pos_integer(), pos_integer()) :: [example()]
+  def partition(examples, index, count) do
+    examples
+    |> Enum.with_index()
+    |> Enum.filter(fn {_example, position} -> rem(position, count) == index - 1 end)
+    |> Enum.map(&elem(&1, 0))
+  end
+
+  defp selected(names, partition) do
+    chosen =
+      case Enum.reject(names, fn name -> Enum.any?(examples(), &(&1.name == name)) end) do
+        _ when names == [] -> examples()
+        [] -> Enum.filter(examples(), &(&1.name in names))
+        unknown -> Mix.raise("unknown example: #{Enum.join(unknown, ", ")}")
+      end
+
+    case partition do
+      nil -> chosen
+      {index, count} -> partition(chosen, index, count)
     end
   end
 

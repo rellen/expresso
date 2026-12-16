@@ -26,4 +26,38 @@ defmodule Expresso.E2E.GifsTest do
       Mix.Tasks.Expresso.Gifs.run([tmp_dir, "no-such-example"])
     end
   end
+
+  describe "partition/3" do
+    test "the parts together hold each example once, and the parts do not overlap" do
+      examples = Mix.Tasks.Expresso.Gifs.examples()
+
+      parts = for index <- 1..2, do: Mix.Tasks.Expresso.Gifs.partition(examples, index, 2)
+
+      names = parts |> List.flatten() |> Enum.map(& &1.name)
+      assert Enum.sort(names) == Enum.sort(Enum.map(examples, & &1.name))
+      assert names == Enum.uniq(names)
+      assert Enum.all?(parts, &(&1 != []))
+      assert abs(length(Enum.at(parts, 0)) - length(Enum.at(parts, 1))) <= 1
+    end
+  end
+
+  test "mix expresso.gifs --partition records one part of the named examples", %{tmp_dir: tmp_dir} do
+    [first, second | _] = Mix.Tasks.Expresso.Gifs.examples()
+    names = [first.name, second.name]
+
+    capture_io(fn ->
+      Mix.Tasks.Expresso.Gifs.run(["--partition", "2/2", tmp_dir | names])
+    end)
+
+    files = tmp_dir |> File.ls!() |> Enum.sort()
+    assert files == [Mix.Tasks.Expresso.Gifs.file(second)]
+  end
+
+  test "mix expresso.gifs refuses a partition that is not valid", %{tmp_dir: tmp_dir} do
+    for partition <- ["3/2", "0/2", "1/0", "x", "1/2/3"] do
+      assert_raise Mix.Error, ~r/invalid partition/, fn ->
+        Mix.Tasks.Expresso.Gifs.run(["--partition", partition, tmp_dir])
+      end
+    end
+  end
 end

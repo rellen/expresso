@@ -10,7 +10,13 @@ shows a still of `examples/themes/showcase.exs` for each built-in theme.
 ```sh
 mix expresso.gifs                        # each example, into _build/gifs
 mix expresso.gifs /tmp/gifs overlay-at   # one example, into /tmp/gifs
+mix expresso.gifs --partition 1/2        # the first half of the examples
 ```
+
+The option `--partition I/N` records one part of the examples. The task gives the examples to
+the `N` parts in turn, in the order of `Mix.Tasks.Expresso.Gifs.examples/0`, so the parts have
+nearly the same size, and each example is in exactly one part. The task renders only the decks
+that its part needs.
 
 The task renders each example deck to an HTML file, and `Expresso.Recorder` records it.
 Two example decks draw a graph, so the task needs Graphviz and D2. `graph-tools.md` tells
@@ -67,9 +73,11 @@ program such as ffmpeg. These are the steps:
 `test/support/gif_decoder.ex`, and it compares the result with the frames. Draft pull
 request #114 compares this encoder with an encoder in Elixir, Rust, Vix, ffmpeg and gifski.
 
-The job `gifs` of the workflow records the files for each pull request, and the artifact
-`gifs` holds them. After a push to main, the job `media` replaces the branch `media` with
-one commit of the new files, when each check succeeded. The guides and the README show each
+The job `gifs` of the workflow records the files for each pull request. It runs as two jobs
+at the same time, `gifs (1/2)` and `gifs (2/2)`, and each job records one part with
+`--partition`. The artifacts `gifs-1` and `gifs-2` hold the two parts. After a push to main,
+the job `media` downloads both artifacts into one directory, and it replaces the branch
+`media` with one commit of the new files, when each check succeeded. The guides and the README show each
 file from that branch, so the history of main holds no GIF.
 
 To add an example of a guide, write a deck in `examples/animations/`, and add it with its
