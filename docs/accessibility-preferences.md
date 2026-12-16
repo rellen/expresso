@@ -480,7 +480,7 @@ or a video. Thus the examination also used these decks of `examples/animations/`
 | Part | Result in WebKit |
 | --- | --- |
 | Each step of the two decks | The presenter goes through the 31 steps of `dsl_deck.exs` and the 5 steps of `demo.exs`, in the same sequence as in Chromium. The page has no error and no warning in the console. After each change has ended, each picture differs from the picture of Chromium by 2 to 4 percent of the pixel values, because of the fonts and the anti-aliasing. One difference is in the next row. |
-| A table that shows its rows one by one | At the step before the first row, Chromium and Firefox draw the lines between the rows that are not shown. WebKit does not draw them. The computed styles of the rows are the same in the three browsers. Defect 1 below. |
+| A table that shows its rows one by one | At the step before the first row, Chromium and Firefox draw the lines between the rows that are not shown. WebKit does not draw them. The computed styles of the rows are the same in the three browsers. Defect 1 below, issue #770. |
 | The transitions `fade`, `slide`, `zoom`, a custom transition and `none` | `document.startViewTransition` exists, and each transition runs 400 ms. The computed opacity, transform and clip path of `::view-transition-old(slide)` and of `::view-transition-new(slide)` at 100 ms are the same as in Chromium, to the fourth digit. A transition set for one slide overrides the transition of the deck, as in Chromium. |
 | The pictures of a transition before its end | They differ from Chromium. In WebKit, a picture of a paused `slide` transition shows the new slide in the middle of the page and not outside it. A page of three lines, with no part of Expresso, shows a difference in the same direction. Thus the cause is probably the engine or the screenshot, not the deck. The examination cannot tell what a user sees in Safari. A person must watch it. |
 | The morph | The presenter names the same groups as in Chromium: 2 for `morph`, 1 for `morph_key` and 11 for `morph_code`. The end state is the same as in Chromium. The same remark applies to the pictures of the movement. |
@@ -494,6 +494,7 @@ The examination found one defect of low priority, and no other defect.
 
 1. Before its first row shows, a table in Chromium and in Firefox draws the lines of the
    rows that are not shown. A viewer sees empty rows. WebKit does not draw these lines.
+   Issue #770 holds this defect.
 
 ### What the examination does not tell
 
