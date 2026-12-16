@@ -111,4 +111,38 @@ defmodule Expresso.E2E.MathCopyTest do
     assert gap(box(page, second), box(page, ".hole2")) < 1
     assert gap(box(page, ~s(math.math-copy[data-part="arg@hole1"])), box(page, ".hole1")) < 1
   end
+
+  # The handout is hidden in the present view, and paper changes the root font.
+  # Each copy of the handout still has its place, so a printed page shows the
+  # copy on its target.
+  test "a printed page shows each copy of a part of a formula on its target", %{
+    page: page,
+    tmp_dir: tmp_dir
+  } do
+    page = open(page, render(Deck, tmp_dir))
+    emulate(page, "print")
+
+    page_gap = fn selector ->
+      js(page, """
+      (() => {
+        const sheet = Array.from(document.querySelectorAll('.handout-page')).at(-1);
+        const center = (element) => {
+          const b = element.getBoundingClientRect();
+          return [b.left + b.width / 2, b.top + b.height / 2];
+        };
+        const a = center(sheet.querySelector('math.math-copy[data-part="arg@hole1"]'));
+        const b = center(sheet.querySelector(#{JSON.encode!(selector)}));
+        return Math.hypot(a[0] - b[0], a[1] - b[1]);
+      })()
+      """)
+    end
+
+    assert js(page, """
+           Array.from(document.querySelectorAll('.handout math.math-copy'))
+             .every((copy) => copy.hasAttribute('data-placed'))
+           """)
+
+    assert page_gap.(".hole1") < 1
+    emulate(page, "screen")
+  end
 end
