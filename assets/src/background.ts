@@ -391,6 +391,29 @@ function nameOf(element: Element): string {
   return `the text “${text.length > 30 ? `${text.slice(0, 30)}…` : text}”`;
 }
 
+// The share of the color of a text that shows: the product of the `opacity`
+// and of each `opacity()` term of the `filter` of the element and of each
+// ancestor below the slide. `checkVisibility` sees only an opacity of 0, and
+// the style sheet writes `set: [opacity: x]` as `filter: opacity()`.
+function shown(element: Element, slide: Element): number {
+  let product = 1;
+  for (
+    let node: Element | null = element;
+    node !== null && node !== slide;
+    node = node.parentElement
+  ) {
+    const style = getComputedStyle(node);
+    product *= Number(style.opacity);
+    for (const term of style.filter.matchAll(
+      /opacity\(\s*([\d.]+)(%?)\s*\)/g,
+    )) {
+      const amount = Number(term[1]) / (term[2] === "%" ? 100 : 1);
+      product *= Math.min(1, amount);
+    }
+  }
+  return product;
+}
+
 // Return the name of each element of a slide whose text has less than its
 // minimum contrast on the background of the slide. A slide with no
 // `background` option returns no name. A text that does not show, such as a
@@ -445,6 +468,9 @@ export function measure(slide: Element): string[] {
     const color = resolveColor(svg ? style.fill : style.color, probe);
     if (color !== null && svg) {
       color.alpha *= alpha(style.fillOpacity);
+    }
+    if (color !== null) {
+      color.alpha *= shown(element, slide);
     }
     if (color !== null && color.alpha === 0) {
       continue;
