@@ -376,6 +376,34 @@ defmodule Expresso.E2E.BackgroundCheckTest do
     refute output =~ "background-contrast"
   end
 
+  # The gradient has one stop in `oklch()` and one in `rgb()`. Both stops are
+  # light, and the text is dark, so the text passes. The canvas must draw the
+  # gradient. Without it, the canvas shows the dark slide only, and the text
+  # fails.
+  @modern_gradient """
+  defmodule BackgroundModernGradientDeck do
+    use Expresso
+
+    name "background modern gradient deck"
+    css ":root { --background: #111111; --accent: oklch(0.98 0 0); } .dark { color: #222222; }"
+
+    slide "gradient" do
+      background gradient: [:accent, "#ffffff"], angle: 135
+      sr_heading false
+
+      text_box do
+        text_area(text: "Dark", class: "dark")
+      end
+    end
+  end
+  """
+
+  test "--check=a11y draws a gradient with a stop in a modern color space", %{tmp_dir: dir} do
+    {_status, output} = check(dir, @modern_gradient, :a11y)
+
+    refute output =~ "background-contrast"
+  end
+
   test "--check=layout does not measure the background", %{tmp_dir: dir} do
     {status, output} = check(dir, @deck, :layout)
 

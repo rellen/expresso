@@ -191,9 +191,12 @@ export function gradientLine(
 // gradient of the `background` option, or null. The renderer writes the angle
 // in degrees and no place for a color, so the colors are at equal distances.
 // Chrome omits the default angle of 180 degrees, so a gradient with no angle
-// gets 180. A `to <side>` direction returns null.
+// gets 180. A `to <side>` direction returns null. A color in any color space
+// is a stop, as `resolveColor` reads it. A stop that is not a color returns
+// null.
 export function parseGradient(
   text: string,
+  probe: Probe | null = null,
 ): { degrees: number; colors: string[] } | null {
   const match = /^linear-gradient\(\s*(?:(-?[\d.]+)deg\s*,)?(.*)\)$/s.exec(
     text.trim(),
@@ -202,8 +205,30 @@ export function parseGradient(
     return null;
   }
   const degrees = match[1] === undefined ? 180 : Number(match[1]);
-  const colors = (match[2] ?? "").match(/(rgba?|color)\([^)]*\)/g) ?? [];
-  return colors.length < 2 ? null : { degrees, colors };
+  const colors = splitStops(match[2] ?? "");
+  const valid = colors.every((color) => resolveColor(color, probe) !== null);
+  return colors.length < 2 || !valid ? null : { degrees, colors };
+}
+
+// The parts of a list that a comma separates, when the comma is not inside a
+// parenthesis. Each part has no space at its ends.
+function splitStops(list: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let index = 0; index < list.length; index += 1) {
+    const char = list[index];
+    if (char === "(") {
+      depth += 1;
+    } else if (char === ")") {
+      depth -= 1;
+    } else if (char === "," && depth === 0) {
+      parts.push(list.slice(start, index).trim());
+      start = index + 1;
+    }
+  }
+  parts.push(list.slice(start).trim());
+  return parts;
 }
 
 // The minimum contrast of a text: 3 for large text, and 4.5 for each other
@@ -290,7 +315,7 @@ function draw(
       }
       continue;
     }
-    const gradient = parseGradient(style.backgroundImage);
+    const gradient = parseGradient(style.backgroundImage, probe);
     if (gradient !== null) {
       const line = gradientLine(width, height, gradient.degrees);
       const fill = context.createLinearGradient(
