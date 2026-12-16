@@ -280,6 +280,57 @@ reason, `.c8rc.json` gives global limits, and no limit for each file.
 The line count of `c8` counts a comment line as covered. Thus the line value is a little
 larger than the real value. This is acceptable for a floor.
 
+## Mutation testing
+
+Coverage tells which lines a test runs. It does not tell if a test checks the result of a
+line. Mutation testing finds such a gap. [StrykerJS](https://stryker-mutator.io) changes
+the code in small ways, for example `<` to `<=`, and it runs the tests for each change. A
+change is a mutant. A test that fails kills the mutant. A mutant that survives shows code
+that no test checks.
+
+The run is a manual trial. It is not a step of `mix check` or of the workflow, because
+some surviving mutants are noise, and a gate on the score would fail for them.
+
+Run it from the root of the repository:
+
+```sh
+npm run mutate
+```
+
+`stryker.config.json` gives the settings:
+
+- `mutate` lists the core modules: `state.ts`, `interpreter.ts`, `speaker.ts` and
+  `decode.ts`. A run for more modules takes much longer.
+- The runner is `tap`. It runs each file of `assets/test/` as a script of Node, and it
+  reads the TAP report of the file. Thus `nodeArgs` gives `--test-reporter=tap`. Node
+  prints a different report to a pipe by default, and each mutant then ends with an error.
+- `coverageAnalysis` is `perTest`. A mutant runs only the test files that run its line.
+- `ignorePatterns` keeps `_build/`, `deps/` and other large directories out of the copy
+  of the project that StrykerJS makes. Without it, the copy fails on a socket in
+  `_build/`.
+
+On 2026-12-16, a run took approximately 2.5 to 3 minutes on a machine with 9 cores. It
+copies the project to `.stryker-tmp/`. The text report and the JSON report
+`reports/mutation/mutation.json` show the result. `.gitignore` ignores both directories.
+
+To read the result, look at each mutant with the status `Survived` or `NoCoverage`. The
+report shows the line, the change and the test files that ran the line. For each one,
+decide:
+
+- A real gap: the changed code has an effect that a user can see. Add a test that fails
+  for the mutant.
+- Noise: the change has no effect that a test can see. Examples are a change of the text
+  of an error that only `validate.ts` reads, `Number("")` that is `0` where a guard
+  refuses `0`, and a branch that the trusted program of the renderer never reaches.
+
+Do not add a test for noise. About 1 survivor in 5 shows a real gap. The score also changes
+a little between runs, because a mutant that makes a test wait forever counts as killed
+after a time-out.
+
+Run it after a change to one of the four modules, and add a module to `mutate` when it
+holds logic that the tests must check. Look at it again for permanent use only if the manual
+runs keep finding real gaps.
+
 ## Schema of the presenter
 
 `Expresso.Presenter.Schema` describes the JSON form of each value that Elixir writes for

@@ -26,3 +26,7 @@ node_modules/
 # makes when it compiles in dev and in test
 /priv/lib/
 /tools/**/.Elixir.*.zig
+
+# the output of StrykerJS, see docs/development/presenter-script.md
+/.stryker-tmp/
+/reports/
