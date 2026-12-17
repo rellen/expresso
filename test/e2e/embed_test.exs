@@ -31,7 +31,7 @@ defmodule Expresso.E2E.EmbedTest do
     name "named deck"
 
     slide "local" do
-      heading "Line 4: a factory in one file"
+      heading "Line 4: a factory in one file, with its machines, its orders and its plan"
 
       embed "test/fixtures/page.html" do
         title "A page that counts"
