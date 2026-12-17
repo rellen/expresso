@@ -76,13 +76,17 @@ html {
     var(--mirror-height) * 48 / 720
   );
 }
+/*
+ * The sizes of the headings make a scale with the ratio 1.5 to the text of the
+ * slide: 1rem for the text, 1.25rem for `h2` and 1.5rem for `h1`.
+ * `docs/demo-themes.md` gives the reasons.
+ */
 h1 {
-  font-size: 2rem;
+  font-size: 1.5rem;
   font-weight: 400;
-  text-transform: uppercase;
 }
 h2 {
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   font-weight: 400;
 }
 .header {

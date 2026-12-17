@@ -356,13 +356,14 @@ defmodule Expresso.E2E.CheckTest do
     assert output =~ "the layout at 1280 × 720 and 1920 × 1080\n"
   end
 
-  # A heading of three lines at 1280 × 720 leaves a small height, so the
-  # chart and its text become small. The chart stays in the window (issue
+  # A heading of four lines at 1280 × 720 leaves a small height, so the
+  # chart and its text become small. At 1.5rem, a line of the heading holds
+  # approximately 33 characters. The chart stays in the window (issue
   # #248).
   @small_chart String.replace(
                  @named_chart,
                  ~s(heading "Energy in a year"),
-                 ~s(heading "Energy in a year, by the source of the energy")
+                 ~s(heading "Energy in a year, by the source of the energy, by the region of the country, by the hour of the day and by the kind of user")
                )
 
   test "--check=layout finds a chart with text that is too small to read", %{tmp_dir: dir} do
