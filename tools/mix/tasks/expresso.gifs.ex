@@ -4,12 +4,20 @@ defmodule Mix.Tasks.Expresso.Gifs do
 
       mix expresso.gifs [--partition I/N] [output] [name ...]
 
-  The task renders each example deck to an HTML file with `Expresso.main/2`.
-  `Expresso.Recorder` then opens each HTML file in Chromium, does the actions
-  of the example, and returns the frames. The task writes one GIF for each
-  example into the output directory, with `Expresso.Gif`, or one PNG for a
+  The task renders each example deck to an HTML file. `Expresso.Recorder`
+  then opens each HTML file in Chromium, does the actions of the example, and
+  returns the frames. The task writes one GIF for each example and each color
+  scheme into the output directory, with `Expresso.Gif`, or one PNG for a
   still. The default output directory is `_build/gifs`. With a list of names,
   the task records only those examples.
+
+  An example deck without a `theme` option gets the two variants of Rosé Pine:
+  Rosé Pine Dawn for a light color scheme and Rosé Pine Moon for a dark one.
+  The task records such an example two times, as `name.gif` with the light
+  scheme and as `name-dark.gif` with the dark scheme. A guide shows the file
+  that agrees with the color scheme of the reader. A deck with a `theme`
+  option keeps its theme, and the task records it one time.
+  `docs/demo-themes.md` gives the design.
 
   The option `--partition I/N` records one part of the examples. `N` is the
   number of parts, and `I` is the part to record, from 1 to `N`. Part `I` holds
@@ -17,7 +25,7 @@ defmodule Mix.Tasks.Expresso.Gifs do
   division by `N`. The parts are of nearly equal size, and each example is in
   exactly one part. The task renders only the decks that its part needs. The
   option and a list of names together select the examples of the list that are
-  in the part. CI runs two parts in parallel jobs.
+  in the part. CI runs four parts in parallel jobs.
 
   The task makes the GIFs for the guides in `docs/` from the decks of
   `examples/animations/`. It makes the GIFs and the stills for
@@ -42,14 +50,15 @@ defmodule Mix.Tasks.Expresso.Gifs do
   @typedoc """
   An example: its name, the path of its deck file, the address after the path
   of the HTML file, its actions, whether it is a still, the page that shows
-  it, and the theme of the deck
+  it, the theme of the deck and its color schemes
 
   An action is a key, or `{:advance, milliseconds}`, which moves the clock of
   the page. The speaker view then shows a later time. A still gives one PNG
   after the actions, and each other example gives a GIF of each action. The
   height is the height of the picture, in the layout of a window of 1280 by
   720 pixels. A still of the handout view can then show several pages. A
-  theme replaces the `theme` option of the deck, and `nil` keeps it.
+  theme replaces the `theme` option of the deck, and `nil` keeps it. The task
+  records the example one time for each color scheme.
   """
   @type example :: %{
           name: String.t(),
@@ -59,7 +68,8 @@ defmodule Mix.Tasks.Expresso.Gifs do
           still: boolean(),
           height: pos_integer(),
           page: :guides | :presenter | :themes,
-          theme: atom() | nil
+          theme: Expresso.Palette.theme() | nil,
+          schemes: [Expresso.Recorder.scheme(), ...]
         }
 
   # The examples of the guides. Each guide shows the code of its decks and the
@@ -364,6 +374,14 @@ defmodule Mix.Tasks.Expresso.Gifs do
 
   @defaults %{address: "", actions: [], still: false, height: 720, theme: nil}
 
+  # The theme of each example deck without a `theme` option.
+  @rose_pine [dark: :rose_pine_moon, light: :rose_pine_dawn]
+
+  # The example decks with a `theme` option. Each one shows its own theme, so
+  # the task records it one time, with the light color scheme.
+  @own_theme ~w(background.exs dim_contrast.exs qr_code.exs qr_code_colors.exs
+                theme_map.exs theme_variants.exs)
+
   @doc """
   Return each example, with the path of its deck file
   """
@@ -375,17 +393,49 @@ defmodule Mix.Tasks.Expresso.Gifs do
   end
 
   @doc """
-  Return the name of the file of an example in the output directory
-  """
-  @spec file(example()) :: String.t()
-  def file(%{name: name, still: true}), do: name <> ".png"
-  def file(%{name: name}), do: name <> ".gif"
+  Return the name of the file of an example in the output directory, for a
+  color scheme
 
+  The light scheme gives the name of the example, and the dark scheme adds
+  `-dark`.
+
+      iex> example = %{name: "overlay-at", still: false}
+      iex> Mix.Tasks.Expresso.Gifs.file(example, :light)
+      "overlay-at.gif"
+      iex> Mix.Tasks.Expresso.Gifs.file(%{example | still: true}, :dark)
+      "overlay-at-dark.png"
+  """
+  @spec file(example() | map(), Expresso.Recorder.scheme()) :: String.t()
+  def file(example, scheme) do
+    suffix = if scheme == :dark, do: "-dark", else: ""
+    extension = if example.still, do: ".png", else: ".gif"
+    example.name <> suffix <> extension
+  end
+
+  @doc """
+  Return the names of the files of an example in the output directory, one
+  for each color scheme
+  """
+  @spec files(example()) :: [String.t(), ...]
+  def files(example), do: Enum.map(example.schemes, &file(example, &1))
+
+  # A theme still and a deck with its own theme keep their theme. Each other
+  # deck gets the two variants of Rosé Pine, and the task records it with
+  # each color scheme.
   defp example(example, page, directory) do
-    @defaults
-    |> Map.merge(example)
-    |> Map.put(:page, page)
-    |> Map.update!(:deck, &Path.join(directory, &1))
+    example = Map.merge(@defaults, example)
+
+    {theme, schemes} =
+      if page == :themes or example.deck in @own_theme,
+        do: {example.theme, [:light]},
+        else: {@rose_pine, [:light, :dark]}
+
+    %{
+      example
+      | deck: Path.join(directory, example.deck),
+        theme: theme
+    }
+    |> Map.merge(%{page: page, schemes: schemes})
   end
 
   @doc false
@@ -401,10 +451,15 @@ defmodule Mix.Tasks.Expresso.Gifs do
     examples = selected(names, partition)
 
     # Several examples can share one deck and one theme, and the pair renders
-    # one time.
+    # one time. A deck of the DSL defines a module, so the task loads each
+    # deck file one time for each theme.
     rendered =
-      Map.new(Enum.uniq(Enum.map(examples, &{&1.deck, &1.theme})), fn {deck, theme} = key ->
-        html = Path.join(work, Path.basename(deck, ".exs") <> "-#{theme}.html")
+      examples
+      |> Enum.map(&{&1.deck, &1.theme})
+      |> Enum.uniq()
+      |> Enum.with_index()
+      |> Map.new(fn {{deck, theme} = key, index} ->
+        html = Path.join([work, "#{index}", Path.basename(deck, ".exs") <> ".html"])
         render(deck, theme, html)
         {key, html}
       end)
@@ -412,28 +467,33 @@ defmodule Mix.Tasks.Expresso.Gifs do
     recorder = Recorder.start()
 
     try do
-      Enum.each(examples, fn example ->
+      for example <- examples, scheme <- example.schemes do
         html = Map.fetch!(rendered, {example.deck, example.theme})
         url = "file://" <> Path.expand(html) <> example.address
-        frames = Recorder.record(recorder, url, example.actions, example.height)
-        path = Path.join(output, file(example))
+        frames = Recorder.record(recorder, url, example.actions, example.height, scheme)
+        path = Path.join(output, file(example, scheme))
         write(path, contents(example, frames))
         Mix.shell().info("#{path}: #{describe(example, frames)}")
-      end)
+      end
     after
       Recorder.stop(recorder)
     end
   end
 
-  defp render(deck, nil, html), do: :ok = Expresso.main(deck, html)
+  # The task writes the HTML file as `Expresso.main/2` does, with the copies of
+  # the files of `external` elements next to it. A theme replaces the theme of
+  # the deck.
+  defp render(deck_file, theme, html) do
+    {:ok, deck} = Expresso.load_file(deck_file)
+    deck = if theme, do: %{deck | metadata: Map.put(deck.metadata, :theme, theme)}, else: deck
+    File.mkdir_p!(Path.dirname(html))
+    directory = Expresso.MediaFiles.directory(html)
 
-  # The deck of the themes is a script of `Expresso.Builder`, so each
-  # evaluation gives a new deck and defines no module.
-  defp render(deck, theme, html) do
-    {value, _bindings} = Code.eval_file(deck)
-    {:ok, deck} = Expresso.to_deck(value)
-    deck = %{deck | metadata: Map.put(deck.metadata, :theme, theme)}
-    write(html, Expresso.Deck.render(deck))
+    {document, copies} =
+      Expresso.MediaFiles.collect(directory, fn -> Expresso.Deck.render(deck) end)
+
+    write(html, document)
+    :ok = Expresso.MediaFiles.write(copies, html)
   end
 
   # A still is the last frame, which shows the page after each action.

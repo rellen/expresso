@@ -37,7 +37,10 @@ end
 Examples.SpeakerNotes
 ```
 
-![The speaker view at three steps: the note of the slide stays, and the note under it changes with the step](https://raw.githubusercontent.com/rellen/expresso/media/speaker-notes.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/speaker-notes-dark.gif">
+  <img alt="The speaker view at three steps: the note of the slide stays, and the note under it changes with the step" src="https://raw.githubusercontent.com/rellen/expresso/media/speaker-notes.gif">
+</picture>
 
 - `**slow**` shows as bold text, and a line that starts with `-` is an item of a list.
 - A line break in a paragraph stays a line break.

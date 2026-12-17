@@ -106,7 +106,10 @@ end
 Examples.OverlayDimColor
 ```
 
-![The item in the accent color dims when the next item shows](https://raw.githubusercontent.com/rellen/expresso/media/overlay-dim-color.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-dim-color-dark.gif">
+  <img alt="The item in the accent color dims when the next item shows" src="https://raw.githubusercontent.com/rellen/expresso/media/overlay-dim-color.gif">
+</picture>
 
 The text then dims as the text of the theme does, and it keeps 3:1 and Lc 30 on its
 background. Each built-in role has a dimmed color. For the names, see
@@ -177,4 +180,7 @@ end
 Examples.StyleHeading
 ```
 
-![The first slide has its heading in the center, and the second slide has its heading at the left](https://raw.githubusercontent.com/rellen/expresso/media/style-heading.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/style-heading-dark.gif">
+  <img alt="The first slide has its heading in the center, and the second slide has its heading at the left" src="https://raw.githubusercontent.com/rellen/expresso/media/style-heading.gif">
+</picture>

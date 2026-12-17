@@ -32,7 +32,10 @@ end
 Examples.Audio
 ```
 
-![The text of the slide, and the controls of the sound at the bottom](https://raw.githubusercontent.com/rellen/expresso/media/audio.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/audio-dark.png">
+  <img alt="The text of the slide, and the controls of the sound at the bottom" src="https://raw.githubusercontent.com/rellen/expresso/media/audio.png">
+</picture>
 
 A browser plays a sound only after the first key or click in the document. A sound on the
 first slide therefore starts at the first key that does not hide it. On a first slide with
@@ -77,7 +80,10 @@ end
 Examples.AudioAt
 ```
 
-![The second text shows at step 2, when the chime plays](https://raw.githubusercontent.com/rellen/expresso/media/audio-at.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/audio-at-dark.gif">
+  <img alt="The second text shows at step 2, when the chime plays" src="https://raw.githubusercontent.com/rellen/expresso/media/audio-at.gif">
+</picture>
 
 ## Show the sound in the handout view
 
@@ -101,7 +107,10 @@ end
 Examples.AudioHandout
 ```
 
-![The page of the handout view shows the title of the chime and the notes](https://raw.githubusercontent.com/rellen/expresso/media/audio-handout.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/audio-handout-dark.png">
+  <img alt="The page of the handout view shows the title of the chime and the notes" src="https://raw.githubusercontent.com/rellen/expresso/media/audio-handout.png">
+</picture>
 
 ## Make a small sound file
 

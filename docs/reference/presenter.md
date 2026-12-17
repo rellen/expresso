@@ -77,7 +77,10 @@ numbers count only the slides of the talk. The overview, the menu and a link go 
 
 A presentation remote sends `Page Down` and `Page Up`, so it works with the deck.
 
-![Three steps forward, one step back, a black screen, and the last slide](https://raw.githubusercontent.com/rellen/expresso/media/present-keys.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/present-keys-dark.gif">
+  <img alt="Three steps forward, one step back, a black screen, and the last slide" src="https://raw.githubusercontent.com/rellen/expresso/media/present-keys.gif">
+</picture>
 
 ### Mouse and touch screen
 
@@ -115,7 +118,10 @@ window shows the overview. The overview knows these keys:
 
 <!-- /keys -->
 
-![The overview opens, the selection moves two slides, and Enter goes to that slide](https://raw.githubusercontent.com/rellen/expresso/media/present-overview.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/present-overview-dark.gif">
+  <img alt="The overview opens, the selection moves two slides, and Enter goes to that slide" src="https://raw.githubusercontent.com/rellen/expresso/media/present-overview.gif">
+</picture>
 
 ## Menu
 
@@ -141,7 +147,10 @@ the menu. The menu knows these keys:
 
 <!-- /keys -->
 
-![The menu opens, the cursor moves two steps, and Enter goes to that step](https://raw.githubusercontent.com/rellen/expresso/media/present-menu.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/present-menu-dark.gif">
+  <img alt="The menu opens, the cursor moves two steps, and Enter goes to that step" src="https://raw.githubusercontent.com/rellen/expresso/media/present-menu.gif">
+</picture>
 
 ### Button of the menu
 
@@ -218,7 +227,10 @@ more than one minute behind, and red after the end of the time.
 Each step gets the same part of the time. The presenter is behind when the presenter used
 more time than the steps before the current step get.
 
-![The timer runs, the time left turns amber behind the pace, and red after the end](https://raw.githubusercontent.com/rellen/expresso/media/present-pace.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/present-pace-dark.gif">
+  <img alt="The timer runs, the time left turns amber behind the pace, and red after the end" src="https://raw.githubusercontent.com/rellen/expresso/media/present-pace.gif">
+</picture>
 
 ## Handout view
 
@@ -238,7 +250,10 @@ no key. In this view, only these keys operate, so the other keys scroll the page
 
 <!-- /keys -->
 
-![The handout view: three pages, one for each step, with the notes under each page](https://raw.githubusercontent.com/rellen/expresso/media/present-handout.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/present-handout-dark.png">
+  <img alt="The handout view: three pages, one for each step, with the notes under each page" src="https://raw.githubusercontent.com/rellen/expresso/media/present-handout.png">
+</picture>
 
 A slide can select the steps that get a page, with the forms of `at`:
 
@@ -322,7 +337,10 @@ in the speaker view shows a table with the time of each slide. It also shows the
 [the advance option](advance-option.md) for those times. For the design, see
 [The rehearsal](../rehearsal.md).
 
-![The speaker view shows a table with the time of each of four slides, and the lines of the advance option under it](https://raw.githubusercontent.com/rellen/expresso/media/rehearsal.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/rehearsal-dark.png">
+  <img alt="The speaker view shows a table with the time of each of four slides, and the lines of the advance option under it" src="https://raw.githubusercontent.com/rellen/expresso/media/rehearsal.png">
+</picture>
 
 | Key or address | Effect |
 | --- | --- |
@@ -352,7 +370,10 @@ The key `l` in the present view or in the speaker view turns the laser pointer o
 dot then goes with the mouse, or with your finger on a touch screen, in the two windows.
 For the design, see [The laser pointer](../laser-pointer.md).
 
-![The key l turns the pointer on, the dot moves along a sentence, and the next step turns it off](https://raw.githubusercontent.com/rellen/expresso/media/present-laser.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/present-laser-dark.gif">
+  <img alt="The key l turns the pointer on, the dot moves along a sentence, and the next step turns it off" src="https://raw.githubusercontent.com/rellen/expresso/media/present-laser.gif">
+</picture>
 
 These rules apply:
 
@@ -375,7 +396,10 @@ The key `x` in the present view or in the speaker view turns the drawing on. A d
 the mouse, or of your finger on a touch screen, then draws a line on the slide, in the two
 windows. For the design, see [The drawing](../drawing.md).
 
-![The key x turns the drawing on, the pen draws a line under a sentence, the highlighter marks two words, and the key c removes the drawing](https://raw.githubusercontent.com/rellen/expresso/media/present-drawing.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/present-drawing-dark.gif">
+  <img alt="The key x turns the drawing on, the pen draws a line under a sentence, the highlighter marks two words, and the key c removes the drawing" src="https://raw.githubusercontent.com/rellen/expresso/media/present-drawing.gif">
+</picture>
 
 | Key | Effect |
 | --- | --- |
@@ -406,7 +430,10 @@ A click with the Alt key on a slide of the present view or of the speaker view z
 part of the slide under the mouse then fills the window, in the two windows. For the design,
 see [The zoom](../zoom.md).
 
-![A click with the Alt key on a table makes the table fill the window, and the key Esc shows the full slide again](https://raw.githubusercontent.com/rellen/expresso/media/present-zoom.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/present-zoom-dark.gif">
+  <img alt="A click with the Alt key on a table makes the table fill the window, and the key Esc shows the full slide again" src="https://raw.githubusercontent.com/rellen/expresso/media/present-zoom.gif">
+</picture>
 
 | Key or click | Effect |
 | --- | --- |
@@ -446,7 +473,10 @@ A thin bar at the bottom of the present view shows the part of the talk that is 
 step in each slide of the talk counts one time, step 0 also, and a hidden slide does not count. Write
 `progress false` in the deck to hide the bar at the start. The key `g` can still show it.
 
-![The bar at the bottom grows with each step](https://raw.githubusercontent.com/rellen/expresso/media/present-progress.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/present-progress-dark.gif">
+  <img alt="The bar at the bottom grows with each step" src="https://raw.githubusercontent.com/rellen/expresso/media/present-progress.gif">
+</picture>
 
 ## Slide numbers
 
@@ -456,7 +486,10 @@ Slide 1 shows no number, because it is usually the title slide. The handout view
 print show the numbers too. The numbers count only the slides of the talk, so a hidden
 slide shows no number.
 
-![Slide 3 of 6, with the number in the right corner at the bottom](https://raw.githubusercontent.com/rellen/expresso/media/present-slide-numbers.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/present-slide-numbers-dark.png">
+  <img alt="Slide 3 of 6, with the number in the right corner at the bottom" src="https://raw.githubusercontent.com/rellen/expresso/media/present-slide-numbers.png">
+</picture>
 
 ## Transitions and morph
 

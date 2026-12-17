@@ -86,4 +86,7 @@ end
 Examples.CssFiles
 ```
 
-![The heading of each slide has the picture as its background](https://raw.githubusercontent.com/rellen/expresso/media/css-files.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/css-files-dark.gif">
+  <img alt="The heading of each slide has the picture as its background" src="https://raw.githubusercontent.com/rellen/expresso/media/css-files.gif">
+</picture>

@@ -76,3 +76,5 @@ documentation:
 - `docs/beta-reductions.md` — the design for each step of a β-reduction, and its progress.
 - `docs/reveal-first-step.md` — the design for a step 0 of a slide, which opens the slide
   with no child of `reveal` on it. The code contains this design.
+- `docs/demo-themes.md` — the design for the light and the dark pictures of the guides, in
+  Rosé Pine, and for the size of the headings. The code contains this design.

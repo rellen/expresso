@@ -135,7 +135,10 @@ WEBVTT
 A test pattern moves to the right.
 ```
 
-![A video with a line of captions at its bottom](https://raw.githubusercontent.com/rellen/expresso/media/video-captions.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/video-captions-dark.png">
+  <img alt="A video with a line of captions at its bottom" src="https://raw.githubusercontent.com/rellen/expresso/media/video-captions.png">
+</picture>
 
 ## Errors
 

@@ -48,7 +48,10 @@ end
 Examples.Accessible
 ```
 
-![The deck moves to the second slide, then the menu opens and its cursor moves to the third slide](https://raw.githubusercontent.com/rellen/expresso/media/accessible.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/accessible-dark.gif">
+  <img alt="The deck moves to the second slide, then the menu opens and its cursor moves to the third slide" src="https://raw.githubusercontent.com/rellen/expresso/media/accessible.gif">
+</picture>
 
 ### A slide with no heading
 
@@ -131,7 +134,10 @@ end
 Examples.VideoCaptions
 ```
 
-![A video with a line of captions at its bottom](https://raw.githubusercontent.com/rellen/expresso/media/video-captions.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/video-captions-dark.png">
+  <img alt="A video with a line of captions at its bottom" src="https://raw.githubusercontent.com/rellen/expresso/media/video-captions.png">
+</picture>
 
 `examples/animations/clip.vtt` holds the captions:
 

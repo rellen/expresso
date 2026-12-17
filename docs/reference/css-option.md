@@ -128,4 +128,7 @@ of text toward its dimmed color with this value. A rule of the deck that gives a
 text does not dim. To make it dim, see
 [Make a color of your own dim](../how-to/style-one-slide.md#make-a-color-of-your-own-dim).
 
-![A box that bounces in, a box that drops in, and a marker](https://raw.githubusercontent.com/rellen/expresso/media/overlay-custom.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-custom-dark.gif">
+  <img alt="A box that bounces in, a box that drops in, and a marker" src="https://raw.githubusercontent.com/rellen/expresso/media/overlay-custom.gif">
+</picture>

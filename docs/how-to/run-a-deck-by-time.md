@@ -53,7 +53,10 @@ end
 Examples.TimedDeck
 ```
 
-![The key j goes to the slide after the title. The deck then goes to each next slide by itself, and after the last slide it shows the title again.](https://raw.githubusercontent.com/rellen/expresso/media/timed-deck.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/timed-deck-dark.gif">
+  <img alt="The key j goes to the slide after the title. The deck then goes to each next slide by itself, and after the last slide it shows the title again." src="https://raw.githubusercontent.com/rellen/expresso/media/timed-deck.gif">
+</picture>
 
 Each step now shows for 20 seconds, and the present view then goes to the next step. These
 rules apply to the example:

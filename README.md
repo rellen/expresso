@@ -56,7 +56,10 @@ Render it, and open `my_deck.html` in a browser:
 mix expresso my_deck.exs my_deck.html
 ```
 
-![Three steps forward, one step back, a black screen, and the last slide](https://raw.githubusercontent.com/rellen/expresso/media/present-keys.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/present-keys-dark.gif">
+  <img alt="Three steps forward, one step back, a black screen, and the last slide" src="https://raw.githubusercontent.com/rellen/expresso/media/present-keys.gif">
+</picture>
 
 Two more options help while you write a deck:
 

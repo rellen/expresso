@@ -5,7 +5,10 @@ how to color each part, show it or put an outline around it at its own step. It 
 derivation with a line at each step. For each option, see
 [the math element](../reference/math-element.md).
 
-![The discriminant of the quadratic formula gets a color, and an outline goes around the denominator](https://raw.githubusercontent.com/rellen/expresso/media/math-parts.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/math-parts-dark.gif">
+  <img alt="The discriminant of the quadratic formula gets a color, and an outline goes around the denominator" src="https://raw.githubusercontent.com/rellen/expresso/media/math-parts.gif">
+</picture>
 
 ## Write a formula in LaTeX
 
@@ -84,7 +87,10 @@ end
 Examples.MathLines
 ```
 
-![The derivation of a quadratic equation, one line at each step](https://raw.githubusercontent.com/rellen/expresso/media/math-lines.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/math-lines-dark.gif">
+  <img alt="The derivation of a quadratic equation, one line at each step" src="https://raw.githubusercontent.com/rellen/expresso/media/math-lines.gif">
+</picture>
 
 The slide opens at step 0 with the heading and no line. The first line shows at step 1.
 
@@ -151,7 +157,10 @@ end
 Examples.MathRedex
 ```
 
-![The binder and the argument get colors, then the bound variables, then the reduced term shows with the argument in each place](https://raw.githubusercontent.com/rellen/expresso/media/math-redex.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/math-redex-dark.gif">
+  <img alt="The binder and the argument get colors, then the bound variables, then the reduced term shows with the argument in each place" src="https://raw.githubusercontent.com/rellen/expresso/media/math-redex.gif">
+</picture>
 
 1. At step 2, the binder `f` and the argument `g` get their colors.
 2. At step 3, each `f` that the binder binds gets the color of the binder.
@@ -215,7 +224,10 @@ end
 Examples.MathMove
 ```
 
-![The holes get a color, then the reduced term shows with each copy of the argument on the argument, then each copy moves into its hole](https://raw.githubusercontent.com/rellen/expresso/media/math-move.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/math-move-dark.gif">
+  <img alt="The holes get a color, then the reduced term shows with each copy of the argument on the argument, then each copy moves into its hole" src="https://raw.githubusercontent.com/rellen/expresso/media/math-move.gif">
+</picture>
 
 1. At step 2, the argument and the two holes get their colors.
 2. At step 3, the reduced term shows. Each copy of the argument is on the argument, so the
@@ -291,7 +303,10 @@ end
 Examples.MathCopy
 ```
 
-![The binder, the bound variables and the argument get colors, then a copy of the argument goes into each hole of the reduced term, then the redex dims](https://raw.githubusercontent.com/rellen/expresso/media/math-copy.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/math-copy-dark.gif">
+  <img alt="The binder, the bound variables and the argument get colors, then a copy of the argument goes into each hole of the reduced term, then the redex dims" src="https://raw.githubusercontent.com/rellen/expresso/media/math-copy.gif">
+</picture>
 
 1. At step 2, the binder, each bound variable and the argument get their colors.
 2. At step 3, the reduced term shows without its two `g`. A copy of the argument fades in on
@@ -347,7 +362,10 @@ end
 Examples.MathEach
 ```
 
-![Each x of the polynomial gets a color, then a copy of the value goes into the place of each x](https://raw.githubusercontent.com/rellen/expresso/media/math-each.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/math-each-dark.gif">
+  <img alt="Each x of the polynomial gets a color, then a copy of the value goes into the place of each x" src="https://raw.githubusercontent.com/rellen/expresso/media/math-each.gif">
+</picture>
 
 1. At step 1, the polynomial and the value show.
 2. At step 2, each `x` of the polynomial and the value get their colors. The `x` of `p(x)`
@@ -407,7 +425,10 @@ end
 Examples.MathLink
 ```
 
-![The redex has its colors, then a copy of the argument moves into each hole of the next line, then the relation and the reason show](https://raw.githubusercontent.com/rellen/expresso/media/math-link.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/math-link-dark.gif">
+  <img alt="The redex has its colors, then a copy of the argument moves into each hole of the next line, then the relation and the reason show" src="https://raw.githubusercontent.com/rellen/expresso/media/math-link.gif">
+</picture>
 
 1. At step 0, only the heading shows. At step 1, the redex shows, with the binder, the bound
    variables and the argument in their colors.
@@ -458,7 +479,10 @@ end
 Examples.MathRule
 ```
 
-![The product gets a color, then each part of it moves down and the sum fades in, then the value goes into the place of x](https://raw.githubusercontent.com/rellen/expresso/media/math-rule.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/math-rule-dark.gif">
+  <img alt="The product gets a color, then each part of it moves down and the sum fades in, then the value goes into the place of x" src="https://raw.githubusercontent.com/rellen/expresso/media/math-rule.gif">
+</picture>
 
 Each rewrite takes three steps:
 
@@ -509,7 +533,10 @@ end
 Examples.MathReduce
 ```
 
-![The λ and the argument get colors, then the bound variable, then the body moves down, then the argument goes into its place, and the next reduction does the same in three steps](https://raw.githubusercontent.com/rellen/expresso/media/math-reduce.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/math-reduce-dark.gif">
+  <img alt="The λ and the argument get colors, then the bound variable, then the body moves down, then the argument goes into its place, and the next reduction does the same in three steps" src="https://raw.githubusercontent.com/rellen/expresso/media/math-reduce.gif">
+</picture>
 
 Each reduction takes four steps:
 

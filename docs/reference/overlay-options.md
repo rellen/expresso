@@ -28,7 +28,10 @@ The steps that show the element. The element fades in when the slide moves to on
 steps, and it fades out when the slide moves to a different step. An element without `at`
 shows at each step. A child shows only at the steps of its parent.
 
-![Elements that fade in at steps 2 and 3](https://raw.githubusercontent.com/rellen/expresso/media/overlay-at.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-at-dark.gif">
+  <img alt="Elements that fade in at steps 2 and 3" src="https://raw.githubusercontent.com/rellen/expresso/media/overlay-at.gif">
+</picture>
 
 ## `effect`
 
@@ -58,9 +61,15 @@ has no result.
 
 The `css` option of the deck can give more effects. See [The css option](css-option.md).
 
-![Five boxes, each with a different effect](https://raw.githubusercontent.com/rellen/expresso/media/overlay-effects.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-effects-dark.gif">
+  <img alt="Five boxes, each with a different effect" src="https://raw.githubusercontent.com/rellen/expresso/media/overlay-effects.gif">
+</picture>
 
-![The items of a list fly up one after the other, and the last item flies out after a step back](https://raw.githubusercontent.com/rellen/expresso/media/overlay-effect-list.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-effect-list-dark.gif">
+  <img alt="The items of a list fly up one after the other, and the last item flies out after a step back" src="https://raw.githubusercontent.com/rellen/expresso/media/overlay-effect-list.gif">
+</picture>
 
 ### Effect `:type`
 
@@ -108,7 +117,10 @@ These rules apply:
   `--type-cursor-width` and `--type-cursor-color` change the cursor. See
   [The css option](css-option.md).
 
-![A sentence types, and then two groups of lines of code type](https://raw.githubusercontent.com/rellen/expresso/media/typewriter.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/typewriter-dark.gif">
+  <img alt="A sentence types, and then two groups of lines of code type" src="https://raw.githubusercontent.com/rellen/expresso/media/typewriter.gif">
+</picture>
 
 ## `on`
 
@@ -329,17 +341,35 @@ then moves, changes its size and turns together. Code keeps the colors of its sy
 `color` changes only the text without a syntax color. The theme writes the dimmed color of
 each role, such as `--text-dim`, and a deck can replace one in its `css` option.
 
-![The alert state at step 2](https://raw.githubusercontent.com/rellen/expresso/media/overlay-alert.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-alert-dark.gif">
+  <img alt="The alert state at step 2" src="https://raw.githubusercontent.com/rellen/expresso/media/overlay-alert.gif">
+</picture>
 
-![The move of a box at step 2](https://raw.githubusercontent.com/rellen/expresso/media/overlay-move.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-move-dark.gif">
+  <img alt="The move of a box at step 2" src="https://raw.githubusercontent.com/rellen/expresso/media/overlay-move.gif">
+</picture>
 
-![A box that grows at step 2 and turns at step 3](https://raw.githubusercontent.com/rellen/expresso/media/overlay-scale.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-scale-dark.gif">
+  <img alt="A box that grows at step 2 and turns at step 3" src="https://raw.githubusercontent.com/rellen/expresso/media/overlay-scale.gif">
+</picture>
 
-![Text that turns red at step 2, and a box that fades to 30% at step 3](https://raw.githubusercontent.com/rellen/expresso/media/overlay-color.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-color-dark.gif">
+  <img alt="Text that turns red at step 2, and a box that fades to 30% at step 3" src="https://raw.githubusercontent.com/rellen/expresso/media/overlay-color.gif">
+</picture>
 
-![A table row with an outline at step 2, and a row that moves at step 3](https://raw.githubusercontent.com/rellen/expresso/media/overlay-row.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-row-dark.gif">
+  <img alt="A table row with an outline at step 2, and a row that moves at step 3" src="https://raw.githubusercontent.com/rellen/expresso/media/overlay-row.gif">
+</picture>
 
-![A diagram box that moves up with its arrow at step 2, and a new box and arrow at step 3](https://raw.githubusercontent.com/rellen/expresso/media/overlay-diagram.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-diagram-dark.gif">
+  <img alt="A diagram box that moves up with its arrow at step 2, and a new box and arrow at step 3" src="https://raw.githubusercontent.com/rellen/expresso/media/overlay-diagram.gif">
+</picture>
 
 ## `reveal`
 
@@ -367,9 +397,15 @@ steps 1, 2 and 3.
 - The option `reveal_with_slide true` removes step 0. See
   [The `reveal_with_slide` option](reveal-with-slide-option.md).
 
-![The items of a list, one at each step](https://raw.githubusercontent.com/rellen/expresso/media/overlay-list.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-list-dark.gif">
+  <img alt="The items of a list, one at each step" src="https://raw.githubusercontent.com/rellen/expresso/media/overlay-list.gif">
+</picture>
 
-![Two groups of lines of code](https://raw.githubusercontent.com/rellen/expresso/media/overlay-code.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-code-dark.gif">
+  <img alt="Two groups of lines of code" src="https://raw.githubusercontent.com/rellen/expresso/media/overlay-code.gif">
+</picture>
 
 ## `dim`
 
@@ -382,9 +418,15 @@ steps, such as the header of a table, does not dim.
 A color that a rule of the deck gives to text does not dim. For the procedure to make it dim,
 see [Make a color of your own dim](../how-to/style-one-slide.md#make-a-color-of-your-own-dim).
 
-![The earlier items of a list dim](https://raw.githubusercontent.com/rellen/expresso/media/overlay-dim.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-dim-dark.gif">
+  <img alt="The earlier items of a list dim" src="https://raw.githubusercontent.com/rellen/expresso/media/overlay-dim.gif">
+</picture>
 
-![The earlier groups of lines of code dim](https://raw.githubusercontent.com/rellen/expresso/media/overlay-dim-code.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-dim-code-dark.gif">
+  <img alt="The earlier groups of lines of code dim" src="https://raw.githubusercontent.com/rellen/expresso/media/overlay-dim-code.gif">
+</picture>
 
 ## `auto_reveal`
 
@@ -429,7 +471,10 @@ entities and the state `dim`.
 An element with `effect :type` reads the option in a different way. See
 [The effect `:type`](#effect-type).
 
-![Four boxes that move with different speeds](https://raw.githubusercontent.com/rellen/expresso/media/overlay-speed.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-speed-dark.gif">
+  <img alt="Four boxes that move with different speeds" src="https://raw.githubusercontent.com/rellen/expresso/media/overlay-speed.gif">
+</picture>
 
 ## `easing`
 
@@ -442,7 +487,10 @@ The change of the speed during each animation of an element.
 | `:linear` | The same speed from the start to the end. |
 | `:spring` | A small overshoot at the end, as a spring. |
 
-![Four boxes that move with different easings](https://raw.githubusercontent.com/rellen/expresso/media/overlay-easing.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-easing-dark.gif">
+  <img alt="Four boxes that move with different easings" src="https://raw.githubusercontent.com/rellen/expresso/media/overlay-easing.gif">
+</picture>
 
 ## Rules of `speed` and `easing`
 
