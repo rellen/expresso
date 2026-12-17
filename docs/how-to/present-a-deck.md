@@ -30,7 +30,10 @@ The keys operate in either window, and the two windows show the same step. Press
 speaker view to give a black screen to the audience. Press `w` to give a white screen in a
 light room. The next key shows the slide again.
 
-![The speaker view: the current step, the next step, the notes, the position, the timer and the time left](https://raw.githubusercontent.com/rellen/expresso/media/present-speaker.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/present-speaker-dark.png">
+  <img alt="The speaker view: the current step, the next step, the notes, the position, the timer and the time left" src="https://raw.githubusercontent.com/rellen/expresso/media/present-speaker.png">
+</picture>
 
 ## Keep to the time
 
@@ -107,7 +110,10 @@ turn this off.
 
 When you open the list the next time, it shows each row again.
 
-![The list of keys opens, and the word dark shows only the rows of the theme key](https://raw.githubusercontent.com/rellen/expresso/media/present-help.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/present-help-dark.gif">
+  <img alt="The list of keys opens, and the word dark shows only the rows of the theme key" src="https://raw.githubusercontent.com/rellen/expresso/media/present-help.gif">
+</picture>
 
 ## Print a handout or make a PDF
 

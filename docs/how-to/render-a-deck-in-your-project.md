@@ -137,4 +137,7 @@ end
 Examples.ProjectRoot
 ```
 
-![The first two lines of the function show, then the last two lines](https://raw.githubusercontent.com/rellen/expresso/media/project-root.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/project-root-dark.gif">
+  <img alt="The first two lines of the function show, then the last two lines" src="https://raw.githubusercontent.com/rellen/expresso/media/project-root.gif">
+</picture>

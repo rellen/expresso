@@ -65,7 +65,10 @@ color and bold text. The `progress` option tells how each other entry looks:
 | `:check_earlier` | Gets a check mark after its title. | Keeps the color of the text. |
 | `:strike_earlier` | Gets a line through its title. | Keeps the color of the text. |
 
-![Four tables of contents on the slide of the third section, one for each value of progress](https://raw.githubusercontent.com/rellen/expresso/media/toc-progress.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/toc-progress-dark.png">
+  <img alt="Four tables of contents on the slide of the third section, one for each value of progress" src="https://raw.githubusercontent.com/rellen/expresso/media/toc-progress.png">
+</picture>
 
 A toc on a slide before the first section has no current section. Each entry then keeps the
 color of the text, whatever the value of `progress`.

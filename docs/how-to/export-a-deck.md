@@ -37,7 +37,10 @@ end
 Examples.ExportDeck
 ```
 
-![The slide "The plan" at its last step: a list of three items](https://raw.githubusercontent.com/rellen/expresso/media/export-deck.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/export-deck-dark.png">
+  <img alt="The slide &quot;The plan&quot; at its last step: a list of three items" src="https://raw.githubusercontent.com/rellen/expresso/media/export-deck.png">
+</picture>
 
 ## Install a browser
 

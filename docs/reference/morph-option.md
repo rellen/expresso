@@ -47,9 +47,15 @@ without a language are partners, and two stats without a label are partners.
 Two code elements that are partners also move each token that the two codes share, in
 order. A token moves from its place in the old code to its place in the new code.
 
-![A stat moves from the center of a slide into a column](https://raw.githubusercontent.com/rellen/expresso/media/morph.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/morph-dark.gif">
+  <img alt="A stat moves from the center of a slide into a column" src="https://raw.githubusercontent.com/rellen/expresso/media/morph.gif">
+</picture>
 
-![The tokens of a function move to their places in a longer function](https://raw.githubusercontent.com/rellen/expresso/media/morph-code.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/morph-code-dark.gif">
+  <img alt="The tokens of a function move to their places in a longer function" src="https://raw.githubusercontent.com/rellen/expresso/media/morph-code.gif">
+</picture>
 
 ### `:named`
 
@@ -63,7 +69,10 @@ their kinds can be different. Each element takes a key, such as an item of a lis
 column of a `columns` element. A key must occur one time on each of the two slides. When a
 key occurs two times on one slide, the elements with that key have no partner.
 
-![An icon moves from the center of the cover to a column of the next slide and gets smaller](https://raw.githubusercontent.com/rellen/expresso/media/morph-key.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/morph-key-dark.gif">
+  <img alt="An icon moves from the center of the cover to a column of the next slide and gets smaller" src="https://raw.githubusercontent.com/rellen/expresso/media/morph-key.gif">
+</picture>
 
 ## Rules
 

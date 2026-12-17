@@ -59,7 +59,10 @@ Examples.LayoutCheck
 
 The check gives one line for each problem, with the slide and the step:
 
-![The report in the lower right corner gives a line of code that breaks on slide 1, and a text that goes 407 px past the right edge at step 2 of slide 2](https://raw.githubusercontent.com/rellen/expresso/media/layout-check.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/layout-check-dark.png">
+  <img alt="The report in the lower right corner gives a line of code that breaks on slide 1, and a text that goes 407 px past the right edge at step 2 of slide 2" src="https://raw.githubusercontent.com/rellen/expresso/media/layout-check.png">
+</picture>
 
 To correct the deck, put a line break into the code. Also give the box a smaller distance,
 such as `x: "4rem"`. The next two sections give more ways.

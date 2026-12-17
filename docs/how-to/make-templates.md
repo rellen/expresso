@@ -122,4 +122,7 @@ end
 Examples.TemplateSection
 ```
 
-![The header shows the name of the deck, then the part of each slide, and the heading of each part is at the left](https://raw.githubusercontent.com/rellen/expresso/media/template-section.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/template-section-dark.gif">
+  <img alt="The header shows the name of the deck, then the part of each slide, and the heading of each part is at the left" src="https://raw.githubusercontent.com/rellen/expresso/media/template-section.gif">
+</picture>

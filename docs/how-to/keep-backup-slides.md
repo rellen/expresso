@@ -39,7 +39,10 @@ end
 Examples.BackupSlides
 ```
 
-![The talk goes from the result to the last slide. The overview shows the hidden slide with a dashed outline, and Enter goes to it.](https://raw.githubusercontent.com/rellen/expresso/media/backup-slides.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/backup-slides-dark.gif">
+  <img alt="The talk goes from the result to the last slide. The overview shows the hidden slide with a dashed outline, and Enter goes to it." src="https://raw.githubusercontent.com/rellen/expresso/media/backup-slides.gif">
+</picture>
 
 `j` on the slide "result" now goes to the slide "end". The slide numbers count three
 slides, so "end" shows `3 / 3`.

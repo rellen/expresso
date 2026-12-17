@@ -22,9 +22,9 @@ The jobs run in parallel on Linux, so the slowest of them gives their time:
 - `presenter`: `npm run check`, `npm run lint`, `npm run format:check`, `npm test` and
   `npm run audit`. `npm test` also fails when the coverage of the presenter script is less
   than its limits.
-- `gifs`: `mix expresso.gifs`, the GIFs and the stills of the example decks, in two jobs,
-  `gifs (1/2)` and `gifs (2/2)`. Each job records one half of the examples with
-  `--partition I/2`. The artifacts `gifs-1` and `gifs-2` hold them.
+- `gifs`: `mix expresso.gifs`, the GIFs and the stills of the example decks, in four jobs,
+  from `gifs (1/4)` to `gifs (4/4)`. Each job records one quarter of the examples with
+  `--partition I/4`. The artifacts `gifs-1` to `gifs-4` hold them.
 
 Together they run each tool of `mix check`, with the five npm commands, the browser tests
 and the tests of the graph tools.

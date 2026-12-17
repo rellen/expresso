@@ -202,7 +202,10 @@ end
 Examples.CheckDeck
 ```
 
-![A slide with the heading "The plan", two items, and a box of gray text on a gray background that is hard to read](https://raw.githubusercontent.com/rellen/expresso/media/check-deck.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/check-deck-dark.png">
+  <img alt="A slide with the heading &quot;The plan&quot;, two items, and a box of gray text on a gray background that is hard to read" src="https://raw.githubusercontent.com/rellen/expresso/media/check-deck.png">
+</picture>
 
 `--check=a11y` gives the low contrast as a problem, at the first step that has it:
 

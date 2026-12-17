@@ -26,8 +26,18 @@ defmodule Expresso.Recorder do
   # The time of the clock of the page at the start of each example.
   @epoch DateTime.to_unix(~U[2026-01-01 09:00:00Z], :millisecond)
 
-  @typedoc "The browser and the browser context of the recorder"
-  @type t :: %{browser: map(), context: map()}
+  @typedoc """
+  The browser of the recorder, and a browser context for each color scheme
+
+  `context` is the context of the example that the recorder records now.
+  """
+  @type t :: %{browser: map(), context: map(), contexts: %{scheme() => map()}}
+
+  @typedoc """
+  The value of `prefers-color-scheme` in a page. A theme with a dark and a
+  light variant shows the variant of this scheme.
+  """
+  @type scheme :: :light | :dark
 
   @typedoc """
   A key, such as `"j"`, a move of the clock of the page by a number of
@@ -83,15 +93,21 @@ defmodule Expresso.Recorder do
 
     {:ok, browser} = PlaywrightEx.launch_browser(:chromium, launch)
 
-    {:ok, context} =
-      Browser.new_context(browser.guid,
-        timeout: @timeout,
-        viewport: %{width: 1280, height: 720},
-        device_scale_factor: 0.625,
-        reduced_motion: "no-preference"
-      )
+    contexts =
+      Map.new([:light, :dark], fn scheme ->
+        {:ok, context} =
+          Browser.new_context(browser.guid,
+            timeout: @timeout,
+            viewport: %{width: 1280, height: 720},
+            device_scale_factor: 0.625,
+            reduced_motion: "no-preference",
+            color_scheme: scheme
+          )
 
-    %{browser: browser, context: context}
+        {scheme, context}
+      end)
+
+    %{browser: browser, context: contexts.light, contexts: contexts}
   end
 
   @doc "Close the browser of the recorder"
@@ -110,12 +126,17 @@ defmodule Expresso.Recorder do
   height that is more than the height of the window reaches below the window,
   so a still of the handout view shows several pages.
 
+  `scheme` is the value of `prefers-color-scheme` in the page. The default is
+  the light scheme.
+
   When Chromium refuses a screenshot, the function waits one second and
   records the example again in a new page, up to three runs in total. It
   writes a line for each new run.
   """
-  @spec record(t(), String.t(), [action()], pos_integer()) :: [frame(), ...]
-  def record(recorder, url, actions, height) do
+  @spec record(t(), String.t(), [action()], pos_integer(), scheme()) :: [frame(), ...]
+  def record(recorder, url, actions, height, scheme \\ :light) do
+    recorder = %{recorder | context: Map.fetch!(recorder.contexts, scheme)}
+
     retry(
       fn -> record_once(recorder, url, actions, height) end,
       fn ->

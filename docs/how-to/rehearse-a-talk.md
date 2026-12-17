@@ -14,7 +14,10 @@ the deck of [Run a deck by time](run-a-deck-by-time.md).
    so the title has no time.
 4. Press `e` in the speaker view. A table shows the time of each slide.
 
-![The speaker view shows a table with the time of each of four slides, and the lines of the advance option under it](https://raw.githubusercontent.com/rellen/expresso/media/rehearsal.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/rehearsal-dark.png">
+  <img alt="The speaker view shows a table with the time of each of four slides, and the lines of the advance option under it" src="https://raw.githubusercontent.com/rellen/expresso/media/rehearsal.png">
+</picture>
 
 Press `Esc` to close the table. You can then continue the talk, and a second `e` shows the
 times to that point. Press `r` to set the timer to 0:00 and to start a new record.

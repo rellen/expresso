@@ -5,20 +5,30 @@ defmodule Expresso.E2E.GifsTest do
 
   alias Expresso.Test.GifDecoder
 
-  test "mix expresso.gifs records a GIF of an example", %{tmp_dir: tmp_dir} do
+  test "mix expresso.gifs records a GIF of an example in each color scheme", %{tmp_dir: tmp_dir} do
     output = capture_io(fn -> Mix.Tasks.Expresso.Gifs.run([tmp_dir, "overlay-at"]) end)
 
     assert output =~ "overlay-at.gif"
-    assert [gif] = tmp_dir |> Path.join("*.gif") |> Path.wildcard()
-
-    decoded = gif |> File.read!() |> GifDecoder.decode()
-    assert {decoded.width, decoded.height} == {800, 450}
+    assert output =~ "overlay-at-dark.gif"
+    assert tmp_dir |> File.ls!() |> Enum.sort() == ["overlay-at-dark.gif", "overlay-at.gif"]
 
     # The first frame, then for each of the two keys the 8 frames of a fade of
     # 300 ms and one frame that holds the result. The last frame of a fade
     # shows the result, so the frame that holds the result adds its delay to it.
     fade = List.duplicate(40, 7)
-    assert Enum.map(decoded.frames, & &1.delay) == [1200] ++ fade ++ [940] ++ fade ++ [1640]
+
+    [light, dark] =
+      for name <- ["overlay-at.gif", "overlay-at-dark.gif"] do
+        decoded = tmp_dir |> Path.join(name) |> File.read!() |> GifDecoder.decode()
+        assert {decoded.width, decoded.height} == {800, 450}
+        assert Enum.map(decoded.frames, & &1.delay) == [1200] ++ fade ++ [940] ++ fade ++ [1640]
+        decoded
+      end
+
+    # The pixel at the top left is the background of the slide: #faf4ed of
+    # Rosé Pine Dawn, and #232136 of Rosé Pine Moon.
+    assert <<0xFA, 0xF4, 0xED, _rest::binary>> = hd(light.frames).rgb
+    assert <<0x23, 0x21, 0x36, _rest::binary>> = hd(dark.frames).rgb
   end
 
   test "mix expresso.gifs refuses a name that is not an example", %{tmp_dir: tmp_dir} do
@@ -50,7 +60,7 @@ defmodule Expresso.E2E.GifsTest do
     end)
 
     files = tmp_dir |> File.ls!() |> Enum.sort()
-    assert files == [Mix.Tasks.Expresso.Gifs.file(second)]
+    assert files == Enum.sort(Mix.Tasks.Expresso.Gifs.files(second))
   end
 
   test "mix expresso.gifs refuses a partition that is not valid", %{tmp_dir: tmp_dir} do

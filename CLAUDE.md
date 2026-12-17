@@ -137,6 +137,11 @@ Read these documents before you change the code:
   gives the earlier steps back. Issue #716 asked for it. The code contains this design. The
   document records twelve decisions, and each is settled. Its last section, "Result", tells
   what changed during the work.
+- `docs/demo-themes.md` — the design for the pictures of the guides in Rosé Pine: a light
+  file with Dawn and a dark file with Moon, which a `picture` element chooses. It also gives
+  the size of the headings of each deck, with no capital letters. The code contains this
+  design. The document records ten decisions, and each is settled. Its last section,
+  "Result", tells what changed during the work.
 
 ## Build and test
 

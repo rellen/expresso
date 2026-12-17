@@ -18,7 +18,7 @@
 #   `npm test`, which also measures the coverage with `c8`, and
 #   `npm run audit`
 # - gifs: `mix expresso.gifs`, the GIFs and the stills of the example decks
-#   of the guides and of the presenter pages, in two partitions
+#   of the guides and of the presenter pages, in four partitions
 #
 # No job runs on macOS, because a macOS runner costs more than a Linux runner.
 # `docs/development/ci.md` tells how to check the project on a Mac.
@@ -285,19 +285,21 @@ jobs:
         run: npm run audit
 
   # The GIFs of the example decks. The job records them for each pull request
-  # too, so an example that does not render fails the check. The artifact
-  # `gifs-1` and `gifs-2` hold them, and a person can look at them before a
-  # merge. Recording the frames takes most of the time, so each of two jobs
-  # records one half of the examples. `--partition I/N` gives each example to
-  # one partition, in turn, so the halves have nearly the same size.
+  # too, so an example that does not render fails the check. The artifacts
+  # `gifs-1` to `gifs-4` hold them, and a person can look at them before a
+  # merge. Recording the frames takes most of the time, and the task records
+  # most examples two times, with a light and a dark color scheme. Therefore
+  # each of four jobs records one quarter of the examples. `--partition I/N`
+  # gives each example to one partition, in turn, so the quarters have nearly
+  # the same size.
   gifs:
-    name: gifs (${{ matrix.partition }}/2)
+    name: gifs (${{ matrix.partition }}/4)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        partition: [1, 2]
+        partition: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-playwright
@@ -312,7 +314,7 @@ jobs:
         with:
           version: ${{ env.ZIG_VERSION }}
           cache: gifs
-      - run: mix expresso.gifs --partition ${{ matrix.partition }}/2 gifs
+      - run: mix expresso.gifs --partition ${{ matrix.partition }}/4 gifs
       - uses: actions/upload-artifact@v7
         with:
           name: gifs-${{ matrix.partition }}
@@ -323,7 +325,7 @@ jobs:
   # parent. The push replaces the branch, so the branch holds the GIFs of the
   # last push to main only. This job is the only job that can write to the
   # repository. It needs the last job, so it starts only when each check
-  # succeeded. The artifacts `gifs-1` and `gifs-2` stay available to each job of
+  # succeeded. The artifacts `gifs-1` to `gifs-4` stay available to each job of
   # the run, and this job merges them into one directory.
   media:
     name: media

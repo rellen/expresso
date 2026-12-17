@@ -59,7 +59,10 @@ end
 Examples.MermaidFlowchart
 ```
 
-![A flowchart of a release: build, then test, then release, then Hex and the docs](https://raw.githubusercontent.com/rellen/expresso/media/mermaid-flowchart.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/mermaid-flowchart-dark.gif">
+  <img alt="A flowchart of a release: build, then test, then release, then Hex and the docs" src="https://raw.githubusercontent.com/rellen/expresso/media/mermaid-flowchart.gif">
+</picture>
 
 The diagram takes the colors and the font of the theme. A part of an edge has the name of its
 two ends, such as `part "test->release"`. A part of a subgraph has its id, such as
@@ -103,7 +106,10 @@ end
 Examples.MermaidSequence
 ```
 
-![A sequence diagram of a request: each message shows at its own step](https://raw.githubusercontent.com/rellen/expresso/media/mermaid-sequence.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/mermaid-sequence-dark.gif">
+  <img alt="A sequence diagram of a request: each message shows at its own step" src="https://raw.githubusercontent.com/rellen/expresso/media/mermaid-sequence.gif">
+</picture>
 
 The label of a message shows with its message. A second message between the same actors in
 the same direction gets `:2` after its name, such as `Web->DB:2`.

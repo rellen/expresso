@@ -39,7 +39,10 @@ end
 Examples.WaterfallCash
 ```
 
-![A waterfall chart of the cash in 2025: the start and the two totals show first, then each change grows from the column before it, and the totals grow with it](https://raw.githubusercontent.com/rellen/expresso/media/waterfall-cash.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/waterfall-cash-dark.gif">
+  <img alt="A waterfall chart of the cash in 2025: the start and the two totals show first, then each change grows from the column before it, and the totals grow with it" src="https://raw.githubusercontent.com/rellen/expresso/media/waterfall-cash.gif">
+</picture>
 
 To show each later total only when its last change shows, write `totals :complete`.
 
@@ -111,7 +114,10 @@ end
 Examples.WaterfallBudget
 ```
 
-![A horizontal waterfall chart of a budget from 800 to 1000: the two new engineers are in focus, then the plan and the actual spend](https://raw.githubusercontent.com/rellen/expresso/media/waterfall-budget.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/waterfall-budget-dark.gif">
+  <img alt="A horizontal waterfall chart of a budget from 800 to 1000: the two new engineers are in focus, then the plan and the actual spend" src="https://raw.githubusercontent.com/rellen/expresso/media/waterfall-budget.gif">
+</picture>
 
 ## Move the chart from one year to the next
 
@@ -155,7 +161,10 @@ end
 Examples.WaterfallYears
 ```
 
-![A waterfall chart that moves from 2024 to 2025: each column moves to its new place, and the totals count to their new values](https://raw.githubusercontent.com/rellen/expresso/media/waterfall-years.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/waterfall-years-dark.gif">
+  <img alt="A waterfall chart that moves from 2024 to 2025: each column moves to its new place, and the totals count to their new values" src="https://raw.githubusercontent.com/rellen/expresso/media/waterfall-years.gif">
+</picture>
 
 At the step of each later frame, each column moves to its place in that frame, and the
 totals count to their new values. Each frame has its totals at the same categories.

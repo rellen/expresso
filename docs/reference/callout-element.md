@@ -42,7 +42,10 @@ keeps the color of the text.
 | `:definition` | Definition | `--muted` | The meaning of a term. Give the term as the `title`. |
 | `:example` | Example | `--success` | An example of the point that the slide makes. |
 
-![The seven kinds of the callout, each with its icon and its color](https://raw.githubusercontent.com/rellen/expresso/media/callout-kinds.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/callout-kinds-dark.png">
+  <img alt="The seven kinds of the callout, each with its icon and its color" src="https://raw.githubusercontent.com/rellen/expresso/media/callout-kinds.png">
+</picture>
 
 ## Content
 
