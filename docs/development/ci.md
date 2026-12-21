@@ -19,8 +19,8 @@ The jobs run in parallel on Linux, so the slowest of them gives their time:
   MathML of a formula in Node. See
   `graph-tools.md`.
 - `dependency`: the dependency test.
-- `presenter`: `npm run check`, `npm run lint`, `npm run format:check`, `npm test` and
-  `npm run audit`. `npm test` also fails when the coverage of the presenter script is less
+- `presenter`: `npm run check`, `npm run lint`, `npm run format:check`, `npm test`,
+  `npm run audit` and `npm run check:vendor`. `npm test` also fails when the coverage of the presenter script is less
   than its limits.
 - `gifs`: `mix expresso.gifs`, the GIFs and the stills of the example decks, in four jobs,
   from `gifs (1/4)` to `gifs (4/4)`. Each job records one quarter of the examples with

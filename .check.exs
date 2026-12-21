@@ -16,6 +16,11 @@
     # as Pele and Temml, which Node runs when a deck renders.
     {:npm_audit, "npm run audit"},
 
+    # The copies of Pele and Temml in `priv/`. The tool fails when a copy is not
+    # the same as the file in `node_modules`, such as after Dependabot changes
+    # the version in `package.json`. `npm run vendor` copies the files again.
+    {:vendor, "npm run check:vendor"},
+
     # The links to the rules of the dependencies at the end of `CLAUDE.md`.
     # The tool fails when `mix usage_rules.sync` would change the file, such
     # as after a new dependency with a file `usage-rules.md`.

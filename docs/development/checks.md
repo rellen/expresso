@@ -19,6 +19,7 @@ npm run lint                   # oxlint, see presenter-script.md
 npm run format:check           # prettier --check
 npm test                       # the tests and the coverage of the presenter script
 npm run audit                  # npm audit, the advisories of the npm packages, see dependencies.md
+npm run check:vendor           # the copies of Pele and Temml in priv/, see graph-tools.md
 ```
 
 Each command above passes, and `mix check` passes as a whole. `mix doctor` passes with a
@@ -34,7 +35,7 @@ workflow.
 
 `mix check` also runs the browser tests, the tests of the graph tools and the dependency
 test. The tests of the graph tools need Graphviz, D2 and Node, see `graph-tools.md`.
-Therefore `mix check` needs Node, the Chromium of Playwright and Zig. It also runs the five
+Therefore `mix check` needs Node, the Chromium of Playwright and Zig. It also runs the six
 `npm` commands, so it needs `npm install` first. The hook runs `npm install` in a remote
 session. `mix hex.audit` and `npm run audit` need the network.
 

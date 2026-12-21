@@ -185,20 +185,6 @@ defmodule Expresso.Element.DiagramMermaidTest do
     end
   end
 
-  describe "the copy of Pele" do
-    test "has the version of package.json, its license and the type module" do
-      package = "package.json" |> File.read!() |> JSON.decode!()
-      assert package["devDependencies"]["pele"] == Pele.version()
-
-      assert File.read!("priv/pele/LICENSE") =~ "MIT License"
-
-      assert File.read!("priv/pele/package.json") |> JSON.decode!() |> Map.fetch!("type") ==
-               "module"
-
-      assert File.exists?(Pele.script())
-    end
-  end
-
   describe "with Pele" do
     @describetag :mermaid
 

@@ -165,6 +165,7 @@ npm run lint
 npm run format:check
 npm test
 npm run audit
+npm run check:vendor
 mix test --only e2e
 mix test --only graphviz --only d2 --only mermaid --only temml
 mix test --only dependency

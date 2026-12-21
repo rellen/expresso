@@ -15,8 +15,9 @@
 # - dependency: `mix test --only dependency`, the test of Expresso as a
 #   dependency
 # - presenter: `npm run check`, `npm run lint`, `npm run format:check`,
-#   `npm test`, which also measures the coverage with `c8`, and
-#   `npm run audit`
+#   `npm test`, which also measures the coverage with `c8`,
+#   `npm run audit`, and `npm run check:vendor`, which compares the copies
+#   of Pele and Temml in `priv/` with `node_modules`
 # - gifs: `mix expresso.gifs`, the GIFs and the stills of the example decks
 #   of the guides and of the presenter pages, in four partitions
 #
@@ -283,6 +284,8 @@ jobs:
         run: npm test
       - if: ${{ !cancelled() }}
         run: npm run audit
+      - if: ${{ !cancelled() }}
+        run: npm run check:vendor
 
   # The GIFs of the example decks. The job records them for each pull request
   # too, so an example that does not render fails the check. The artifacts

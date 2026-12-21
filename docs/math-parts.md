@@ -99,8 +99,8 @@ end
 
 - **The copy of Temml.** `priv/temml/` holds `temml.min.js`, its license, its version in
   `package.json` and a script `render.mjs`. The `package.json` of the project names the same
-  version, so Dependabot gives a pull request for a new version, and a test makes sure that
-  the two versions agree.
+  version, so Dependabot gives a pull request for a new version. `npm run check:vendor` makes
+  sure that the copy is the same as the file in `node_modules`.
 - **The run.** `Expresso.Element.Math.Tex` collects the LaTeX of each `math` element of the
   deck, writes them into a private directory, and runs `render.mjs` with Node, through
   `Expresso.Element.Diagram.Tool`. `EXPRESSO_NODE` gives the path of Node. The script
