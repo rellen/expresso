@@ -38,10 +38,6 @@ defmodule Expresso.Element.Diagram.Pele do
     install: "https://nodejs.org"
   }
 
-  # The version of the copy of `pele.js` in `priv/pele/`. A test compares it
-  # with the version in `package.json`.
-  @version "1.13.0"
-
   # The printable characters of ASCII, and the ellipsis, for the widths of a
   # text that Pele writes and that the source does not hold.
   @ascii List.to_string(Enum.to_list(32..126)) <> "…"
@@ -53,10 +49,6 @@ defmodule Expresso.Element.Diagram.Pele do
   @doc "Pele has one layout, so a diagram of Mermaid takes no `layout` option"
   @spec layouts() :: [atom()]
   def layouts, do: []
-
-  @doc "The version of the copy of Pele"
-  @spec version() :: String.t()
-  def version, do: @version
 
   @doc "The path of the script that runs Pele"
   @spec script() :: Path.t()

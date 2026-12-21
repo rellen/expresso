@@ -83,10 +83,9 @@ deck with Mermaid needs Node on the `PATH` of the computer that renders it.
 take a new version:
 
 1. Change the version in `package.json`, and run `npm install`.
-2. Copy `node_modules/pele/dist/pele.js` and `node_modules/pele/LICENSE` to `priv/pele/`.
-3. Change `@version` in `Expresso.Element.Diagram.Pele`. A test compares it with
-   `package.json`.
-4. Write the fixtures of `test/fixtures/mermaid/` again with the command above, and run
+2. Run `npm run vendor`. It copies `node_modules/pele/dist/pele.js` and
+   `node_modules/pele/LICENSE` to `priv/pele/`.
+3. Write the fixtures of `test/fixtures/mermaid/` again with the command above, and run
    `mix test --only mermaid`.
 
 ## Temml
@@ -100,7 +99,12 @@ deck. A deck with no LaTeX needs no Node. `docs/math-parts.md` gives the design.
 take a new version:
 
 1. Change the version in `package.json`, and run `npm install`.
-2. Copy `node_modules/temml/dist/temml.mjs` and `node_modules/temml/LICENSE` to
-   `priv/temml/`.
-3. Change `@version` in `Expresso.Element.Math.Tex`. A test compares it with `package.json`.
-4. Run `mix test --only temml`.
+2. Run `npm run vendor`. It copies `node_modules/temml/dist/temml.mjs` and
+   `node_modules/temml/LICENSE` to `priv/temml/`. `Expresso.Element.Math.Tex` reads the
+   version from the copy when it compiles.
+3. Run `mix test --only temml`.
+
+`npm run check:vendor` compares each copy with its file in `node_modules`, and it fails when
+they are not the same. `mix check` and the job `presenter` run it. Thus a pull request of
+Dependabot for Pele or Temml fails until a person runs `npm run vendor` and commits the
+copy.

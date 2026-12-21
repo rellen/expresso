@@ -91,8 +91,8 @@ For an advisory, do these steps:
 1. Read the advisory with `npm audit`, and find the fixed version on its page.
 2. Change the version in `package.json`, and run `npm install`. For a package that a
    different package needs, run `npm audit fix`, which changes `package-lock.json`.
-3. If the package is Pele or Temml, copy the new version into `priv/` as
-   `graph-tools.md` tells.
+3. If the package is Pele or Temml, run `npm run vendor`, which copies the new version
+   into `priv/`. `graph-tools.md` gives the other steps.
 4. Run the checks, and commit `package.json` and `package-lock.json`.
 
 If no fixed version exists, or the advisory does not apply, tell the maintainer. `npm audit`

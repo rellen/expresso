@@ -10,6 +10,8 @@
     "format": "prettier --write assets",
     "format:check": "prettier --check assets",
     "audit": "npm audit",
+    "vendor": "cp node_modules/pele/dist/pele.js node_modules/pele/LICENSE priv/pele/ && cp node_modules/temml/dist/temml.mjs node_modules/temml/LICENSE priv/temml/",
+    "check:vendor": "cmp node_modules/pele/dist/pele.js priv/pele/pele.js && cmp node_modules/pele/LICENSE priv/pele/LICENSE && cmp node_modules/temml/dist/temml.mjs priv/temml/temml.mjs && cmp node_modules/temml/LICENSE priv/temml/LICENSE",
     "mutate": "stryker run"
   },
   "devDependencies": {
@@ -24,7 +26,7 @@
     "pele": "1.13.0",
     "playwright": "1.65.2",
     "prettier": "3.10.2",
-    "temml": "0.14.0",
+    "temml": "0.14.1",
     "typescript": "7.0.2"
   },
   "overrides": {
