@@ -35,7 +35,8 @@ of `nixpkgs-unstable` gave it. When a release gives it, move the pin and change 
 in the other places.
 
 Hydra built the channel release, so `cache.nixos.org` gives each tool of the shell. The
-exception is `elixir-ls`, because `shell.nix` builds it with Elixir 1.20.
+exception is `elixir-ls`, because `shell.nix` builds it with Elixir 1.20. On 2026-12-23,
+`nix develop` on Linux built the shell.
 
 To move the pin, do these steps:
 
