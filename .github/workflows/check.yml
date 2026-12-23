@@ -83,9 +83,9 @@ concurrency:
 
 env:
   # The versions of `.tool-versions`.
-  OTP_VERSION: "29.1"
+  OTP_VERSION: "29.2"
   ELIXIR_VERSION: "1.20.5-otp-29"
-  NODE_VERSION: "24.20.0"
+  NODE_VERSION: "24.22.3"
   ZIG_VERSION: "0.16.0"
   # The version of D2 for `.github/actions/setup-graph-tools`, as the session
   # hook gives it.

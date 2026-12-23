@@ -2,7 +2,7 @@
 
 This page tells you how to get the versions of the tools that the checks need.
 
-The versions are in `.tool-versions`: Elixir 1.20.5, Erlang/OTP 29.1, Node 24.20.0 and
+The versions are in `.tool-versions`: Elixir 1.20.5, Erlang/OTP 29.2, Node 24.22.3 and
 Zig 0.16.0. Zigler needs Zig to compile the GIF encoder of `tools/` in dev and in test,
 so `mix compile` and `mix test` need it.
 
@@ -25,20 +25,17 @@ nix develop      # or: direnv allow, after you copy .envrc.example to .envrc
 mix deps.get
 ```
 
-`flake.nix` pins `nixpkgs` to one commit, `b6c98e9e6633`. This commit is the release
-`nixpkgs-26.11pre1078010` of the channel `nixpkgs-unstable`, from 2026-09-22. It gives
-Erlang/OTP 29.1, Elixir 1.20.4, Node 24.20.0 and Zig 0.16.0 on Linux and on macOS.
+`flake.nix` pins `nixpkgs` to one commit, `1e69be93f906`. This commit is the release
+`nixpkgs-27.05pre1144026` of the channel `nixpkgs-unstable`, from 2026-12-17. It gives
+Erlang/OTP 29.2, Elixir 1.20.5, Node 24.22.3 and Zig 0.16.0 on Linux and on macOS.
 `nix flake update` does not move the pin.
 
-`.tool-versions` gives Elixir 1.20.5, which came out on 2026-10-29. No release of
-`nixpkgs-unstable` gave it on 2026-10-30, so `shell.nix` builds Elixir 1.20.5 from its
-source with `overrideAttrs`. The hash comes from `nixpkgs` master. When a release of the
-channel gives 1.20.5, remove the override and move the pin.
+Node 24.24.0 has security fixes that this release does not have. On 2026-12-23, no release
+of `nixpkgs-unstable` gave it. When a release gives it, move the pin and change the version
+in the other places.
 
 Hydra built the channel release, so `cache.nixos.org` gives each tool of the shell. The
-exceptions are Elixir, because of the override, and `elixir-ls`, because `shell.nix` builds
-it with that Elixir. On 2026-09-27,
-`nix develop` on Linux built the shell.
+exception is `elixir-ls`, because `shell.nix` builds it with Elixir 1.20.
 
 To move the pin, do these steps:
 

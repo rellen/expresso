@@ -16,9 +16,9 @@ fi
 
 # Keep these versions in agreement with `.tool-versions` and with
 # `.github/workflows/check.yml`.
-OTP_VERSION="29.1"
+OTP_VERSION="29.2"
 ELIXIR_VERSION="1.20.5"
-NODE_VERSION="24.20.0"
+NODE_VERSION="24.22.3"
 ZIG_VERSION="0.16.0"
 
 # Keep this version in agreement with `.github/workflows/check.yml`.
