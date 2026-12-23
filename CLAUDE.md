@@ -227,7 +227,7 @@ so read its output. `npm run audit` fails for an npm package of `package-lock.js
 security advisory, such as Pele, Temml or Playwright. The two audits need the network.
 `docs/development/dependencies.md` tells how to act on an advisory.
 
-These results come from Erlang/OTP 29.1, Elixir 1.20.5, Node 24.20.0 and Zig 0.16.0, which
+These results come from Erlang/OTP 29.2, Elixir 1.20.5, Node 24.22.3 and Zig 0.16.0, which
 `.tool-versions` gives. The hook installs these versions, the Nix shell gives them, and the
 workflow uses them. Therefore a command in a session gives the same result as a command on
 a machine.
