@@ -37,9 +37,10 @@ defmodule Expresso.MixProject do
       main: "readme",
       source_url: "https://github.com/rellen/expresso",
       homepage_url: "https://rellen.github.io/expresso/",
-      # `docs/architecture.md` names this function of Mix, which has no
-      # documentation. This option tells ExDoc to write the name with no link.
-      skip_code_autolink_to: ["Mix.Tasks.Help.run/1"],
+      # `docs/architecture.md` names these two. The function of Mix has no
+      # documentation, and the compiler is in this file, so it has no page in
+      # the site. This option tells ExDoc to write each name with no link.
+      skip_code_autolink_to: ["Mix.Tasks.Help.run/1", "Mix.Tasks.Compile.Presenter"],
       extras: [
         "README.md",
         "docs/tutorials/make-your-first-deck.md",
