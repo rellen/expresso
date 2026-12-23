@@ -28,7 +28,7 @@ end
 ```
 
 `Expresso.Builder` takes the same options, such as `note("Ask the room.", at: 2)`, in the
-`elements` list of the slide. For the design, see [The notes of the speaker](../speaker-notes.md).
+`elements` list of the slide. For the design, see [The notes of the speaker](https://github.com/rellen/expresso/blob/main/docs/speaker-notes.md).
 
 ## Options
 

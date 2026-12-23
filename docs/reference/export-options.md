@@ -12,7 +12,7 @@ mix expresso <input> [output] --card <file> --card-slide 2
 ```
 
 For the steps, see [Export a deck as PDF or as pictures](../how-to/export-a-deck.md). For
-the design, see [The export](../export.md).
+the design, see [The export](https://github.com/rellen/expresso/blob/main/docs/export.md).
 
 ## Arguments
 

@@ -74,7 +74,7 @@ The `css` option of the deck can give more effects. See [The css option](css-opt
 ### Effect `:type`
 
 `effect :type` shows the text of an element one character at a time, with a cursor after
-the newest character. For the design, see [The typewriter effect](../typewriter-effect.md).
+the newest character. For the design, see [The typewriter effect](https://github.com/rellen/expresso/blob/main/docs/typewriter-effect.md).
 
 ```elixir
 slide "type" do

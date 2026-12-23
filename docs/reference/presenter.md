@@ -314,7 +314,7 @@ for step 0. See [the reveal_with_slide option](reveal-with-slide-option.md).
 
 A deck with [the advance option](advance-option.md) gives each step a time, and the
 present view goes to the next step when that time ends. For the design, see
-[The timed advance](../timed-advance.md).
+[The timed advance](https://github.com/rellen/expresso/blob/main/docs/timed-advance.md).
 
 | Key | Effect |
 | --- | --- |
@@ -335,7 +335,7 @@ These rules apply:
 The speaker view records the time that each step used, while its timer runs. The key `e`
 in the speaker view shows a table with the time of each slide. It also shows the lines of
 [the advance option](advance-option.md) for those times. For the design, see
-[The rehearsal](../rehearsal.md).
+[The rehearsal](https://github.com/rellen/expresso/blob/main/docs/rehearsal.md).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/rehearsal-dark.png">
@@ -368,7 +368,7 @@ These rules apply:
 
 The key `l` in the present view or in the speaker view turns the laser pointer on. A red
 dot then goes with the mouse, or with your finger on a touch screen, in the two windows.
-For the design, see [The laser pointer](../laser-pointer.md).
+For the design, see [The laser pointer](https://github.com/rellen/expresso/blob/main/docs/laser-pointer.md).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/present-laser-dark.gif">
@@ -394,7 +394,7 @@ These rules apply:
 
 The key `x` in the present view or in the speaker view turns the drawing on. A drag of
 the mouse, or of your finger on a touch screen, then draws a line on the slide, in the two
-windows. For the design, see [The drawing](../drawing.md).
+windows. For the design, see [The drawing](https://github.com/rellen/expresso/blob/main/docs/drawing.md).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/present-drawing-dark.gif">
@@ -428,7 +428,7 @@ These rules apply:
 
 A click with the Alt key on a slide of the present view or of the speaker view zooms. The
 part of the slide under the mouse then fills the window, in the two windows. For the design,
-see [The zoom](../zoom.md).
+see [The zoom](https://github.com/rellen/expresso/blob/main/docs/zoom.md).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/present-zoom-dark.gif">
