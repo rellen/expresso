@@ -43,7 +43,7 @@ For the steps and the installation of the tools, see
 | The dimming | Note | Each variant of the theme that does not dim at the `dim_contrast` option. The text is the warning of the compiler. See [The dim_contrast option](dim-contrast-option.md#a-theme-that-does-not-dim). |
 | The size | Note | The size of the document, and the type and the size of its three largest files. A file is a data URI in an attribute, such as `src`. A data URI in a `url()` of the style sheet, such as a font of the theme, is a file too. |
 | An image | Note | An image with no `alt` option. A screen reader skips it. |
-| A diagram | Note | A diagram with no `alt` option. A screen reader reads the text of its SVG. |
+| A diagram | Note | A diagram with no `alt` option and no list for a screen reader, such as an SVG file. A screen reader reads the text of its SVG. A graph [gets a list](diagram-element.md#a-graph-and-a-screen-reader), so it gives no note. |
 | A hidden heading | Note | A slide with no visible heading. A screen reader reads [the hidden heading](accessibility.md). |
 | No `h1` | Note | A slide with `sr_heading false` and no heading. A screen reader finds no name for it. |
 

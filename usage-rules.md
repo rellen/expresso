@@ -218,7 +218,10 @@ end
 ## Accessibility
 
 - Give each `image` an `alt` option, unless the image is decorative.
-- Give each `diagram` an `alt` option, and each `video`, `audio` and `embed` a `title`.
+- Give each `diagram` of an SVG file an `alt` option. A graph of Graphviz, D2 or Mermaid
+  without `alt` gets a list of its nodes and edges for a screen reader. The list does not
+  hold the values of a Mermaid pie or XY chart, so give these diagrams an `alt` option.
+- Give each `video`, `audio` and `embed` a `title`.
 - Do not give a `video` the option `controls true` when the audience can use forced colors.
   Chromium does not show the controls of a video in forced colors.
 - Do not tell a meaning with a color only. Add a word, or a state such as `:alert`.

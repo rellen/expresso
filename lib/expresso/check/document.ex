@@ -115,7 +115,9 @@ defmodule Expresso.Check.Document do
     * an image with an empty `alt`. A screen reader skips such an image. The
       image of the `background` option of a slide is decoration, so it gives
       no note.
-    * a diagram with no `alt` option. A screen reader reads the text of its SVG.
+    * a diagram with no `alt` option and no list for a screen reader. A screen
+      reader reads the text of its SVG. A graph with a list gives no note,
+      because a screen reader reads the list and not the SVG.
     * a slide with only a hidden heading. A screen reader reads the heading,
       but the slide shows no title.
     * a slide with no `h1`, from the option `sr_heading false`.
@@ -136,13 +138,11 @@ defmodule Expresso.Check.Document do
 
     [
       count(
-        section,
-        ~s{img[alt=""]:not(.slide-background-image)},
+        Floki.find(section, ~s{img[alt=""]:not(.slide-background-image)}),
         "an image with no alt text, so a screen reader skips it"
       ),
       count(
-        section,
-        ".diagram:not([aria-label])",
+        unnamed_diagrams(section),
         "a diagram with no alt text, so a screen reader reads the text of its SVG"
       ),
       heading(section)
@@ -151,8 +151,17 @@ defmodule Expresso.Check.Document do
     |> Enum.map(&"Slide #{number}: #{&1}.")
   end
 
-  defp count(section, selector, text) do
-    case length(Floki.find(section, selector)) do
+  # The diagrams with no `alt` text and no list of a graph. The SVG of a graph
+  # with a list is hidden from a screen reader. Floki does not support a `:has`
+  # inside a `:not`, so the function looks for the list itself.
+  defp unnamed_diagrams(section) do
+    section
+    |> Floki.find(".diagram:not([aria-label])")
+    |> Enum.reject(&(Floki.find(&1, ".graph-list") != []))
+  end
+
+  defp count(elements, text) do
+    case length(elements) do
       0 -> nil
       1 -> "1 × " <> text
       n -> "#{n} × " <> text
