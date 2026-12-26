@@ -61,7 +61,7 @@ defmodule Expresso.E2E.StepZeroTest do
     name "step zero slide option"
 
     slide "plan" do
-      reveal_with_slide(true)
+      reveal_with_slide true
       heading "The plan"
 
       list do
@@ -77,7 +77,7 @@ defmodule Expresso.E2E.StepZeroTest do
     use Expresso
 
     name "step zero deck option"
-    reveal_with_slide(true)
+    reveal_with_slide true
 
     slide "plan" do
       heading "The plan"

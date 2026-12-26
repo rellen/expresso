@@ -431,7 +431,11 @@ the list again:
 mix spark.formatter --extensions Expresso.Extension,Expresso.Presenter.Extension
 ```
 
-The task needs the `sourceror` package, which is a development dependency. The formatter removes no parentheses, so write a new call without them.
+The task needs the `sourceror` package, which is a development dependency. The formatter
+removes no parentheses, so write a new call without them.
+
+`test/expresso/formatter_test.exs` compares the list with the two extensions. It fails when
+an option or an entity has no entry, and its message gives the command.
 
 Sobelow gives a warning for `Phoenix.HTML.raw/1`. When the input is safe, put a
 `# sobelow_skip` comment above the function, with the reason in a comment above it.

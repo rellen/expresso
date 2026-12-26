@@ -92,7 +92,7 @@ defmodule Expresso.OverlayDslTest do
     end
 
     slide "with the slide" do
-      reveal_with_slide(true)
+      reveal_with_slide true
 
       list do
         reveal true
@@ -105,7 +105,7 @@ defmodule Expresso.OverlayDslTest do
   defmodule StepZeroWithSlideDeck do
     use Expresso
 
-    reveal_with_slide(true)
+    reveal_with_slide true
 
     slide "inherits" do
       list do
@@ -115,7 +115,7 @@ defmodule Expresso.OverlayDslTest do
     end
 
     slide "replaces" do
-      reveal_with_slide(false)
+      reveal_with_slide false
 
       list do
         reveal true
