@@ -484,7 +484,8 @@ Write `slide_numbers true` in the deck to show the slide numbers. The right corn
 bottom then shows the number of the slide and the number of slides, such as `3 / 12`.
 Slide 1 shows no number, because it is usually the title slide. The handout view and the
 print show the numbers too. The numbers count only the slides of the talk, so a hidden
-slide shows no number.
+slide shows no number. The footnotes of a slide keep
+[a space for the number](footnote-element.md#space-for-the-slide-number).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/present-slide-numbers-dark.png">
