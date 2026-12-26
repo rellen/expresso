@@ -150,6 +150,20 @@ form `slides` then has the font size of a window with the size of the page. The 
 `--png` has the same font size. Without the option, the page has 48 pixels for 1rem at each size, as before.
 Decision 20 of `docs/small-windows.md` gives the reason.
 
+A later fix, for issue #806, reports the error of a picture at once. Before the fix, the
+export read the results in the order of the slides. When the browser of slide 1 did not
+end and the browser of slide 2 failed, the export waited 120 seconds, and it then reported
+slide 1. The export now reads each result when its browser ends:
+
+- The first error stops the export and the other browsers. When several pictures fail, the
+  export reports only the picture that failed first, and its slide can be a later slide.
+- The export writes the PNG files in the order of the slides, as before.
+- The export runs at most one browser for each scheduler of the VM at the same time. Each
+  other picture starts only when a browser ends.
+
+The card and the PDF come before the pictures, one after the other. Thus an error of the
+card or of the PDF does not wait for a picture.
+
 ## Limits
 
 - A deck with a light and a dark variant of its theme gives the light variant.

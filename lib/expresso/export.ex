@@ -448,12 +448,15 @@ defmodule Expresso.Export do
   defp pad(number, digits), do: number |> Integer.to_string() |> String.pad_leading(digits, "0")
 
   # Take each picture. The result holds the path of each file in the private
-  # directory, or the first error. After an error, `Task.async_stream/3` stops the
-  # other tasks, and `Browser.command/4` stops the browser of each stopped task.
+  # directory, or the error of the picture that failed first. With `ordered: false`,
+  # that error does not wait for the browser of an earlier slide. After an error,
+  # `Task.async_stream/3` stops the other tasks, and `Browser.command/4` stops the
+  # browser of each stopped task.
   defp pictures(shots, page, browser, window, size) do
     shots
     |> Task.async_stream(&picture(&1, page, browser, window, size),
       max_concurrency: System.schedulers_online(),
+      ordered: false,
       timeout: :infinity
     )
     |> Enum.reduce_while({:ok, []}, fn
@@ -461,7 +464,8 @@ defmodule Expresso.Export do
       {:ok, {:error, message}}, _files -> {:halt, {:error, message}}
     end)
     |> case do
-      {:ok, files} -> {:ok, Enum.reverse(files)}
+      # The names sort in the order of the slides and the steps, as `shots/2` tells.
+      {:ok, files} -> {:ok, Enum.sort_by(files, fn {_file, name} -> name end)}
       error -> error
     end
   end
