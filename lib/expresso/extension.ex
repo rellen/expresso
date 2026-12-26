@@ -1927,6 +1927,11 @@ defmodule Expresso.Extension do
         doc:
           "Show the first child of reveal together with the slide, so a slide has no step 0. A slide can replace it. See docs/reveal-first-step.md."
       ],
+      scale: [
+        type: {:in, [:limit, :fit]},
+        doc:
+          "How the text of a slide follows the size of the window. With :limit, the default, the text does not grow in a window larger than 1280 by 720 pixels. With :fit, the text grows with the window. See docs/reference/scale-option.md."
+      ],
       slide_numbers: [
         type: :boolean,
         default: false,

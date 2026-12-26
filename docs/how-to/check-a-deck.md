@@ -109,9 +109,10 @@ give its size with `--size`:
 mix expresso deck.exs --check=layout --size 1920x1080 --size 1024x768
 ```
 
-A problem of one size names it, such as `Slide 1 “wide”, step 1 (1024 × 768): …`. A slide
-grows with the page, so only the proportions of a size change the layout. 1280 × 720 thus
-gives the same result as 1920 × 1080.
+A problem of one size names it, such as `Slide 1 “wide”, step 1 (1024 × 768): …`. A page that
+is larger than 1280 × 720 gives a slide more room, so give the size of the screen. In a deck
+with [`scale :fit`](../reference/scale-option.md), only the proportions of a size change the
+layout. 1280 × 720 then gives the same result as 1920 × 1080.
 
 ## Install axe-core for the accessibility check
 

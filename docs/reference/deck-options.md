@@ -25,6 +25,7 @@ end
 | `advance 20_000` | The time of each step in milliseconds. The present view then goes to the next step after that time. A slide can replace it. See [the advance option](advance-option.md). |
 | `loop true` | Go from the last step of the talk to the first slide. See [the loop option](advance-option.md#values-of-loop). |
 | `progress false` | Hide the progress bar at the start. |
+| `scale :fit` | Let the text of a slide grow in a window larger than 1280 by 720 pixels, so a slide looks the same on each screen with the same proportion. The default is `:limit`. See [the scale option](scale-option.md). |
 | `slide_numbers true` | Show the number of each slide, such as `3 / 12`. |
 | `handout :last` | The pages of the handout view: `:last` or `:all`. |
 | `print_notes false` | Leave the notes out of the handout view and of the print. The speaker view shows them. See [The note element](note-element.md). |

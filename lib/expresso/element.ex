@@ -201,8 +201,9 @@ defmodule Expresso.Element do
   A value that is one number and `px` becomes that number of `--px`, and each
   other value comes back as it is. The style sheet sets `--px` to one pixel
   in a window of 1280 by 720 pixels or larger. In a smaller window, the text
-  of a slide becomes smaller, and `--px` becomes smaller with it. A length of
-  the deck in pixels thus keeps its size against the text of the slide.
+  of a slide becomes smaller, and `--px` becomes smaller with it. With the
+  deck option `scale :fit`, the two become larger in a larger window. A length
+  of the deck in pixels thus keeps its size against the text of the slide.
   `docs/small-windows.md` gives the design.
 
       iex> Expresso.Element.slide_pixels("300px")

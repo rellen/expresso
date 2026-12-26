@@ -2,9 +2,11 @@
 
 This document gives the design for a slide in a window that is smaller than 1280 by 720
 pixels, such as the screen of a phone, and for the viewport tag of the document. Issue
-#590 asked for it, and issue #600 continued it for a phone. The code contains this design.
-The document records fourteen decisions, and each is settled. The sections "Result"
-and "Result for a phone" tell what changed during the work.
+#590 asked for it, and issue #600 continued it for a phone. The section "A large window"
+gives the design of the deck option `scale :fit`, which issue #789 asked for. The code
+contains this design. The document records 22 decisions, and each is settled. The
+sections "Result", "Result for a phone" and "Result for a large window" tell what changed
+during the work.
 
 ## Problem
 
@@ -42,7 +44,8 @@ Each decision is settled.
    `font-size: min(48px, 100vw * 48 / 1280, 100vh * 48 / 720)`. A window of that size or
    larger gives 48 pixels, as before, so a deck on a projector does not change. A slide
    has 26.67rem by 15rem or more in each window. 1280 by 720 is the size of the browser
-   tests, and it is a usual size of a small projector.
+   tests, and it is a usual size of a small projector. This limit is the default, and
+   decision 15 gives a deck the option to remove it.
 3. **The width and the height are limits.** A phone in the landscape direction has a
    sufficient width and a small height. Without the limit of the height, a slide had 8rem
    of height there.
@@ -187,8 +190,92 @@ Nobody examined the document on a phone during this work. The test of
 Chrome, in each direction, is left for the maintainer. The emulation of Chromium has no bars
 of a browser, so the tests cannot measure the effect of `svh`.
 
+## A large window
+
+Issue #789 gave the problem of decision 2. A window larger than 1280 by 720 pixels gives a
+slide more room and not larger text. At 3840 by 2160 pixels, the text thus has one third of
+its relative size. A deck that fits 1280 by 720 pixels then looks empty on a large screen. A
+deck that fills a large screen does not fit 1280 by 720. These decisions are settled.
+
+15. **The deck option `scale :fit` removes the limit, and the default keeps it.** The default
+    is `scale :limit`, for the reason of decision 2: a deck on a projector does not change.
+    With `scale :fit`, a slide has 26.67rem of width or 15rem of height in each window. It
+    thus has the same line breaks and the same places in each window with the same
+    proportion. A deck with no option gives the same document as before, except for the
+    style sheet.
+16. **The option is the attribute `data-scale="fit"` on the `html` element, and one rule reads
+    it.** The rule is
+    `font-size: min(100 * var(--vw) * 48 / 1280, 100 * var(--svh) * 48 / 720)`. `--svh` is
+    `1svh`, or `1vh` in a browser that does not know `svh`. In the speaker view, `--vw` and
+    `--svh` are parts of the present window. One rule thus gives the size in each of these
+    cases. The alternative was a custom property for the limit in the rule of the `html`
+    element. A browser accepts each declaration with `var()` when it reads the style sheet.
+    A browser that does not know `svh` would then replace the rule with `vh` by the rule
+    with `svh`. It would show the text at 16 pixels, which is the initial font size.
+17. **A line of a slide follows the scale in a large window only.** A line of 1 pixel at 3840
+    by 2160 pixels is hard to see from a distance. In relation to the text, the outline of
+    the state `alert` was one third as wide. The style sheet writes the width of each line
+    as a number of `--line-px`. The property is `1px` in a deck with no option, and
+    `max(1px, var(--px))` with `scale :fit`. A line thus never becomes thinner than before.
+    A line of a tree and of a diagram is in the units of its SVG file, so it needs no rule.
+18. **A length inside an SVG grows one time.** A unit of the SVG of a chart or of a tree
+    already becomes larger with the window. A length in `rem` or in `--px` inside such an
+    SVG would thus grow two times. With `scale :fit`, `--svg-rem` gives 48 units for 1rem
+    there, and `--px` is one unit. These are the values at 1280 by 720 pixels.
+19. **The speaker view shows each small slide at the size of the present window.** The text
+    of the speaker view has the size for the present window. That size can now be much
+    larger than the speaker view needs. At a present view of 2560 by 1440 pixels, a slide
+    did not fit its page in the overview or its copy in the menu. The two now have the size
+    of the present window, and `--mirror-fit` scales them to the window of the speaker view.
+    The dot of the laser pointer gets the scale of the current page. These rules are for
+    `scale :fit` only.
+20. **A page of `--pdf` follows its size, and the handout does not.** With `scale :fit`, a
+    page with `data-print="slides"` has the rule of the screen in `vw` and `vh`. On paper,
+    these units are parts of the page. It thus has the layout of the picture of `--png` with the
+    same size. The handout keeps 32 pixels for 1rem, because its size does not depend on a
+    window.
+21. **The natural size of an image and of a diagram does not follow the scale.** A scale of a
+    natural size needs the size of the window as a number. Decision 1 tells why CSS cannot
+    make that number in each browser. The renderer does not read the size of an image file.
+    The same is true in a small window. An image or a diagram with a `width` option follows
+    the scale, so the documents tell the author to give one.
+22. **Each letter of a slide has its exact width.** With full hinting, Chromium on Linux
+    gives each letter a width of whole pixels. Headless Chromium has full hinting, so this
+    applies to `--png`, `--pdf` and `--check=layout` on Linux. The width of a line then does
+    not follow the font size exactly. A line that filled 99.5% of the slide at 48 pixels for
+    1rem had one word less at 76.8 pixels. With `scale :fit`, the text of a slide has
+    `text-rendering: geometricPrecision`, and Chromium then uses the exact width of each
+    letter with no hinting. On macOS, the widths do not change, but the letters are a little
+    thinner. Chromium then also turns off the font smoothing of macOS, which makes letters
+    bolder. The notes and the other parts of the presenter have small text, so they keep the
+    value `auto`. The handout on paper also keeps it.
+
+## Result for a large window
+
+The code follows decisions 15 to 22. The browser tests and the pictures give these results
+for a deck with `scale :fit`:
+
+| Measurement | Result |
+| --- | --- |
+| The font size of the `html` element at 1280 by 720, 1920 by 1080 and 2560 by 1440 | 48, 72 and 96 px |
+| The font size of the `html` element at 2048 by 1536, a window of 4:3 | 76.8 px |
+| The line breaks of a slide at the three sizes of 16:9, and at two sizes of 4:3 | The same |
+| The width of a line of 57 characters on Linux with full hinting, in relation to the exact width, at 48, 72, 76.8 and 96 px | 0.3% less, 0.1% less, 0.6% more, and 0.1% more. This is a calculation with FreeType. |
+| The width of the same line in Chromium on macOS, at the same sizes | The same part of the slide at each size |
+| The places of the elements at the same sizes, as parts of the slide | The same, with a difference of 0.5% or less, because a line of text has a height of whole pixels |
+| The line of a table and the outline of `alert` at 640 by 360, 1280 by 720 and 2560 by 1440 | 1, 1 and 2 px, and 4, 4 and 8 px |
+| The text of a step row of the menu at 2560 by 1440 | 14.4 px |
+| The outline of a series with the state `alert`, in units of its SVG, at 1280 by 720 and 2560 by 1440 | 4 and 4 |
+| A page of `--pdf` at 1280 by 720, 2560 by 1440 and 640 by 360 | The layout of the present view |
+
+The menu needed one more rule. The text of an element with no font size of its own took the
+size of the text of the menu. The copy of a slide thus had very small text. With
+`scale :fit`, a copy has `font-size: 1rem`.
+
 ## Limits
 
+- An image or a diagram with no `width` option keeps its natural size in each window. See
+  decision 21.
 - A length in pixels in the `css` option of a deck does not follow the scale. Use `rem`
   for a size that must become smaller with the slide.
 - A value with more than one number, such as `calc(50% + 10px)`, keeps its pixels.

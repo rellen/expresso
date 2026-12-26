@@ -89,10 +89,11 @@ Read these documents before you change the code:
   color, the address of the deck, the tags of a link preview, the icon and `robots`. The
   code contains these tags. The document records a decision for each of 13 tags.
 - `docs/small-windows.md` — the design for a slide in a window that is smaller than 1280
-  by 720 pixels, such as the screen of a phone, and for the viewport tag. The code
-  contains this design. The document records fourteen decisions, and each is settled. Its
-  sections "Result" and "Result for a phone" tell what changed during the work.
-  Nobody tested a deck on a real phone.
+  by 720 pixels, such as the screen of a phone, and for the viewport tag. It also gives
+  the design of the deck option `scale :fit`, which lets the text grow in a larger window.
+  The code contains this design. The document records 22 decisions, and each is settled. Its sections
+  "Result", "Result for a phone" and "Result for a large window" tell what changed during
+  the work. Nobody tested a deck on a real phone.
 - `docs/graph-diagrams.md` — the design for a `diagram` from the source of a graph, in the
   language of Graphviz or of D2. The code contains this design. The document records ten
   decisions, and each is settled. Its last section, "Result", tells what changed during

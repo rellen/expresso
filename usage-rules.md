@@ -167,6 +167,7 @@ end
 | `duration 20` | The length of the talk in minutes, for the speaker view. |
 | `lang "de"` | The language of the text, for a screen reader. |
 | `slide_numbers true` | The number of each slide. |
+| `scale :fit` | The text grows in a window larger than 1280 by 720 pixels. The default is `:limit`. |
 | `css "deck.css"` | A style sheet of your own, after the theme. |
 | `external true` | Keep each image, video and sound file next to the document. |
 | `description "..."`, `url "https://example.com/talk/"`, `card "card.png"` | The tags for a search engine and for a link preview. |
@@ -219,6 +220,10 @@ end
 - Use `rem` or pixels for a length, such as `"4rem"` or `"300px"`. 48 pixels are 1rem.
 - A percentage of a `width` option is a part of the width of the slide.
 - In the `css` option, use `rem` and not pixels. A slide becomes smaller in a small window.
+- A slide has 26.67rem of width and 15rem of height at 1280 by 720 pixels. Design each slide
+  for that size. A larger window gives a slide more room, or larger text with `scale :fit`.
+- With `scale :fit`, give each `image` and each `diagram` a `width`. Without it, the element
+  keeps its natural size, and it is small next to the text of a large window.
 - A length in pixels of a `part` of a `math` element becomes smaller with the slide. A
   length of a `part` of a `diagram` is in the units of its SVG file.
 - On a touch screen, the button of the menu is in the top right corner of the window. Do

@@ -93,8 +93,9 @@ A page of 1280 × 720 or larger gives the text of a slide the same size, so a la
 gives a slide more room. A smaller page shows the slide at a smaller scale. Therefore two small
 sizes with the same proportions, such as 960 × 540 and 640 × 360, give the same layout. Give a
 size with other proportions to find the problems of a screen with those proportions. Examples
-are 1024 × 768 for a projector of 4:3, and 390 × 844 for a phone. See
-[The size of a slide](slide-size.md).
+are 1024 × 768 for a projector of 4:3, and 390 × 844 for a phone. In a deck with
+[`scale :fit`](scale-option.md), each two sizes with the same proportions give the same
+layout. See [The size of a slide](slide-size.md).
 
 A problem of each size gives one line. A problem of some sizes names them before the first
 colon, such as `Slide 1 “wide”, step 1 (1024 × 768): the image “A wide image” goes 524 px past
