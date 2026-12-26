@@ -246,5 +246,23 @@ defmodule Expresso.Element.DiagramMermaidTest do
         Pele.draw!("flowchart LR\n  a --> ", "bad.mmd")
       end
     end
+
+    @tag :tmp_dir
+    test "a source with no diagram stops the render with the name of the source", %{tmp_dir: dir} do
+      src = Path.join(dir, "empty.mmd")
+
+      for source <- ["", " \n\n", "%% a comment\n"] do
+        File.write!(src, source)
+
+        for {diagram, name} <- [
+              {Builder.diagram(src), src},
+              {Builder.diagram(source: source, lang: :mermaid), "mermaid source"}
+            ] do
+          error = assert_raise ArgumentError, fn -> Diagram.text(diagram) end
+          assert error.message =~ ~s(Node did not draw the diagram "#{name}")
+          assert error.message =~ "No diagram type detected"
+        end
+      end
+    end
   end
 end
