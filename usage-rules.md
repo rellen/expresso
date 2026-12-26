@@ -115,7 +115,9 @@ end
 
 - A slide has a step 0 when a child of `reveal`, or an element of `auto_reveal`, takes step 1.
   At step 0, only the elements with no steps show, such as the heading.
-- Do not write `pause()` to open a slide with no item. Step 0 does that.
+- Do not write `pause()` to open a slide with no item. Step 0 does that. There is one
+  exception: a note for the opening only. Put `pause()` in front of the list, and write
+  `at: 1` in the note.
 - Do not write step 0. No option takes it, and `at 0` is an error. An element with no `at`
   option shows at step 0. `at from: 1` does not.
 - A step number does not change with step 0. The items of a list with `reveal true` take

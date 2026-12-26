@@ -60,7 +60,8 @@ defmodule Expresso.Overlay do
   This function is the custom type of the `at` option and of the `on` entity.
   It accepts a struct, a positive integer, a range with a step of 1, `:next`,
   or a list of those and of `from:` items. A different term gives an error
-  tuple with a message that lists the forms.
+  tuple. For a step below 1, the message tells that step numbers start at 1.
+  For a term of no form, the message lists the forms.
   """
   @spec new(term()) :: {:ok, t()} | {:error, String.t()}
   def new(%__MODULE__{} = overlay), do: {:ok, overlay}
@@ -81,14 +82,18 @@ defmodule Expresso.Overlay do
   end
 
   defp pair(step) when is_integer(step) and step >= 1, do: {:ok, {step, step}}
+  defp pair(step) when is_integer(step), do: below_one(step)
   defp pair(:next), do: {:ok, {:next, :next}}
   defp pair({:from, step}) when is_integer(step) and step >= 1, do: {:ok, {step, :max}}
+  defp pair({:from, step}) when is_integer(step), do: below_one(from: step)
   defp pair({:from, :next}), do: {:ok, {:next, :max}}
 
   defp pair(first..last//1 = range) when first >= 1 and first <= last do
     _ = range
     {:ok, {first, last}}
   end
+
+  defp pair(first.._//1 = range) when first < 1, do: below_one(range)
 
   defp pair(first..last//step) do
     {:error,
@@ -98,6 +103,16 @@ defmodule Expresso.Overlay do
 
   defp pair(term) do
     {:error, "#{inspect(term)} is not an overlay specification: expected #{@forms}"}
+  end
+
+  # The author of a slide with a step 0 can write 0 for a good reason, so the
+  # message tells how to show an element or a note at step 0. An `on` entity
+  # also gets this message, and its steps are necessary. Thus the last sentence
+  # names the elements and the notes only.
+  defp below_one(term) do
+    {:error,
+     "#{inspect(term)} is not valid in an overlay specification: step numbers start at 1. " <>
+       "To show an element or a note from the start, also at step 0, leave out the at option"}
   end
 
   @doc """

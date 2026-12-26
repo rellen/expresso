@@ -64,6 +64,36 @@ note for step 2 and a note for step 3.
 `at: [from: 2]` gives the note to step 2 and to each step after it, and `at: 2..3` gives
 it to two steps. A `note` adds no step to the slide.
 
+## Give the words before the first item their own note
+
+The slide of the example opens at step 0. No `at` option can name step 0. A note with no
+`at` option shows there, and it also shows at each later step. To write a note for the
+opening of the slide only, put `pause()` in front of the list:
+
+```elixir
+slide "restart" do
+  heading "A worker stops"
+  pause()
+
+  list do
+    reveal true
+    item "The supervisor starts three workers"
+    item "One worker stops with an error"
+    item "The supervisor starts it again"
+  end
+
+  note "Tell what a supervisor does.", at: 1
+  note "Name the three workers.", at: 2
+end
+```
+
+- The slide has no step 0. It opens at step 1 with the heading and no item, and the first
+  item shows at step 2.
+- Each item shows one step later than without `pause()`. Add 1 to each step number that
+  you wrote for the slide, such as the steps of the other notes.
+- The handout view and paper get a page for step 1, with the heading, no item and the
+  note.
+
 ## Print the notes
 
 Press `p` for the handout view. Print the page. Each page has the notes of its step under
