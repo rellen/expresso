@@ -309,7 +309,8 @@ has. It does not load a deck.
   the `card` option of the deck can name the file that the export writes.
 
 The browser writes each file into a private directory, and the export then writes it to
-its path. `docs/export.md` gives the design.
+its path. An error of one picture stops the export and each of its browsers.
+`docs/export.md` gives the design.
 
 ## Watch mode
 

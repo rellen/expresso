@@ -448,7 +448,8 @@ defmodule Expresso.Export do
   defp pad(number, digits), do: number |> Integer.to_string() |> String.pad_leading(digits, "0")
 
   # Take each picture. The result holds the path of each file in the private
-  # directory, or the first error.
+  # directory, or the first error. After an error, `Task.async_stream/3` stops the
+  # other tasks, and `Browser.command/4` stops the browser of each stopped task.
   defp pictures(shots, page, browser, window, size) do
     shots
     |> Task.async_stream(&picture(&1, page, browser, window, size),
@@ -465,6 +466,7 @@ defmodule Expresso.Export do
     end
   end
 
+  # Take the picture of one step. An error names the slide and the step.
   defp picture({slide, step, name}, page, browser, {width, height}, size) do
     directory = Path.dirname(page)
     file = Path.join(directory, name)
@@ -483,6 +485,8 @@ defmodule Expresso.Export do
          {:ok, bytes} <- written(file, browser, "PNG"),
          :ok <- same_size(bytes, size, browser) do
       {:ok, {file, name}}
+    else
+      {:error, message} -> {:error, "Slide #{slide}, step #{step}: #{message}"}
     end
   end
 
