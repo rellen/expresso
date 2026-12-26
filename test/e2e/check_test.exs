@@ -292,6 +292,61 @@ defmodule Expresso.E2E.CheckTest do
     refute output =~ "(light)"
   end
 
+  # A hidden slide with small and muted text: a comment in code, a table with a
+  # caption and a footnote (issue #783). The deck has a light and a dark theme.
+  @hidden """
+  defmodule HiddenCheckDeck do
+    use Expresso
+
+    name "hidden check deck"
+    theme light: :default, dark: :dracula
+
+    slide "one" do
+      heading "One"
+    end
+
+    slide "backup" do
+      hidden true
+      heading "Backup"
+
+      code "elixir" do
+        text "# A comment\nrun()"
+      end
+
+      table do
+        caption "The numbers"
+        header true
+        row ["Name", "Value"]
+        row ["alpha", "1"]
+      end
+
+      footnote "The reviews of a conference."
+    end
+  end
+  """
+
+  test "--check=a11y finds no problem in a hidden slide with small text", %{tmp_dir: dir} do
+    {status, output} = check(dir, @hidden, :a11y)
+
+    assert {status, output} == {0, output}
+    assert String.ends_with?(output, "\nNo problems.\n")
+  end
+
+  # axe-core gives no contrast for a small text in an element that has a
+  # pseudo-element with an absolute position and a background color. The label
+  # of a hidden slide has no such position, so the check still measures each
+  # text of the page.
+  test "--check=a11y finds the low contrast of a hidden slide in the overview", %{tmp_dir: dir} do
+    css = ~s|css ":root { --hidden-slide-opacity: 0.45; }"|
+    source = String.replace(@hidden, "  slide \"one\"", "  #{css}\n\n  slide \"one\"")
+    {status, output} = check(dir, source, :a11y)
+
+    assert status == 1
+
+    # A problem of the two variants has no name of a variant.
+    assert output =~ ~r/  - The overview: color-contrast, .*the code “# A comment run\(\)”/
+  end
+
   # A box of 1500 px fits the slide of a page of 16:9, and it goes past an edge
   # of the slide of a page of 4:3. The width is in pixels, so the fonts of the
   # browser do not change the result.

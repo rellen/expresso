@@ -45,8 +45,9 @@ keeps its place in the deck, and it is not a part of the talk.
 | A link | Give an element [the goto option](goto-option.md) with the name of the slide, such as `goto: [slide: "the numbers"]`. |
 | The address | Open the address of the slide, such as `deck.html#5.1`. The address uses the place of the slide in the deck. |
 
-The overview and the menu show a hidden slide with a dashed outline and with a lower
-opacity. The menu shows a dash in the place of its number.
+The overview and the menu show a hidden slide with a dashed outline and with the label
+"Hidden". In the overview, the label is in the top right corner of the slide. In the menu,
+the label is at the end of the row, and a dash is in the place of the number.
 
 On a hidden slide, `j` and `k` go through its steps. After its last step, `j` goes to the
 next slide of the talk. Before its first step, `k` goes to the slide of the talk in front
@@ -90,7 +91,10 @@ sources then shows its footnotes under the heading `Hidden slide:` and the name 
 
 | Property | Effect |
 | --- | --- |
-| `--hidden-slide-opacity` | The opacity that the content of a hidden slide has in the overview and in the menu. The default is 0.45. |
+| `--hidden-slide-opacity` | The opacity that the content of a hidden slide has in the overview and in the menu. The default is 1. |
+
+A value below 1 lowers the contrast of each text of the hidden slide. The check
+`--check=a11y` can then find a text with a low contrast in the overview.
 
 ## Limits
 
@@ -98,6 +102,9 @@ sources then shows its footnotes under the heading `Hidden slide:` and the name 
   and `k` go only through the steps of the slide that shows.
 - The `toc` element makes an entry for each section. A section that starts with a hidden
   slide has an entry, and its link goes to the hidden slide.
+- The label in the overview is the pseudo-element `::after` of the page. When the CSS of
+  the deck gives an `::after` to the class of a hidden slide, the overview shows the label
+  in its place.
 
 For the steps, see [Keep backup slides for the questions](../how-to/keep-backup-slides.md).
 `docs/hidden-slides.md` gives the reasons for the design.

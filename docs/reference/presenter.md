@@ -98,7 +98,7 @@ corner. See [The button of the menu](#button-of-the-menu).
 ## Overview
 
 The overview shows each slide at its last step, in a grid that fits the window. A hidden
-slide has a dashed outline and a lower opacity. In the speaker view, only the speaker
+slide has a dashed outline and the label "Hidden". In the speaker view, only the speaker
 window shows the overview. The overview knows these keys:
 
 <!-- keys overview -->
@@ -127,8 +127,9 @@ window shows the overview. The overview knows these keys:
 
 The menu lists each slide with a small picture of its last step, and the steps of each
 slide under it. A step shows its number and its label. See [Step labels](step-labels.md).
-A hidden slide shows a dash in the place of its number. A slide with a step 0 has a row
-for it, with the text "Step 0". See [Step 0](#step-0).
+A hidden slide shows a dash in the place of its number, and the label "Hidden" at the end
+of its row. A slide with a step 0 has a row for it, with the text "Step 0". See
+[Step 0](#step-0).
 
 `m` opens the menu with the cursor at the current step, and the step of the audience
 changes only at `Enter` or at a click. In the speaker view, only the speaker window shows

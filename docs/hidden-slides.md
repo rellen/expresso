@@ -74,9 +74,11 @@ Each decision is settled.
 9. **The key `a` does not show a hidden slide.** `a` shows each step of each slide that the
    handout view shows. A page of a hidden slide has `data-omit="hidden"`, and the rule for
    that value does not depend on `a`.
-10. **The mark is a dashed outline and a lower opacity.** The overview and the menu show a
-    hidden slide with the two marks, so the mark does not use only the opacity. The menu
-    shows a dash in the place of the number, and a screen reader reads "Hidden slide".
+10. **The mark is a dashed outline and the label "Hidden".** The overview and the menu show
+    a hidden slide with the two marks, so the mark does not use only the kind of a line.
+    The menu shows a dash in the place of the number, and a screen reader reads "Hidden
+    slide". The first design had a lower opacity in the place of the label. "Result" gives
+    the reason for the change.
 11. **The deck starts at the first slide of the talk.** The first value of the field
     `index` of the program is step 1 of that slide, and the renderer shows that slide
     before the script starts. `Home` and `End` go to the first slide and to the last slide
@@ -109,6 +111,16 @@ The code follows the plan, with these changes:
 5. **The page breaks of the handout view.** A page of a hidden slide has `display: none`.
    The rules of `break-before` name `data-omit="hidden"`, so the first page that shows
    does not start a new sheet when a hidden slide is in front of it.
+6. **The label "Hidden" replaces the lower opacity.** The content of a hidden slide had the
+   opacity 0.45 in the overview and in the menu. An opacity below 1 lowers the contrast of
+   each text. A small text with a contrast of 4.5:1, such as a comment in code, thus fails
+   with each opacity below 1, and `--check=a11y` found it in the overview (issue #783). The
+   default of `--hidden-slide-opacity` is now 1, and a deck can still set a lower value.
+   The label has the text color and the background color of the theme, exchanged. It is a
+   pseudo-element with an empty text for a screen reader, which already reads "Hidden
+   slide". It has no absolute position, because axe-core then gives no contrast for a small
+   text of the page. In the menu, the label is at the end of the row, because a label on
+   the small copy covers too much of the slide.
 
 `docs/reference/hidden-option.md` is the reference of the option, and
 `docs/how-to/keep-backup-slides.md` gives the steps.
