@@ -2458,7 +2458,7 @@ moves the number away from the footnotes, so the list keeps the space in such a 
 
 ### Transformer and verifiers
 
-The extension imports nothing, and it lists seven transformers and six verifiers:
+The extension imports nothing, and it lists seven transformers and seven verifiers:
 
 - `Expresso.PlacementTransformer` refuses an element in a wrong place. It runs first, and it
   changes nothing. See "Definitions of the elements".
@@ -2487,8 +2487,9 @@ The extension imports nothing, and it lists seven transformers and six verifiers
   "Code".
 - `Expresso.ClassVerifier` gives a warning for a `class` option with a class of the theme.
   See "Parts of an element module".
-- `Expresso.LinkPreviewVerifier` gives an error for a deck with the `card` option and no
-  `url` option.
+- `Expresso.LinkPreviewVerifier` reports a deck with a `card` option and no `url` option.
+- `Expresso.TimeVerifier` gives a warning for planned times that are longer than the
+  `duration` of the deck. See "Speaker view".
 
 `Expresso.VerifierTransformer` calls `verify/1` of each of these four checks:
 
@@ -2623,7 +2624,9 @@ deck:
   slide, the step, `fraction`, `done`, the position text of the speaker view, `previous`
   and `next`, and `advance`. The position text ends with the label of the step, when the
   step has one. `advance` is the time of the step in milliseconds, from the `advance`
-  option of the slide or of the deck, or `null` for a step that waits for a key.
+  option of the slide or of the deck, or `null` for a step that waits for a key. `done` is
+  the part of the talk that the pace compares with the time. It comes from the options
+  `duration` and `time`. See "Speaker view".
 - `slides` has one object for each slide. It gives `first`, the index of the first entry of
   the slide in `steps`, `first_step`, which is 0 for a slide with a step 0 and 1 for each
   other slide, `steps`, the number of entries (the last step number is
@@ -3304,11 +3307,26 @@ outside it. `ignores` in `main.ts` then closes the dialog when the target of the
 the dialog and the point is outside its box. The target of a click on the padding is also
 the dialog, and such a click does not close it.
 
-The pace compares the time used with the `done` of the current entry: the part of the
-steps before the current step. The speaker is `behind` when the time used is more than one minute longer than
-that part of the time. `done` is not `fraction`, because `fraction` is 1 at the last step,
-and the last step also needs its part of the time. The time left goes up to the next full
-second, so the timer and the time left always give the length of the talk.
+The pace compares the time used with the `done` of the current entry, which is a part of the
+length of the talk. The speaker is `behind` when the time used is longer than that part, plus
+the slack. `slack` in `speaker.ts` returns one tenth of the length of the talk, and one minute
+at most. The time left goes up to the next full second, so the timer and the time left always
+give the length of the talk.
+
+`Expresso.Steps` calculates `done`, so the script has one rule for each deck:
+
+- In a deck with no `time` option, `done` is the part of the steps before the current step.
+  `done` is not `fraction`, because `fraction` is 1 at the last step, and the last step also
+  needs its part of the time.
+- In a deck with a `time` option on a slide of the talk, `done` is the planned end of the
+  current step. A step with a time has that time, and the other steps share the rest of
+  `duration`. A plan that is longer than `duration` gets shorter in proportion, and
+  `Expresso.TimeVerifier` gives a compile warning for it.
+- With no `duration` option, a planned time is not a part of a known length. `done` then has
+  the first rule, also with a `time` option.
+
+The plan is a part of the length and not a time, so `?duration=` in the address changes the
+length of each step in the same proportion. `docs/reference/time-option.md` gives the rules.
 
 ### Messages between the windows
 

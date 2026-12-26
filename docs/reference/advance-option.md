@@ -46,6 +46,9 @@ the last time of the list, and a time after the last step has no effect. The spe
 makes such lines from a rehearsal. See
 [Rehearse a talk and record the time of each slide](../how-to/rehearse-a-talk.md).
 
+The `advance` option does not change the pace in the speaker view. To give each step a planned
+time for the pace, use [the time option](time-option.md). It does not move the deck.
+
 ## Values of `loop`
 
 | Value | Effect |

@@ -110,6 +110,7 @@ defmodule Expresso.MixProject do
         "docs/reference/hidden-option.md",
         "docs/reference/reveal-with-slide-option.md",
         "docs/reference/advance-option.md",
+        "docs/reference/time-option.md",
         "docs/reference/text-box-element.md",
         "docs/reference/text-area-element.md",
         "docs/reference/image-element.md",

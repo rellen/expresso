@@ -223,10 +223,17 @@ of the present view.
 
 The `duration` option of the deck gives the length of the talk in minutes. The speaker view
 then shows the time left under the timer. The time left turns amber when the presenter is
-more than one minute behind, and red after the end of the time.
+behind, and red after the end of the time.
 
-Each step gets the same part of the time. The presenter is behind when the presenter used
-more time than the steps before the current step get.
+Each step gets the same part of the time. The presenter is behind when the timer is after the
+start of the current step, plus the slack. The **slack** is one tenth of the length of the
+talk, and one minute at most. A talk of 5 minutes has a slack of 30 seconds, and a talk of 10
+minutes or more has a slack of one minute.
+
+The `time` option of a slide gives the planned time of each of its steps, such as
+`time 35_000`. The other steps then share the rest of the time in equal parts. In a deck with
+the option on one slide or more, the presenter is behind when the timer is after the planned
+end of the current step, plus the slack. See [the time option](time-option.md).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/present-pace-dark.gif">
@@ -291,7 +298,7 @@ parameters:
 | `#<slide>.<step>` | `deck.html#4.2` | Step 2 of slide 4. A reload shows the same step. The slide is the place of the slide in the deck, so a hidden slide counts. |
 | `#<slide>` | `deck.html#4` | The first step of slide 4. |
 | `?scheme=` | `deck.html?scheme=dark` | The `dark` or the `light` variant of a theme. See [Give a deck a light and a dark variant](../how-to/give-a-deck-two-variants.md). |
-| `?duration=` | `deck.html?duration=15` | The length of the talk in minutes. It replaces the `duration` option of the deck. A value outside the range from 1/60 to 10000 has no effect. |
+| `?duration=` | `deck.html?duration=15` | The length of the talk in minutes. It replaces the `duration` option of the deck, and it changes each planned time of [the time option](time-option.md#length-of-the-talk) in the same proportion. A value outside the range from 1/60 to 10000 has no effect. |
 | `?all` | `deck.html?all` | The handout view with each step, as after `a`. |
 | `?paused` | `deck.html?paused` | The clock of the steps is stopped at the load, as after `a`. See [the advance option](advance-option.md). |
 | `?rehearse` | `deck.html?rehearse` | A rehearsal: the clock of the steps does not run. See [The time of each slide](#time-of-each-slide). |
@@ -335,7 +342,8 @@ These rules apply:
 
 The speaker view records the time that each step used, while its timer runs. The key `e`
 in the speaker view shows a table with the time of each slide. It also shows the lines of
-[the advance option](advance-option.md) for those times. For the design, see
+[the advance option](advance-option.md) for those times. The same values are correct for
+[the time option](time-option.md). For the design, see
 [The rehearsal](https://github.com/rellen/expresso/blob/main/docs/rehearsal.md).
 
 <picture>

@@ -37,19 +37,22 @@ export function talkLength(
 }
 
 // The pace of the talk. `over` is after the end of the time. `behind` means
-// that the time that the talk used is more than one minute longer than the
-// part of the time for the steps before the current step. `done` is that part
-// of the deck, from the entry of the current step.
+// that the time that the talk used is longer than the part `done` of the time,
+// plus the slack. `done` comes from the entry of the current step: the part of
+// the steps before it, or its planned end in a deck with the option `time`.
 export type Pace = "on" | "behind" | "over";
 
-// The time that a speaker can be behind and still be on pace.
-export const SLACK = 60_000;
+// The time that a speaker can be behind and still be on pace: one tenth of the
+// talk, and one minute at most.
+export function slack(total: number): number {
+  return Math.min(total / 10, 60_000);
+}
 
 export function pace(elapsed: number, total: number, done: number): Pace {
   if (elapsed > total) {
     return "over";
   }
-  return elapsed - done * total > SLACK ? "behind" : "on";
+  return elapsed - done * total > slack(total) ? "behind" : "on";
 }
 
 // The time left, such as `12:34 left`, or the time after the end, such as

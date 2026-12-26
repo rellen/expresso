@@ -233,6 +233,7 @@ spark_locals_without_parens = [
   text_box: 1,
   theme: 1,
   thumbnail: 1,
+  time: 1,
   title: 1,
   to: 1,
   toc: 0,

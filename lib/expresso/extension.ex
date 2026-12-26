@@ -1731,6 +1731,11 @@ defmodule Expresso.Extension do
         doc:
           "The time of each step of the slide in milliseconds, such as 15_000, or a list with the time of each step in sequence, such as [12_000, 8_000]. The present view then goes to the next step after that time. The value false gives the slide no time, so it waits for a key. The default is the advance option of the deck. See docs/reference/advance-option.md."
       ],
+      time: [
+        type: {:or, [:pos_integer, {:list, :pos_integer}]},
+        doc:
+          "The planned time of each step of the slide in milliseconds, such as 35_000, or a list with the time of each step in sequence, such as [20_000, 35_000]. The pace in the speaker view uses it, and it does not move the deck. It needs the duration option of the deck. See docs/reference/time-option.md."
+      ],
       transition: [
         type: :atom,
         doc:
@@ -1967,6 +1972,7 @@ defmodule Expresso.Extension do
       Expresso.ThemeVerifier,
       Expresso.CodeVerifier,
       Expresso.ClassVerifier,
-      Expresso.LinkPreviewVerifier
+      Expresso.LinkPreviewVerifier,
+      Expresso.TimeVerifier
     ]
 end
