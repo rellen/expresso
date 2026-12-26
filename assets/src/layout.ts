@@ -1,7 +1,7 @@
 // The layout check of `?check` in the address.
 //
 // The check shows each step of the deck in the present view, one after the
-// other, and it measures the elements of the slide. It finds three kinds of
+// other, and it measures the elements of the slide. It finds four kinds of
 // problem:
 //
 // - `outside`: an element goes past an edge of the window, so a part of it
@@ -14,6 +14,10 @@
 //   `legible`. Its SVG scales to the height that is left in the slide, and
 //   its text scales with it. Thus a long heading can make the text too small
 //   to read, while the SVG stays in the window.
+// - `under`: an element goes under the slide number, so the number covers a
+//   part of it. The check compares the letters of the number with the letters
+//   of each text and with the parts that an element draws. The box of a text
+//   or of an SVG is often as wide as the slide, and most of it is empty.
 //
 // The size of the window changes the layout, so the report gives the size.
 // The check sets the time of each animation to zero, and it then reads the
@@ -37,14 +41,14 @@ export type Box = Readonly<{
 export type Edge = "left" | "top" | "right" | "bottom";
 
 // One problem of the layout. `amount` is the distance past the edge in
-// pixels for `outside`, the number of broken lines for `wrap`, and the size
-// of the smallest text in pixels for `small`. `limit` is the smallest size
-// that the check accepts, for `small` only. `step` is the first step that has
-// the problem.
+// pixels for `outside`, the number of broken lines for `wrap`, the size of the
+// smallest text in pixels for `small`, and 0 for `under`. `limit` is the
+// smallest size that the check accepts, for `small` only. `step` is the first
+// step that has the problem.
 export type Problem = Readonly<{
   slide: number;
   step: number;
-  kind: "outside" | "wrap" | "small";
+  kind: "outside" | "wrap" | "small" | "under";
   edge: Edge | null;
   amount: number;
   limit?: number;
@@ -57,6 +61,10 @@ const TOLERANCE = 1;
 // A line of code that is more than this number of times its line height is a
 // broken line. A line with no break is one line height.
 const BROKEN = 1.5;
+
+// A rectangle of an SVG that has more than this part of the width and of the
+// height of the drawing is its ground.
+const GROUND = 0.95;
 
 // The height of the window divided by this number is the smallest size of
 // text in a chart, a diagram or a tree.
@@ -84,6 +92,61 @@ export function cut(box: Box, clip: Box): Box | null {
   return right > left
     ? { left, top: box.top, right, bottom: box.bottom }
     : null;
+}
+
+// The box of the letters in a line of text. The box of a line also has empty
+// space over and under its letters, from the ascent and the descent of its
+// font. `metrics` gives the four heights at one size, and the line can have a
+// different size.
+export function ink(
+  box: Box,
+  metrics: Pick<
+    TextMetrics,
+    | "fontBoundingBoxAscent"
+    | "fontBoundingBoxDescent"
+    | "actualBoundingBoxAscent"
+    | "actualBoundingBoxDescent"
+  >,
+): Box {
+  const ascent = metrics.fontBoundingBoxAscent;
+  const descent = metrics.fontBoundingBoxDescent;
+  const scale = (box.bottom - box.top) / (ascent + descent);
+  return {
+    left: box.left,
+    top: box.top + (ascent - metrics.actualBoundingBoxAscent) * scale,
+    right: box.right,
+    bottom: box.bottom - (descent - metrics.actualBoundingBoxDescent) * scale,
+  };
+}
+
+// Tell if two boxes have a common part that is larger than the rounding of the
+// browser.
+export function overlap(a: Box, b: Box): boolean {
+  return (
+    Math.min(a.right, b.right) - Math.max(a.left, b.left) > TOLERANCE &&
+    Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > TOLERANCE
+  );
+}
+
+// The part of a box that a picture of this size fills with `object-fit:
+// contain`. The picture keeps its proportions, and it is in the center. A
+// picture with no size, such as a video before its load, fills the box.
+export function fitted(box: Box, width: number, height: number): Box {
+  if (!(width > 0 && height > 0)) {
+    return box;
+  }
+  const scale = Math.min(
+    (box.right - box.left) / width,
+    (box.bottom - box.top) / height,
+  );
+  const x = (box.right - box.left - width * scale) / 2;
+  const y = (box.bottom - box.top - height * scale) / 2;
+  return {
+    left: box.left + x,
+    top: box.top + y,
+    right: box.right - x,
+    bottom: box.bottom - y,
+  };
 }
 
 // The edge that a box goes past by the largest distance, with that distance.
@@ -166,6 +229,9 @@ export function sentence(problem: Problem): string {
     const limit = Math.round((problem.limit ?? 0) * 10) / 10;
     return `${where}: the text in the ${problem.element} is ${problem.amount} px, less than 1/${LINES} of the window height (${limit} px)`;
   }
+  if (problem.kind === "under") {
+    return `${where}: the ${problem.element} goes under the slide number`;
+  }
   return `${where}: the ${problem.element} goes ${problem.amount} px past the ${problem.edge} edge`;
 }
 
@@ -246,23 +312,42 @@ function ellipsis(element: Element): boolean {
   );
 }
 
-// The box of the part of a text that shows: the box of the range, cut by each
-// element from the parent of the text to `element` that cuts it with an
-// ellipsis. A text that these elements cut whole returns null.
-function textBox(node: Node, element: Element): Box | null {
+// The box of each line of a text that shows: the boxes of the range, cut by
+// each element from the parent of the text to `element` that cuts it with an
+// ellipsis. A text that these elements cut whole returns no box.
+function textBoxes(node: Node, element: Element): Box[] {
   const range = document.createRange();
   range.selectNodeContents(node);
-  let box: Box | null = range.getBoundingClientRect();
+  let boxes: Box[] = Array.from(range.getClientRects());
   for (
     let each = node.parentElement;
-    box !== null && each !== null;
+    each !== null;
     each = each === element ? null : each.parentElement
   ) {
     if (ellipsis(each)) {
-      box = cut(box, each.getBoundingClientRect());
+      const clip = each.getBoundingClientRect();
+      boxes = boxes.flatMap((box) => cut(box, clip) ?? []);
     }
   }
-  return box;
+  return boxes;
+}
+
+// Each text in an element that the eye sees, with its parent.
+function texts(element: Element): [Node, Element][] {
+  const found: [Node, Element][] = [];
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    const parent = node.parentElement;
+    if (
+      (node.textContent ?? "").trim() !== "" &&
+      parent !== null &&
+      shown(parent) &&
+      parent.closest(SCREEN_READER) === null
+    ) {
+      found.push([node, parent]);
+    }
+  }
+  return found;
 }
 
 // The box of what an element shows. A tag of the content shows its box. Each
@@ -273,22 +358,7 @@ function extent(element: Element): Box | null {
   if (element.matches(CONTENT)) {
     return element.getBoundingClientRect();
   }
-  const boxes: Box[] = [];
-  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
-    const parent = node.parentElement;
-    if (
-      (node.textContent ?? "").trim() !== "" &&
-      parent !== null &&
-      shown(parent) &&
-      parent.closest(SCREEN_READER) === null
-    ) {
-      const box = textBox(node, element);
-      if (box !== null) {
-        boxes.push(box);
-      }
-    }
-  }
+  const boxes = texts(element).flatMap(([node]) => textBoxes(node, element));
   for (const content of Array.from(element.querySelectorAll(CONTENT))) {
     if (shown(content)) {
       boxes.push(content.getBoundingClientRect());
@@ -381,7 +451,133 @@ function measure(
       ]);
     }
   }
+  for (const element of covered(slide)) {
+    problems.push([
+      element,
+      {
+        slide: number,
+        step,
+        kind: "under",
+        edge: null,
+        amount: 0,
+        element: scaledName(element.querySelector(":scope > svg") ?? element),
+      },
+    ]);
+  }
   return problems;
+}
+
+// The tags that show a picture, the tags that draw a part of an SVG, and the
+// boxes of a tree. A rectangle and an ellipse of the shape element show their
+// box only with a fill or with a text.
+const PAINTED =
+  "img, video, audio, iframe, svg :is(path, rect, circle, ellipse, line, polygon, polyline, image, use), .tree-box, .shape[data-fill], .shape:has(> div)";
+
+// The distance in pixels between two points of the grid in `covered`.
+const GRID = 2;
+
+// The element of the slide that holds a tag. An SVG can use the class of an
+// element for its own tags, such as `shape` in a diagram of D2, so a tag of an
+// SVG takes the element that holds the SVG.
+function holder(tag: Element): Element | null {
+  const element = tag.closest(ELEMENTS);
+  const svg = element?.parentElement?.closest("svg") ?? null;
+  return svg === null ? element : holder(svg);
+}
+
+// The elements of the slide that go under its number. A text counts when its
+// letters go under the letters of the number. For each other element, the
+// browser finds the tags at the points of a grid on the number. It thus finds
+// only the parts that a shape or an SVG draws, and not their empty corners. A
+// filled shape with no text can hold the whole number, such as a bar at the
+// bottom of the slide. Each point is then on the shape, and the shape does not
+// count.
+// Only an element of `ELEMENTS` counts. The background of the slide and a tag
+// that a template writes itself, such as a logo, are not one of them.
+function covered(slide: Element): Set<Element> {
+  const found = new Set<Element>();
+  const number = slide.querySelector(".slide-number");
+  const context = document.createElement("canvas").getContext("2d");
+  if (number === null || context === null || !visible(number)) {
+    return found;
+  }
+  const letters = (node: Node, parent: Element, box: Box): Box => {
+    const style = getComputedStyle(parent);
+    context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    return ink(box, context.measureText(node.textContent ?? ""));
+  };
+  const area = union(
+    texts(number).flatMap(([node, parent]) =>
+      textBoxes(node, number).map((box) => letters(node, parent, box)),
+    ),
+  );
+  if (area === null) {
+    return found;
+  }
+  const add = (tag: Element): void => {
+    const element = holder(tag);
+    if (element !== null && visible(tag)) {
+      found.add(element);
+    }
+  };
+  for (const [node, parent] of texts(slide)) {
+    if (
+      textBoxes(node, slide).some(
+        (box) =>
+          overlap(box, area) && overlap(letters(node, parent, box), area),
+      )
+    ) {
+      add(parent);
+    }
+  }
+  const hits = new Map<Element, number>();
+  let points = 0;
+  for (let y = area.top + TOLERANCE; y < area.bottom - TOLERANCE; y += GRID) {
+    for (let x = area.left + TOLERANCE; x < area.right - TOLERANCE; x += GRID) {
+      points += 1;
+      for (const hit of document.elementsFromPoint(x, y)) {
+        hits.set(hit, (hits.get(hit) ?? 0) + 1);
+      }
+    }
+  }
+  for (const [hit, count] of hits) {
+    const holds = count === points && hit.matches(".shape:not(:has(> div))");
+    if (hit.matches(PAINTED) && !holds && drawn(hit, area)) {
+      add(hit);
+    }
+  }
+  return found;
+}
+
+// Tell if a tag at a point of the number draws something there. A picture with
+// `object-fit: contain` can leave a part of its box empty. An SVG can have a
+// tag with a transparent fill. It can also have a ground, which is a rectangle
+// as large as the drawing: the number is on the ground as it is on the slide.
+function drawn(hit: Element, area: Box): boolean {
+  const style = getComputedStyle(hit);
+  if (style.objectFit === "contain") {
+    const picture = hit as Partial<HTMLImageElement & HTMLVideoElement>;
+    return overlap(
+      fitted(
+        hit.getBoundingClientRect(),
+        picture.naturalWidth ?? picture.videoWidth ?? 0,
+        picture.naturalHeight ?? picture.videoHeight ?? 0,
+      ),
+      area,
+    );
+  }
+  if (hit.matches("rect, polygon")) {
+    const box = (hit as SVGGraphicsElement).getBBox();
+    const all = (hit as SVGGraphicsElement).ownerSVGElement?.getBBox();
+    if (
+      all !== undefined &&
+      box.width > all.width * GROUND &&
+      box.height > all.height * GROUND
+    ) {
+      return false;
+    }
+  }
+  return style.fill !== "rgba(0, 0, 0, 0)";
 }
 
 // The SVGs that scale with their element, and their text with them.
@@ -427,6 +623,8 @@ function seen(text: Element): boolean {
   return (text.textContent ?? "").trim() !== "" && visible(text);
 }
 
+// The name for the report of the element that holds an SVG. Another tag gets
+// its name from `name`.
 // The name of a chart is its title, which its SVG holds in `aria-label`. A
 // tree gives the `aria-label` of its first list. A diagram gives the title of
 // its SVG.
@@ -462,7 +660,9 @@ export function first<K>(found: readonly (readonly [K, Problem])[]): Problem[] {
 
 // Show each step with `show`, and measure the slide of the step. `steps`
 // gives the slide and the step of each index. The animations take no time
-// during the check, and they take their own time again after it.
+// during the check, and they take their own time again after it. The browser
+// finds no tag with `pointer-events: none` at a point, such as a shape, so a
+// style sheet removes this value during the check.
 export function audit(
   steps: readonly { slide: number; step: number }[],
   show: (index: number) => void,
@@ -470,6 +670,9 @@ export function audit(
   const root = document.documentElement.style;
   root.setProperty("--dur", "0s");
   root.setProperty("--motion", "0");
+  const sheet = document.createElement("style");
+  sheet.textContent = "*{pointer-events:auto!important}";
+  document.head.append(sheet);
   const problems: [Element, Problem][] = [];
   try {
     steps.forEach(({ slide, step }, index) => {
@@ -480,6 +683,7 @@ export function audit(
       }
     });
   } finally {
+    sheet.remove();
     root.removeProperty("--dur");
     root.removeProperty("--motion");
   }

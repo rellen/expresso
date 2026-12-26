@@ -30,6 +30,7 @@ text.
 | --- | --- | --- |
 | Past an edge | The box of an element goes more than 1 pixel past the left, top, right or bottom edge of the window. | The edge, and the distance in pixels. For two or more edges, the edge with the largest distance. |
 | A line breaks | A line of a code element is more than 1.5 times the line height of the element. A code element with `wrap true` breaks its lines on purpose, and the check does not measure them. | The number of lines that break in the code element. |
+| Under the slide number | A text, an image, a drawing or a shape goes more than 1 pixel under the number of [the `slide_numbers` option](presenter.md#slide-numbers). | The element. |
 | Small text | The smallest text that shows in a chart, a diagram or a tree is smaller than 1/60 of the window height. This limit is 12 pixels at 1280 × 720, and 18 pixels at 1920 × 1080. | The size of that text in pixels, rounded down to a tenth, and the limit in pixels. |
 
 The check measures these elements, and the content of each:
@@ -71,11 +72,48 @@ in each `foreignObject` element, such as the boxes of a tree or a formula in a M
 diagram. The check does not measure a text that does not show at the step, such as a frame
 of a chart that comes later.
 
-An element counts only when no element inside it goes past the same edge. Thus the report
-names the innermost element: a formula in a column, and not the column.
+For an edge, an element counts only when no element inside it goes past the same edge. Thus
+the report names the innermost element: a formula in a column, and not the column.
 
 The check gives each problem one time, at the first step that has it. Two elements with the
 same name give two problems, such as two arrows that go past the right edge.
+
+### Content under the slide number
+
+The check compares the letters of the slide number with the parts of the slide that you
+see. It does not use the box of an element, because a box is often as wide as the slide.
+These parts count:
+
+- the letters of each text. The empty space over and under the letters does not count, so a
+  line of text can be near the number,
+- the picture of an image or of a video, and the box of an embed or of the controls of a
+  sound. An image that keeps its proportions can leave a part of its box empty, and that
+  part does not count,
+- each line and each filled part of the SVG of a diagram, a chart, an icon or a QR code,
+  and each box of a tree. The space between them does not count,
+- a rectangle or an ellipse of [the shape element](shape-element.md) with a text. The space
+  outside the curve of an ellipse does not count,
+- a rectangle or an ellipse with a fill and no text, when its edge goes through the number,
+- a line or an arrow that goes through the number.
+
+These parts are not a problem, and the check does not report them:
+
+- [the background of a slide](background-option.md),
+- a rectangle or an ellipse with a fill and no text that holds the whole number, such as a
+  colored bar at the bottom of the slide,
+- a rectangle or an ellipse with no fill and no text, because it can be a frame around the
+  number,
+- the ground of a diagram, which is a rectangle as large as the drawing,
+- a part of an SVG with a transparent fill,
+- the colored box behind the text of a code element or of a callout,
+- a tag that [a template](template-option.md) writes itself, such as a logo in the corner or
+  the text of the footer,
+- an element that does not show at the step.
+
+The footnotes of a slide keep
+[a space for the number](footnote-element.md#space-for-the-slide-number), so a long
+footnote is not a problem. The rule works at each size of the window. A slide with no number
+gets no such problem.
 
 ## Report
 
@@ -85,14 +123,15 @@ the window. It holds:
 - the size of the window, and the number of problems, such as
   `Layout check at 1920 × 1080: 2 problems`,
 - one link for each problem, such as
-  `Slide 6, step 3: the math “s = o + x” goes 120 px past the right edge`. The link goes
+  `Slide 6, step 3: the math “s = o + x” goes 120 px past the right edge` or
+  `Slide 2, step 1: the shape “Report of 2025” goes under the slide number`. The link goes
   to the slide and the step of the problem,
 - the button `Close`, which removes the report.
 
 The name of an element is its kind and the first 40 characters of its text. An image gives
-its `alt` text, and a diagram gives the `title` of its SVG. For small text, a chart gives
-its title, and a tree gives the `aria-label` of its first list: its title, and for a tree
-with frames, also the label of its first frame.
+its `alt` text, and a diagram gives the `title` of its SVG. For small text and for the slide
+number, a chart gives its title. A tree then gives the `aria-label` of its first list: its
+title, and for a tree with frames, also the label of its first frame.
 
 The console of the browser gets one warning for each problem, with the text of its link.
 The `body` element gets `data-layout="ok"` for no problem, and `data-layout="problems"`
@@ -120,4 +159,5 @@ The check reads the place and the size of each element. It does not find:
   contrast of each text on the slide. See [The check option](check-option.md),
 - small text outside a chart, a diagram or a tree, such as the text in an image. Other
   text keeps its size when the window becomes smaller,
-- an element that covers another element inside the window.
+- an element that covers another element inside the window. The slide number is the only
+  exception, and the check does not read the contrast of the number on a background.
