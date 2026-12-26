@@ -596,5 +596,30 @@ defmodule Expresso.OverlayDslTest do
 
       assert Exception.message(error) =~ "is not an overlay specification"
     end
+
+    test "tells the author of a note at step 0 that step numbers start at 1" do
+      source = """
+      defmodule Expresso.OverlayDslTest.NoteAtStepZero do
+        use Expresso
+
+        slide "one" do
+          heading "One"
+
+          list do
+            reveal true
+            item "First"
+          end
+
+          note "The words before the first item", at: 0
+        end
+      end
+      """
+
+      error = assert_raise Spark.Error.DslError, fn -> Code.compile_string(source) end
+
+      assert Exception.message(error) =~
+               "invalid value for :at option: 0 is not valid in an overlay specification: " <>
+                 "step numbers start at 1. To show an element or a note from the start"
+    end
   end
 end
