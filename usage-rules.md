@@ -146,6 +146,8 @@ end
 | `audio`, `icon`, `shape`, `spacer`, `footnote`, `toc` | Small parts of a slide | See the reference page of each one. |
 
 - Read `docs/reference/<name>-element.md` before you use an element. Do not guess an option.
+- To style one slide or one element, write `class "dense"` in it and a rule for `.dense` in the
+  `css` option. A class of the theme, such as `note` or `sources`, gives a warning.
 - A chart takes one of 13 kinds, such as `:bar`, `:line`, `:pie`, `:scatter`, `:treemap`,
   `:sankey` and `:waterfall`.
 - A `chart` and a `tree` need a `title` option.
