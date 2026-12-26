@@ -179,6 +179,11 @@ end
 - `notes "..."` in a slide gives the note of the slide. The text is Markdown.
 - `note "...", at: 2` gives a note for one step.
 - The key `s` opens the speaker view, which shows the notes.
+- `time 35_000` in a slide gives the planned time of each step in milliseconds.
+  `time [20_000, 35_000]` gives one time for each step in sequence. The speaker view then
+  shows if the presenter is behind the plan. The deck needs the `duration` option.
+- `time` does not move the deck. `advance` takes the same values, and it moves the deck to the
+  next step after that time.
 
 ## A deck from data
 

@@ -96,7 +96,7 @@ test("talkLength gives the address parameter as a positive, finite length, or el
 test("a later time or fewer steps done never give a better pace", () => {
   const rank: Record<Pace, number> = { on: 0, behind: 1, over: 2 };
   const time = fc.integer({ min: 0, max: 7200 * 1000 });
-  const part = fc.double({ min: 0, max: 1, maxExcluded: true, noNaN: true });
+  const part = fc.double({ min: 0, max: 1, noNaN: true });
   fc.assert(
     fc.property(
       time,
