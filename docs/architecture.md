@@ -1066,6 +1066,13 @@ so each rule of the theme still selects the element. The option is not part of t
 attributes, because the root tag already has a `class` attribute, and HTML takes only the
 first of two.
 
+A name of the theme in the option, such as `sources`, gives an element the rules of a
+different part of the document. Thus `Expresso.ClassVerifier` gives a warning for each such
+name. `Expresso.Theme.classes/0` returns the names of the theme. `Expresso.Css.classes/1`
+reads them from the selectors of `assets/style.css` when Expresso compiles, so the project
+keeps no second list. The verifier does not read a `class` attribute of a template, because a
+template uses the classes of the theme intentionally.
+
 ### Kinds of element in the script
 
 `Expresso.Element.kinds/0` holds one table of the kinds of element. Each row gives the
@@ -2441,7 +2448,7 @@ In the present view, the style sheet puts the number in the corner of the window
 
 ### Transformer and verifiers
 
-The extension imports nothing, and it lists seven transformers and four verifiers:
+The extension imports nothing, and it lists seven transformers and six verifiers:
 
 - `Expresso.PlacementTransformer` refuses an element in a wrong place. It runs first, and it
   changes nothing. See "Definitions of the elements".
@@ -2468,6 +2475,10 @@ The extension imports nothing, and it lists seven transformers and four verifier
   not meet its minimum, with a color that passes. See "Contrast of a theme".
 - `Expresso.CodeVerifier` gives a warning for a language that no lexer registers. See
   "Code".
+- `Expresso.ClassVerifier` gives a warning for a `class` option with a class of the theme.
+  See "Parts of an element module".
+- `Expresso.LinkPreviewVerifier` gives an error for a deck with the `card` option and no
+  `url` option.
 
 `Expresso.VerifierTransformer` calls `verify/1` of each of these four checks:
 

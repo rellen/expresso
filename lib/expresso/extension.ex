@@ -1966,6 +1966,7 @@ defmodule Expresso.Extension do
       Expresso.Overlay.SizeVerifier,
       Expresso.ThemeVerifier,
       Expresso.CodeVerifier,
+      Expresso.ClassVerifier,
       Expresso.LinkPreviewVerifier
     ]
 end
