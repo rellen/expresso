@@ -28,7 +28,7 @@ end
 | The first argument | The path of an `.svg` file, or of a `.dot`, a `.gv`, a `.d2` or a `.mmd` file | The diagram, or the source of a graph. A path is relative to [the root option](root-option.md) of the deck, or to the working directory of the command. See [A graph from Graphviz](#a-graph-from-graphviz), [A graph from D2](#a-graph-from-d2) and [A diagram from Mermaid](#a-diagram-from-mermaid). |
 | `source` | A string | The source of a graph in the deck, in place of a file. It needs `lang`. A diagram takes the first argument or `source`, and not both. |
 | `lang` | `:mermaid` | The language of `source`. A file gives its language with its extension, so a file takes no `lang`. |
-| `width` | A CSS width, such as `"900px"` or `"60%"` | The width of the diagram. A percentage is relative to the width of the slide. The default is the width that the file gives. |
+| `width` | A CSS width, such as `"900px"` or `"60%"` | The width of the diagram. A percentage is relative to the width of the slide. The default is the width that the file gives, and it does not follow [`scale :fit`](scale-option.md). Give a diagram of such a deck a width. |
 | `alt` | A string | The text of the diagram for a screen reader. The diagram then has the role `img`, and a screen reader reads this text, and not the text of the SVG. Without it, a screen reader reads the text of the SVG, or the list of a graph. See [A graph and a screen reader](#a-graph-and-a-screen-reader). |
 | `class` | CSS class names | See [the class option](class-option.md). |
 | `morph` | A string | A key of the morph. See [the morph option](morph-option.md). |

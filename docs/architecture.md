@@ -475,7 +475,8 @@ the doctype comes from `Expresso.Renderer.render/1`:
 
 ```
 <!DOCTYPE html>
-html               lang "en", and data-variants for a theme with two variants
+html               lang "en", data-variants for a theme with two variants, and
+                   data-scale "fit" for a deck with scale :fit
   head
     meta             charset "utf-8"
     meta             name "viewport", so a phone gives the document the width of
@@ -916,6 +917,12 @@ container, each slide takes the height of its content only.
 of a phone show. Each rule of a screen with the height of the window uses it, and a rule
 with `vh` comes first for a browser that does not know it. The rules of paper keep `vh`.
 `docs/small-windows.md` gives the reason.
+
+The font size of the `html` element is the scale of a slide, because each size of a slide is
+in `rem`. It follows the window, with a limit of 48 pixels. The deck option `scale :fit`
+writes `data-scale="fit"` on the `html` element, and a rule for that attribute has no limit.
+`--px` is one pixel of a slide, and `--line-px` is one pixel of a line of a slide. "A large
+window" in `docs/small-windows.md` gives the design.
 
 The body of a slide takes the height that the header and the footer leave. The boxes from
 the slide to an element have `min-height: 0`, because a flex item is otherwise as high as
@@ -2829,7 +2836,9 @@ The tables do not give these rules:
   `--vw`, `--vh` and `--svh` in place of `vw`, `vh` and `svh`, so it also has the size of
   the present window. A part of the slide then holds the same content in the two windows,
   and the places of the laser pointer, of the drawing and of the zoom agree. Before the
-  first message, the speaker view keeps its own layout.
+  first message, the speaker view keeps its own layout. In a deck with `scale :fit`, the
+  overview and the menu of the speaker view also lay out their pages at that size. The
+  property `--mirror-fit` scales them to the window.
 - `x` toggles the field `draw`, which is the drawing, and it sets `laser` to `false`. `h`
   toggles the field `highlighter`, which gives the tool of the next line. The two fields
   are in the option `sync`. While `draw` is true, a drag of the mouse or of a finger makes

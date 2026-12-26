@@ -425,6 +425,15 @@ defmodule Expresso.Renderer do
     Atom.to_string(value)
   end
 
+  # The value of `data-scale` on the `html` element. Only `scale :fit` writes
+  # it, and the style sheet then removes the limit of the text of a slide.
+  defp scale(deck) do
+    case deck.metadata do
+      %{scale: :fit} -> "fit"
+      _other -> nil
+    end
+  end
+
   # The value of `data-progress` on the `body`. A deck from the imperative API
   # can have no metadata, and it then shows the progress bar.
   defp progress(deck) do
@@ -999,7 +1008,7 @@ defmodule Expresso.Renderer do
       # The language of the document, from the `lang` option of the deck. A
       # screen reader reads the attribute, and it selects a voice from the
       # value.
-      html lang: lang(@deck), data_variants: two_variants?(@deck) do
+      html lang: lang(@deck), data_variants: two_variants?(@deck), data_scale: scale(@deck) do
         head do
           # The encoding goes in front of each other element of the head. A
           # browser reads the first 1024 bytes of a document for it. Without

@@ -145,6 +145,11 @@ the browser and the child processes of the browser. The pipe closes in these cas
 
 The error of a picture now names the slide and the step.
 
+A later change, for issue #789, adds the deck option `scale :fit`. A page of `--pdf` in the
+form `slides` then has the font size of a window with the size of the page. The picture of
+`--png` has the same font size. Without the option, the page has 48 pixels for 1rem at each size, as before.
+Decision 20 of `docs/small-windows.md` gives the reason.
+
 ## Limits
 
 - A deck with a light and a dark variant of its theme gives the light variant.

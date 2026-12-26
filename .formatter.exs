@@ -188,6 +188,7 @@ spark_locals_without_parens = [
   row: 2,
   row_header: 1,
   rule: 1,
+  scale: 1,
   scroll: 1,
   section: 1,
   separator: 1,

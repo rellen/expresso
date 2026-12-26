@@ -35,7 +35,7 @@ the design, see [The export](https://github.com/rellen/expresso/blob/main/docs/e
 | --- | --- | --- |
 | The pages | The last step of each slide. | The steps that [the handout option](presenter.md#handout-view) of each slide gives. |
 | With `--pdf-steps all` | Each step of each slide. | Each step of each slide, as the key `a` gives. |
-| The size of a page | The size of `--size` in pixels, with no margin. The text has the size that it has in a window of that size. | The paper of `--pdf-paper`, landscape, with a margin of 1 cm. |
+| The size of a page | The size of `--size` in pixels, with no margin. The text has 48 pixels for 1rem. With [`scale :fit`](scale-option.md), it has the size that it has in a window of that size. | The paper of `--pdf-paper`, landscape, with a margin of 1 cm. |
 | The colors | The theme of the deck. | The theme of paper, which is the default theme. See [The theme option](theme-option.md). |
 | The notes of the speaker | None. | Under each page, except with `print_notes false`. |
 | The page of the sources | None. | After the last page, when a slide has a footnote. |
