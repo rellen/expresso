@@ -121,6 +121,18 @@ defmodule Expresso.Element.DiagramOutlineTest do
       assert LazyHTML.attribute(figure, "role") == ["img"]
     end
 
+    test "a graph with an empty alt option is decorative, with no list" do
+      figure =
+        [drawn("test/fixtures/d2/flow.d2", d2(), alt: "")]
+        |> one_slide()
+        |> document()
+        |> screen(".diagram")
+
+      assert count(figure, ".graph-list") == 0
+      assert LazyHTML.attribute(figure, "aria-hidden") == ["true"]
+      assert LazyHTML.attribute(figure, "role") == []
+    end
+
     test "a diagram of an SVG file gets no list" do
       figure =
         [Builder.diagram("test/fixtures/flow.svg")]

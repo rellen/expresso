@@ -20,7 +20,7 @@ end
 | Option | Value | Effect |
 | --- | --- | --- |
 | The first argument | The path of an `.avif`, `.gif`, `.jpeg`, `.jpg`, `.png`, `.svg` or `.webp` file | The image. A path is relative to [the root option](root-option.md) of the deck, or to the working directory of the command. |
-| `alt` | A string | The text of the image for a screen reader. Without it, the image is decorative, and the `alt` attribute is empty. |
+| `alt` | A string | The text of the image for a screen reader. Without it, or with an empty string, the image is decorative: the `alt` attribute is empty, and a screen reader skips the image. |
 | `width` | A CSS width, such as `"900px"` or `"60%"` | The width of the image. A percentage is a part of the slide width. The default is the natural width of the image. |
 | `external` | `true` or `false` | With `true`, the file stays next to the document, in place of a data URI in the document. The default is the `external` option of the deck, or `false`. See "A file next to the document". |
 | `goto` | A slide and a step, such as `[slide: 5]` or `[slide: "summary"]` | The option makes the element a link to that slide and step. See [the goto option](goto-option.md). |

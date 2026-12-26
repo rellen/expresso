@@ -238,6 +238,8 @@ end
 - The list holds the values of a Mermaid pie, XY chart, quadrant chart, radar chart and
   user journey. It does not hold the dates of a Gantt chart or the places of a Wardley map,
   so give these two an `alt` option.
+- Give a `diagram` the option `alt ""` only when it is decorative and holds no link. A screen
+  reader then skips the diagram.
 - Give each `video`, `audio` and `embed` a `title`.
 - Do not give a `video` the option `controls true` when the audience can use forced colors.
   Chromium does not show the controls of a video in forced colors.

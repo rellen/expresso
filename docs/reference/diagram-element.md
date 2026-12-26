@@ -29,7 +29,7 @@ end
 | `source` | A string | The source of a graph in the deck, in place of a file. It needs `lang`. A diagram takes the first argument or `source`, and not both. |
 | `lang` | `:mermaid` | The language of `source`. A file gives its language with its extension, so a file takes no `lang`. |
 | `width` | A CSS width, such as `"900px"` or `"60%"` | The width of the diagram. A percentage is relative to the width of the slide. The default is the width that the file gives, and it does not follow [`scale :fit`](scale-option.md). Give a diagram of such a deck a width. |
-| `alt` | A string | The text of the diagram for a screen reader. The diagram then has the role `img`, and a screen reader reads this text, and not the text of the SVG. Without it, a screen reader reads the text of the SVG, or the list of a graph. See [A graph and a screen reader](#a-graph-and-a-screen-reader). |
+| `alt` | A string | The text of the diagram for a screen reader. The diagram then has the role `img`, and a screen reader reads this text, and not the text of the SVG. Without it, a screen reader reads the text of the SVG, or the list of a graph. See [A graph and a screen reader](#a-graph-and-a-screen-reader). With an empty string, the diagram is decorative. See [A decorative diagram](#a-decorative-diagram). |
 | `class` | CSS class names | See [the class option](class-option.md). |
 | `morph` | A string | A key of the morph. See [the morph option](morph-option.md). |
 | `layout` | For Graphviz, `:dot`, `:neato`, `:fdp`, `:sfdp`, `:circo` or `:twopi`. For D2, `:elk` or `:dagre`. | The layout engine of the tool. The default is `:dot` for Graphviz and `:elk` for D2. Pele has one layout, so a Mermaid diagram takes no `layout`. |
@@ -540,6 +540,34 @@ option when the values are important:
 A graph with no node and no container gets no list, and a screen reader reads the text of its
 SVG. [The `--check` option](check-option.md#checks-with-no-tool) gives a note for a diagram with
 no list and no `alt` option. It gives no note for a graph with a list.
+
+## A decorative diagram
+
+A diagram with an empty `alt` option is decorative, as an image with an empty `alt` is. A
+screen reader skips the diagram:
+
+```elixir
+slide "the flow" do
+  diagram "flow.svg" do
+    alt ""
+  end
+end
+```
+
+The root tag of the diagram has `aria-hidden="true"`, and it has no role. A graph gets no list.
+An `alt` that holds only spaces has the same effect.
+
+Use an empty `alt` only for a diagram that gives no information, or when the text of the slide
+gives the same information. [The `--check` option](check-option.md#checks-with-no-tool) gives a
+note for such a diagram, so you can make sure that each one is decorative.
+
+An image and a diagram are different when they have no `alt` option. An image is then
+decorative, and a screen reader reads the text or the list of a diagram.
+
+Do not give an empty `alt` to a diagram with a link. The `Tab` key still goes to the link, and
+a screen reader gets no name for it. `--check=a11y` gives the problem `aria-hidden-focus` for a
+link with an `href` attribute. It finds no problem in a link with `xlink:href`, which Graphviz
+writes.
 
 ## Edges of a graph
 

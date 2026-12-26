@@ -116,6 +116,10 @@ as "Slides, 40%" for a part of a pie. The list of a Mermaid Gantt chart does not
 and the list of a Wardley map does not hold the place of each component. Give such a diagram an
 `alt` option when that text is important.
 
+A diagram with `alt ""` is decorative, and a screen reader does not read it. Write `alt ""`
+only for a diagram that gives no information. See
+[A decorative diagram](../reference/diagram-element.md#a-decorative-diagram).
+
 ## Add captions to a video
 
 Write the captions in a WebVTT file. Give the path of the file in the `captions` option. The
