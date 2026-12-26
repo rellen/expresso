@@ -275,7 +275,7 @@ defmodule Expresso.TreeElementTest do
 
     test "the width option sets the width of the tree, and a percentage is of the slide" do
       assert figure(plant(width: "70%")) |> LazyHTML.attribute("style") == [
-               "--tree-width: 70vw"
+               "--tree-width: calc(70 * var(--vw))"
              ]
 
       assert figure(plant(width: "900px")) |> LazyHTML.attribute("style") == [

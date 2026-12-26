@@ -95,7 +95,9 @@ The code follows the plan, with these changes:
 2. **`Expresso.Element.slide_pixels/1` and `slide_length/1` write a length.** Each element
    with a `width` option calls `slide_length/1`: an image, a diagram, a chart, a tree, a
    QR code, an embed and a video. `Expresso.Overlay.Render` calls `slide_pixels/1` for
-   each value of `set`, and a column calls it for its width.
+   each value of `set`, and a column calls it for its width. A later change, for issue
+   #804, adds `slide_viewport/1` at the same places, for a length in percent, in `vw`, in
+   `vh` or in `svh`.
 3. **Only one number of pixels changes.** A value such as `calc(50% + 10px)` goes into the
    document as it is, and so does a rule of the `css` option.
 
@@ -203,15 +205,18 @@ deck that fills a large screen does not fit 1280 by 720. These decisions are set
     thus has the same line breaks and the same places in each window with the same
     proportion. A deck with no option gives the same document as before, except for the
     style sheet.
-16. **The option is the attribute `data-scale="fit"` on the `html` element, and one rule reads
-    it.** The rule is
+16. **The option is the attribute `data-scale="fit"` on the `html` element, and one rule gives
+    the size in the present view.** The rule is
     `font-size: min(100 * var(--vw) * 48 / 1280, 100 * var(--svh) * 48 / 720)`. `--svh` is
-    `1svh`, or `1vh` in a browser that does not know `svh`. In the speaker view, `--vw` and
-    `--svh` are parts of the present window. One rule thus gives the size in each of these
-    cases. The alternative was a custom property for the limit in the rule of the `html`
-    element. A browser accepts each declaration with `var()` when it reads the style sheet.
-    A browser that does not know `svh` would then replace the rule with `vh` by the rule
-    with `svh`. It would show the text at 16 pixels, which is the initial font size.
+    `1svh`, or `1vh` in a browser that does not know `svh`. One rule thus gives the size in
+    these two cases. The alternative was a custom property for the limit in the rule of the
+    `html` element. A browser accepts each declaration with `var()` when it reads the style
+    sheet. A browser that does not know `svh` would then replace the rule with `vh` by the
+    rule with `svh`. It would show the text at 16 pixels, which is the initial font size.
+    The speaker view has a second rule, which calculates the size from `--mirror-width` and
+    `--mirror-height`, the size of the present window. Before issue #804, `--vw` and `--svh`
+    were parts of the present window on the `html` element of the speaker view, and one rule
+    was sufficient.
 17. **A line of a slide follows the scale in a large window only.** A line of 1 pixel at 3840
     by 2160 pixels is hard to see from a distance. In relation to the text, the outline of
     the state `alert` was one third as wide. The style sheet writes the width of each line
@@ -227,6 +232,8 @@ deck that fills a large screen does not fit 1280 by 720. These decisions are set
     larger than the speaker view needs. At a present view of 2560 by 1440 pixels, a slide
     did not fit its page in the overview or its copy in the menu. The two now have the size
     of the present window, and `--mirror-fit` scales them to the window of the speaker view.
+    Their rules also set `--vw`, `--vh` and `--svh` from the size of the present window, so a
+    width in percent is the same part of each copy.
     The dot of the laser pointer gets the scale of the current page. These rules are for
     `scale :fit` only.
 20. **A page of `--pdf` follows its size, and the handout does not.** With `scale :fit`, a

@@ -86,7 +86,7 @@ late, as a video can.
 | --- | --- |
 | None | The image takes its natural size. The theme makes it smaller when the slide is too small. The natural size does not follow [`scale :fit`](scale-option.md), so give an image of such a deck a width. |
 | A length, such as `"900px"` | The image takes that width. In a window that is smaller than 1280 by 720 pixels, the width becomes smaller with the slide. With `scale :fit`, it also becomes larger in a larger window. See [The size of a slide](slide-size.md). |
-| A percentage, such as `"60%"` | The image takes that part of the slide width. The document writes `60vw`. |
+| A percentage, such as `"60%"` | The image takes that part of the slide width. The document writes `calc(60 * var(--vw))`, and `--vw` is one percent of the slide width. |
 | A CSS function, such as `"calc(50% + 10px)"` | The value goes into the document as it is. |
 
 The width goes into the custom property `--image-width`, in the `style` attribute of the
