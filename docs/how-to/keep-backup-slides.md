@@ -54,8 +54,8 @@ supports, because the overview then shows the two slides together.
 
 Use one of these ways:
 
-1. Press `o` for the overview. The hidden slide has a dashed outline. Select it with the
-   arrow keys. Press `Enter`.
+1. Press `o` for the overview. The hidden slide has a dashed outline and the label
+   "Hidden". Select it with the arrow keys. Press `Enter`.
 2. Press `m` for the menu. Move the cursor to the hidden slide with `j` and `k`. Press
    `Enter`.
 3. Click a link to the slide. The example above gives the text "See the numbers" a link
@@ -86,7 +86,7 @@ Each hidden slide then prints in its place, with the pages of its `handout` opti
 ## Make sure of the result
 
 1. Open the deck. Press `j` to the end. Make sure that no hidden slide shows.
-2. Press `o`. Make sure that each hidden slide has a dashed outline.
+2. Press `o`. Make sure that each hidden slide has a dashed outline and the label "Hidden".
 3. Press `p`. Make sure that the handout view shows only the slides that you want on paper.
 
 See [the hidden option](../reference/hidden-option.md) for each rule of a hidden slide.

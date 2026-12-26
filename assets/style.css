@@ -3367,15 +3367,16 @@ body[data-view="handout"][data-print-notes="false"] .notes {
   }
   /*
    * A hidden slide is not a part of the talk. The overview shows its page with
-   * a dashed outline and with the opacity `--hidden-slide-opacity`, so the
-   * mark does not use only the opacity. The outline of the selected page
-   * keeps its width and its color.
+   * a dashed outline and with the label "Hidden", which has its rule after the
+   * rules of the menu. The outline of the selected page keeps its width and
+   * its color. A deck can also set `--hidden-slide-opacity`. The default is 1,
+   * because a lower opacity lowers the contrast of each text of the slide.
    */
   body[data-overview="true"] .handout-page[data-thumbnail][data-hidden] {
     outline-style: dashed;
   }
   body[data-overview="true"] .handout-page[data-thumbnail][data-hidden] > * {
-    opacity: var(--hidden-slide-opacity, 0.45);
+    opacity: var(--hidden-slide-opacity, 1);
   }
 }
 /*
@@ -3455,12 +3456,16 @@ body[data-view="handout"][data-print-notes="false"] .notes {
     outline: calc(2px / var(--menu-zoom, 0.1)) solid
       var(--menu-color, var(--accent));
   }
-  /* The menu shows the copy of a hidden slide as the overview shows its page. */
+  /*
+   * The copy of a hidden slide has the dashed outline of the overview. The
+   * label "Hidden" is at the end of the row, because a label on the small copy
+   * covers too much of the slide.
+   */
   .menu-group[data-hidden] .menu-thumb {
     outline-style: dashed;
   }
   .menu-group[data-hidden] .menu-thumb > * {
-    opacity: var(--hidden-slide-opacity, 0.45);
+    opacity: var(--hidden-slide-opacity, 1);
   }
   .menu-name {
     font-weight: 700;
@@ -3514,6 +3519,60 @@ body[data-view="handout"][data-print-notes="false"] .notes {
       transparent
     );
     outline: 2px solid var(--menu-color, var(--accent));
+  }
+}
+/*
+ * The label "Hidden" of a hidden slide, in the overview and in the menu. It
+ * has the text color and the background color of the theme, exchanged, so it
+ * has the contrast of a text. In forced colors, the two colors change to the
+ * colors of the system, and the border shows the box.
+ *
+ * A screen reader reads "Hidden slide" from the name of the page and from the
+ * row of the menu. Thus the label has an empty text for a screen reader, after
+ * the slash. The first `content` is for a browser that does not know the
+ * slash.
+ *
+ * `all: unset` removes the declarations of a deck for the same pseudo-element
+ * of the class of a slide.
+ */
+@media screen {
+  body[data-overview="true"] .handout-page[data-thumbnail][data-hidden]::after,
+  .menu-group[data-hidden] .menu-slide::after {
+    all: unset;
+    content: "Hidden";
+    content: "Hidden" / "";
+    flex: none;
+    box-sizing: border-box;
+    height: 1.4em;
+    padding: 0 0.4em;
+    font: 700 calc(0.25 * var(--ui)) / 1.3 var(--font-text);
+    color: var(--background);
+    background-color: var(--text);
+    border: 0.05em solid var(--text);
+  }
+  /*
+   * The label is in the top right corner of the page. The header, the heading
+   * and the footnotes of a slide usually leave that corner free, and a long
+   * footnote goes to the bottom right corner. The label keeps its size on the
+   * screen, as the outline of the page does, and `1.2rem` limits its width to
+   * a fifth of the slide.
+   *
+   * The negative margin gives the label no height in the column of the page,
+   * so the slide keeps its layout. An absolute position does the same, but
+   * axe-core gives no contrast for a small text in an element that has a
+   * pseudo-element with an absolute position and a background color. The
+   * check `--check=a11y` then does not find a low contrast.
+   */
+  body[data-overview="true"] .handout-page[data-thumbnail][data-hidden]::after {
+    order: -1;
+    align-self: flex-end;
+    margin-bottom: -1.4em;
+    z-index: 2;
+    font-size: min(calc(0.25 * var(--ui) / var(--overview-zoom, 1)), 1.2rem);
+  }
+  .menu-group[data-hidden] .menu-slide::after {
+    margin-inline-start: auto;
+    border-radius: 0.2em;
   }
 }
 /*
