@@ -510,6 +510,10 @@ An edge with a label gets the label in parentheses. For an edge with no directio
 name when it shows no text. With the `alt` option, the diagram is one image with that name, and
 it gets no list.
 
+A graph with no node and no container gets no list, and a screen reader reads the text of its
+SVG. [The `--check` option](check-option.md#checks-with-no-tool) gives a note for a diagram with
+no list and no `alt` option. It gives no note for a graph with a list.
+
 ## Edges of a graph
 
 An edge of a graph joins two nodes. With `edges :follow`, the default, an edge without its

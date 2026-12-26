@@ -109,6 +109,11 @@ diagram "examples/flow.svg" do
 end
 ```
 
+A graph from Graphviz, D2 or Mermaid without the `alt` option gives a screen reader
+[a list of its nodes and edges](../reference/diagram-element.md#a-graph-and-a-screen-reader).
+The list does not hold the title of a Mermaid diagram, or the values of a pie or an XY chart.
+Give the diagram an `alt` option when that text is important.
+
 ## Add captions to a video
 
 Write the captions in a WebVTT file. Give the path of the file in the `captions` option. The

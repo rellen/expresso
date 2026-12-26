@@ -5,8 +5,10 @@ defmodule Expresso.CheckTest do
 
   import ExUnit.CaptureIO
 
+  alias Expresso.Builder
   alias Expresso.Check
   alias Expresso.Check.{Browser, Document}
+  alias Expresso.Element.Diagram.{D2, Graphviz, Pele}
 
   doctest Expresso.Check, only: [named: 2, variants: 1]
   doctest Expresso.Check.Document
@@ -147,6 +149,56 @@ defmodule Expresso.CheckTest do
 
       {1, "", missing} = run(%{input: Path.join(dir, "missing.exs"), level: :basic})
       assert missing =~ "Couldn't find input file"
+    end
+  end
+
+  describe "Document.slides/1 and a diagram" do
+    # The notes of one slide with a visible heading and these diagrams.
+    defp diagram_notes(diagrams) do
+      [Builder.slide("one", heading: "One", elements: diagrams)]
+      |> Builder.deck(name: "Diagrams")
+      |> Expresso.Deck.render()
+      |> Document.slides()
+      |> Map.fetch!(:notes)
+    end
+
+    # A graph with its SVG, as `Diagram.draw/1` returns it, so these tests run
+    # without the tools.
+    defp drawn(src, svg, opts \\ []),
+      do: struct!(Builder.diagram(src, opts), svg: svg, names: [])
+
+    defp graphviz,
+      do: "test/fixtures/graphviz/flow.svg" |> File.read!() |> Graphviz.name() |> elem(0)
+
+    test "a graph with a list for a screen reader gives no note" do
+      {d2, _names} = D2.name(File.read!("test/fixtures/d2/flow.svg"))
+
+      {mermaid, _names} =
+        "test/fixtures/mermaid/flowchart.json" |> File.read!() |> JSON.decode!() |> Pele.name()
+
+      assert diagram_notes([drawn("flow.dot", graphviz())]) == []
+      assert diagram_notes([drawn("flow.d2", d2)]) == []
+      assert diagram_notes([drawn("flowchart.mmd", mermaid)]) == []
+    end
+
+    test "a diagram with no list and no alt text gives a note" do
+      note =
+        "Slide 1: 1 × a diagram with no alt text, so a screen reader reads the text of its SVG."
+
+      # A graph with no node, such as an `info` diagram of Mermaid.
+      bare = "<svg><text>Only a title</text></svg>"
+      file = "test/fixtures/flow.svg"
+
+      assert diagram_notes([Builder.diagram(file)]) == [note]
+      assert diagram_notes([drawn("bare.mmd", bare)]) == [note]
+      assert diagram_notes([drawn("flow.dot", graphviz()), Builder.diagram(file)]) == [note]
+      assert [two] = diagram_notes([Builder.diagram(file), drawn("bare.mmd", bare)])
+      assert two =~ "2 × a diagram with no alt text"
+    end
+
+    test "a diagram with alt text gives no note" do
+      assert diagram_notes([Builder.diagram("test/fixtures/flow.svg", alt: "The flow")]) == []
+      assert diagram_notes([drawn("flow.dot", graphviz(), alt: "The flow")]) == []
     end
   end
 
