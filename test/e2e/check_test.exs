@@ -187,6 +187,36 @@ defmodule Expresso.E2E.CheckTest do
     assert String.ends_with?(output, "\nNo problems.\n")
   end
 
+  # A deck with a decorative diagram. The diagram is wide, so its text is not
+  # too small for the layout check.
+  @decorative """
+  defmodule DecorativeCheckDeck do
+    use Expresso
+
+    name "decorative check deck"
+
+    slide "one" do
+      heading "One"
+
+      diagram "#{Path.expand("test/fixtures/flow.svg")}" do
+        alt ""
+        width "90%"
+      end
+    end
+  end
+  """
+
+  test "--check=a11y finds no problem in a diagram with an empty alt text", %{tmp_dir: dir} do
+    {status, output} = check(dir, @decorative, :a11y)
+
+    assert {status, output} == {0, output}
+
+    assert output =~
+             "  - Slide 1 “one”: 1 × a diagram with an empty alt text, so a screen reader skips it.\n"
+
+    assert String.ends_with?(output, "\nNo problems.\n")
+  end
+
   test "a failed launch of the browser stops Playwright, so the next run starts", %{
     tmp_dir: dir
   } do

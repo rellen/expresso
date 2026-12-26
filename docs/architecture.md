@@ -3197,7 +3197,9 @@ test `test/e2e/accessibility_test.exs` runs axe-core on each view. These are the
   of the usual form.
 - **The `alt` of a diagram makes it one image.** The text of an SVG file is often a set of
   labels with no order. With `alt`, the diagram has the role `img`, and its parts are not
-  read. Without `alt`, a screen reader still reads the text of the SVG.
+  read. Without `alt`, a screen reader still reads the text of the SVG. An empty `alt` makes
+  the diagram decorative, as it does for an image, and the diagram has `aria-hidden`. The role
+  `img` with an empty name is a violation of a rule of axe-core.
 - **A hidden `h1` on a slide with no `h1`.** A screen reader moves from heading to heading,
   and a slide with only a picture had none. A warning for each such slide was too strict,
   because a slide can need no visible heading. The renderer therefore looks for an `h1` in

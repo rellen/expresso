@@ -196,6 +196,20 @@ defmodule Expresso.CheckTest do
       assert two =~ "2 × a diagram with no alt text"
     end
 
+    test "a diagram with an empty alt text gives the note that a screen reader skips it" do
+      note = "Slide 1: 1 × a diagram with an empty alt text, so a screen reader skips it."
+      file = "test/fixtures/flow.svg"
+
+      assert diagram_notes([Builder.diagram(file, alt: "")]) == [note]
+      assert diagram_notes([Builder.diagram(file, alt: "  ")]) == [note]
+      assert diagram_notes([drawn("flow.dot", graphviz(), alt: "")]) == [note]
+
+      assert diagram_notes([Builder.diagram(file), Builder.diagram(file, alt: "")]) == [
+               "Slide 1: 1 × a diagram with no alt text, so a screen reader reads the text of its SVG.",
+               note
+             ]
+    end
+
     test "a diagram with alt text gives no note" do
       assert diagram_notes([Builder.diagram("test/fixtures/flow.svg", alt: "The flow")]) == []
       assert diagram_notes([drawn("flow.dot", graphviz(), alt: "The flow")]) == []

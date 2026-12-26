@@ -1247,7 +1247,7 @@ defmodule Expresso.Extension do
           alt: [
             type: :string,
             doc:
-              "The text of the diagram for a screen reader. The diagram then has the role img, and a screen reader reads this text in the place of the text of the SVG. See docs/reference/diagram-element.md."
+              "The text of the diagram for a screen reader. The diagram then has the role img, and a screen reader reads this text in the place of the text of the SVG. With an empty string, the diagram is decorative, and a screen reader skips it. See docs/reference/diagram-element.md."
           ]
         ]
   }

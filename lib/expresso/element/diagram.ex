@@ -29,6 +29,11 @@ defmodule Expresso.Element.Diagram do
   does. A percentage is relative to the width of the slide. A diagram without
   the option takes the width that the file gives.
 
+  The `alt` option gives the text of the diagram for a screen reader. A
+  diagram with an empty `alt` option, or with one that holds only spaces, is
+  decorative, as an image with an empty `alt` is. The render function then
+  writes `aria-hidden="true"`, and a screen reader skips the diagram.
+
   The render function puts the file into the document as it is, with one
   change. The document holds one copy of the file for the present view, one
   for each page of the handout view and one in the menu. A browser resolves a
@@ -150,9 +155,10 @@ defmodule Expresso.Element.Diagram do
 
   The key `overlay` holds the attributes of the overlay contract, from
   `Expresso.Overlay.Render.attributes/1`, and, with the `alt` option, the
-  role `img` and the name of the diagram. The key `svg` holds the SVG with
-  the attributes of each part on its element. The function raises for a file
-  that it cannot read, and for an `id` that the file does not hold. The
+  role `img` and the name of the diagram. With an empty `alt` option, it holds
+  `aria-hidden` in place of the role and the name. The key `svg` holds the
+  SVG with the attributes of each part on its element. The function raises for
+  a file that it cannot read, and for an `id` that the file does not hold. The
   message for an `id` names the id and the path.
   """
   @spec get_assigns(t()) :: map()
@@ -163,7 +169,7 @@ defmodule Expresso.Element.Diagram do
 
     # A graph gets a list for a screen reader, and its SVG is then hidden from
     # the screen reader. With the `alt` option, the diagram is one image with
-    # that name, and it gets no list.
+    # that name, or it is decorative, and it gets no list.
     outline =
       if tool(diagram) && alt == nil,
         do: Expresso.Element.Diagram.Outline.items(diagram.svg),
@@ -194,10 +200,16 @@ defmodule Expresso.Element.Diagram do
   defp kind(Pele, _colors), do: "diagram diagram-graph diagram-pele"
 
   # A diagram with a text is one image for a screen reader, and the text of
-  # the SVG is then not read. Without a text, a screen reader reads the text
-  # of the SVG.
+  # the SVG is then not read. An empty text makes the diagram decorative, and a
+  # screen reader skips it. The role `img` with an empty name is not valid.
+  # Without the option, a screen reader reads the text of the SVG.
   defp alt(nil), do: []
-  defp alt(alt), do: [{"role", "img"}, {"aria-label", alt}]
+
+  defp alt(alt) do
+    if String.trim(alt) == "",
+      do: [{"aria-hidden", "true"}],
+      else: [{"role", "img"}, {"aria-label", alt}]
+  end
 
   defp width(nil), do: []
 
