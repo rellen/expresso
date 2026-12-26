@@ -80,7 +80,10 @@ Decision 9 changes the example of issue #409, which named an edge `L_web_api_0`.
 - The class `diagram-pele` of the style sheet sets the custom properties of Pele from the
   roles of the theme. `colors :tool` leaves them out, so the fallbacks of Pele apply.
 - `Expresso.Element.Diagram.Outline` reads the label of an edge from `data-graph-label`,
-  because the label of Pele is not inside the group of the edge.
+  because the label of Pele is not inside the group of the edge. It reads the values of a
+  node of a chart from `data-graph-value`, which the plan writes from the model.
+- `Pele.name/1` gives the title of the diagram the kind `title`, and the title is the name of
+  the list for a screen reader.
 - The tests that run Node have the tag `:mermaid`. The other tests read the output of the
   script in `test/fixtures/mermaid/`.
 
@@ -159,6 +162,17 @@ These parts are different from the plan:
 - **A group around a shape.** The edges and the list for a screen reader read groups. Pele
   draws some parts as a `path`, a `rect` or a `circle`, such as a slice of a pie, so
   `Pele.name/1` puts such a part into a group with its name and its marks.
+- **The values of a chart.** The list for a screen reader first held only the labels of the
+  parts, because the values are not in the group of a part. The plans of the pie, the XY
+  chart, the quadrant chart, the radar chart, the user journey and the packet diagram now
+  add the values from the model. The model of a Gantt chart holds the dates only as the text
+  of the source, such as `after write`, so the list does not hold them. The list also does
+  not hold the place of a component of a Wardley map.
+- **The label of a container.** Pele puts the tasks of a user journey, the cards of a kanban
+  board and the events of a timeline into the group of their container. The list for a screen
+  reader leaves the text of these parts out of the label of the container. The label of a rule
+  of a railroad diagram keeps the text of its references, because a terminal is not a part, and
+  the order of the symbols gives the meaning of the rule.
 - **A wrapped label.** Pele wraps a long label on two lines. The list for a screen reader now
   puts a space between the lines.
 - **A collapsed flow.** An agent flow can draw a flow as one node. An edge to a member of

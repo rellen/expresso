@@ -510,6 +510,33 @@ An edge with a label gets the label in parentheses. For an edge with no directio
 name when it shows no text. With the `alt` option, the diagram is one image with that name, and
 it gets no list.
 
+The title of a Mermaid diagram is the name of the list. An `accTitle` in the source replaces
+it. The list of a diagram with no title has the name "Graph". The list also holds the values of
+these Mermaid diagrams:
+
+| Diagram | The text of an item | Example |
+| --- | --- | --- |
+| A pie | The label of a part and its percentage. With `showData`, the number of the source comes after it. | "Slides, 40%", or "Slides, 40% (40)" |
+| An XY chart | The title of a series, the names of the axes, and each category with its value | "Shop, Orders by Month, jan: 30, feb: 60" |
+| A quadrant chart | A point and its place on each axis, from 0 to 1 | "Charts, Low effort to High effort: 0.3, Low value to High value: 0.8" |
+| A radar chart | The label of a curve, and each axis with its value | "Expresso, Speed: 4, Memory: 3" |
+| A user journey | A task, its score and its actors | "Check the slides, score 4, Presenter, Reviewer" |
+| A packet diagram | A field and its bits | "Source Port, bits 0 to 15" |
+
+A series of an XY chart without a title gets the text "Bars" or "Line". Its number comes after
+that text when the chart has more than one series of that type, such as "Bars 2". A part of a pie
+below 1% gets "less than 1%", because Pele draws no slice for it.
+
+The list holds one item for two parts with the same name, such as two tasks of a user journey
+with the same text. Give each part a different text.
+
+The list of two other Mermaid diagrams does not hold their values. Give such a diagram an `alt`
+option when the values are important:
+
+- The list of a Gantt chart holds the tasks, and not the sections or the dates.
+- The list of a Wardley map holds the components and the links, and not the place of a component
+  on the axes.
+
 A graph with no node and no container gets no list, and a screen reader reads the text of its
 SVG. [The `--check` option](check-option.md#checks-with-no-tool) gives a note for a diagram with
 no list and no `alt` option. It gives no note for a graph with a list.

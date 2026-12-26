@@ -111,8 +111,10 @@ end
 
 A graph from Graphviz, D2 or Mermaid without the `alt` option gives a screen reader
 [a list of its nodes and edges](../reference/diagram-element.md#a-graph-and-a-screen-reader).
-The list does not hold the title of a Mermaid diagram, or the values of a pie or an XY chart.
-Give the diagram an `alt` option when that text is important.
+The list has the title of a Mermaid diagram as its name, and it holds the values of a chart, such
+as "Slides, 40%" for a part of a pie. The list of a Mermaid Gantt chart does not hold its dates,
+and the list of a Wardley map does not hold the place of each component. Give such a diagram an
+`alt` option when that text is important.
 
 ## Add captions to a video
 

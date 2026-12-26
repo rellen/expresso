@@ -172,10 +172,14 @@ defmodule Expresso.Element.Diagram do
     %{
       svg: svg(diagram, outline != []),
       outline: outline,
+      outline_name: if(outline != [], do: outline_name(diagram.svg)),
       kind: kind(tool(diagram), colors),
       overlay: Expresso.Overlay.Render.attributes(diagram) ++ width(width) ++ alt(alt)
     }
   end
+
+  # The name of the list: the title of the graph, or "Graph" without a title.
+  defp outline_name(svg), do: Expresso.Element.Diagram.Outline.title(svg) || "Graph"
 
   # The classes of the diagram. A graph with the colors of the theme has the
   # class `diagram-graph` and a class for its tool, so the style sheet gives
@@ -557,7 +561,7 @@ defmodule Expresso.Element.Diagram do
         Phoenix.HTML.raw(@svg)
 
         if @outline != [] do
-          ul class: "graph-list", aria_label: "Graph" do
+          ul class: "graph-list", aria_label: @outline_name do
             c(&outline/1, items: @outline)
           end
         end

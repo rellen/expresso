@@ -223,8 +223,11 @@ end
 
 - Give each `image` an `alt` option, unless the image is decorative.
 - Give each `diagram` of an SVG file an `alt` option. A graph of Graphviz, D2 or Mermaid
-  without `alt` gets a list of its nodes and edges for a screen reader. The list does not
-  hold the values of a Mermaid pie or XY chart, so give these diagrams an `alt` option.
+  without `alt` gets a list of its nodes and edges for a screen reader. The title of a
+  Mermaid diagram is the name of the list, so give the diagram a title.
+- The list holds the values of a Mermaid pie, XY chart, quadrant chart, radar chart and
+  user journey. It does not hold the dates of a Gantt chart or the places of a Wardley map,
+  so give these two an `alt` option.
 - Give each `video`, `audio` and `embed` a `title`.
 - Do not give a `video` the option `controls true` when the audience can use forced colors.
   Chromium does not show the controls of a video in forced colors.

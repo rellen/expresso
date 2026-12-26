@@ -1531,6 +1531,9 @@ code:
   of the node. `Expresso.Element.Diagram.Outline` reads the marks, and the render writes a
   nested list with the class `graph-list`. The SVG then gets `aria-hidden`. The style sheet
   hides the list as it hides the list of a `tree`, and the layout check skips it.
+  `Expresso.Element.Diagram.Pele` also marks the title of a diagram with the kind `title`,
+  and the render uses that title as the name of the list. The module writes the values of a
+  chart, such as `40%` for a part of a pie, into `data-graph-value`.
 - **The source is a file of the deck.** The render reads the source with
   `Expresso.DeckFile`, so the watch mode renders again after a change to the source.
 

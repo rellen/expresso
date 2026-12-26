@@ -200,6 +200,27 @@ defmodule Expresso.Element.DiagramMermaidTest do
       assert count(svg, ~s(g[id^="a->b-"][data-graph-kind="edge"])) == 1
     end
 
+    test "the title of a diagram is the name of its list, and accTitle comes before the title" do
+      name = fn source ->
+        [Builder.diagram(source: source, lang: :mermaid)]
+        |> one_slide()
+        |> document()
+        |> screen(".graph-list")
+        |> LazyHTML.attribute("aria-label")
+      end
+
+      long = String.duplicate("a long title of a pie ", 12) |> String.trim()
+      flowchart = "flowchart LR\n  a --> b"
+
+      assert name.(flowchart) == ["Graph"]
+      assert name.("---\ntitle: The flow\n---\n" <> flowchart) == ["The flow"]
+      assert name.("pie title #{long}\n  \"A\" : 1") == [long]
+
+      assert name.("pie title Time\n  accTitle: Time of a talk\n  \"A\" : 1") == [
+               "Time of a talk"
+             ]
+    end
+
     test "Pele measures each text with the widths of the theme font" do
       {svg, _names} = Pele.draw!("flowchart LR\n  a[mmmmmmmmmm] --> b[iiiiiiiiii]", "inline")
 
