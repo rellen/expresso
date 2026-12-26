@@ -552,7 +552,9 @@ The render gives an error for these:
 - a `.dot` or a `.gv` file when the render does not find Graphviz, and a `.d2` file when
   the render does not find D2;
 - a source that the tool cannot draw, such as a source with a syntax error. The message
-  gives the message of the tool.
+  gives the message of the tool;
+- a source that holds no graph, such as an empty file or a file with only a comment. The
+  message names the source. A graph with no node, such as `digraph {}`, is not an error.
 
 The DSL and `Expresso.Builder` give an error for the options `layout`, `edges`, `colors` and
 `font` of an `.svg` file. They also give an error for a layout of a different tool. The render

@@ -14,6 +14,10 @@ defmodule Expresso.Element.Diagram.Tool do
   tool, such as a syntax error and its line. A tool that succeeds can also
   write a warning, such as a color that it does not support. The render does
   not show that warning, so a test does not write to the standard error.
+
+  Graphviz and D2 succeed for a source that holds no graph, such as an empty
+  file, and they write no SVG. The render stops for such a source too, with a
+  message that names the source.
   """
 
   @typedoc "A tool: its name for the user, its program and its variable of the environment"
@@ -87,7 +91,8 @@ defmodule Expresso.Element.Diagram.Tool do
   The tool writes its result to `output` in that directory, `graph.svg` by
   default, and the function returns the text of that file. `files` go into the
   directory before the run, such as the files of a font. The function raises an
-  `ArgumentError` for a tool that is not present and for a tool that fails.
+  `ArgumentError` for a tool that is not present, for a tool that fails, and
+  for a tool that succeeds and writes no file or an empty file.
   """
   @spec run!(
           t(),
@@ -114,8 +119,10 @@ defmodule Expresso.Element.Diagram.Tool do
       {args, env} = command.(private_dir.path)
 
       case System.cmd(program, args, stderr_to_stdout: true, env: env) do
-        {_output, 0} ->
-          File.read!(Path.join(private_dir.path, output))
+        {message, 0} ->
+          result = Path.join(private_dir.path, output)
+          text = if File.exists?(result), do: File.read!(result), else: ""
+          if text == "", do: raise(ArgumentError, no_result(tool, src, message)), else: text
 
         {message, status} ->
           raise ArgumentError,
@@ -126,6 +133,22 @@ defmodule Expresso.Element.Diagram.Tool do
       Expresso.PrivateDir.close(private_dir)
     end
   end
+
+  defp no_result(tool, src, message) do
+    output =
+      case String.trim(message) do
+        "" -> ""
+        text -> " The output of #{tool.name}:\n\n#{text}"
+      end
+
+    "#{tool.name} did not draw #{subject(src)}. It ended with the status 0, and it wrote " <>
+      "no result.#{cause(src)}#{output}"
+  end
+
+  # The cause is only probable. D2 also writes no `graph.svg` for a source with
+  # layers, because it writes one file for each layer.
+  defp cause({:subject, _text}), do: ""
+  defp cause(_src), do: " The probable cause is that the source is empty or holds no graph."
 
   defp subject({:subject, text}), do: text
   defp subject(src), do: "the diagram \"#{src}\""

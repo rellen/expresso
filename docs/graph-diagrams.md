@@ -321,7 +321,9 @@ guide holds the code. These parts are different from the plan:
   pull request of D2 needed no change for the `svg` inside the root.
 - **The tool writes to a file.** `System.cmd/3` cannot keep the standard error apart from
   the standard output. Therefore the tool writes the SVG to a file in a private directory,
-  and a warning of the tool does not reach the standard error of a test.
+  and a warning of the tool does not reach the standard error of a test. Graphviz and D2
+  end with no error and write no file for a source that holds no graph, such as an empty
+  file. The render then stops with a message that names the source.
 - **The ends, the kinds and the parents are attributes.** Each tool module writes them on
   the groups of the SVG, such as `data-graph-from` and `data-graph-parent`. The `edges`
   option and the list for a screen reader read the same attributes, so neither needs to
