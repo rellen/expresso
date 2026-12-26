@@ -3511,6 +3511,19 @@ gives what it finds. These are the reasons for its design:
   text keeps its font size. The size of a text is its font size times the vertical scale of
   `getScreenCTM()`, so a transform inside the SVG counts too. The HTML text in a
   `foreignObject`, such as the box of a tree, takes the scale of its `foreignObject`.
+- **It compares letters and drawings with the slide number, and not boxes.** The number is
+  in the corner, and the box of a text, a chart or a diagram often holds that corner with
+  nothing in it. A report of each such box would teach the author to ignore the check. The
+  box of a line also has empty space over and under its letters, so `measureText` of a canvas
+  gives the height of the letters.
+- **The browser finds a drawing under the slide number.** `elementsFromPoint` returns the
+  tags at a point, and it knows the curve of an ellipse, the line of a path and each
+  transform. The check calls it for the points of a grid of 2 pixels on the number. A
+  script of its own for these forms would be larger, and the bundle is in each deck.
+- **A filled shape with no text can hold the slide number.** A colored bar at the bottom of
+  the slide with the number on it is a usual design, and the number is legible on it. A
+  problem ends the command with the status 1, and a deck cannot turn a rule off. Such a
+  shape is thus a problem only when its edge goes through the number.
 - **The smallest size is 1/60 of the window height.** A projector shows each window at the
   same height on the screen. Thus a part of the height is a size that the audience sees the
   same way at each size of the window: 12 pixels at 1280 × 720, and 18 pixels at

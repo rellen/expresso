@@ -495,6 +495,8 @@ Slide 1 shows no number, because it is usually the title slide. The handout view
 print show the numbers too. The numbers count only the slides of the talk, so a hidden
 slide shows no number. The footnotes of a slide keep
 [a space for the number](footnote-element.md#space-for-the-slide-number).
+[The layout check](layout-check.md#content-under-the-slide-number) finds a different element
+that goes under the number.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/present-slide-numbers-dark.png">

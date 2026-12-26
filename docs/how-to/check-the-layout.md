@@ -2,7 +2,8 @@
 
 This guide shows how to find the parts of a deck that do not fit the screen of the talk.
 Such a part can be an element that goes past an edge, or a line of code that breaks. It can
-also be a chart, a diagram or a tree with text that is too small to read. The layout check
+also be an element under the slide number, or a chart, a diagram or a tree with text that
+is too small to read. The layout check
 of the presenter finds these parts at each step. For each value of the check, see
 [The layout check](../reference/layout-check.md).
 
@@ -99,6 +100,24 @@ column. Do one of these:
   `class "small"`. Give the `css` option of the deck a rule, such as
   `.small { font-size: 0.9rem; }`. A derivation with `reveal true` keeps the space of each
   line from its first step, so the check reports a long line at the first step.
+
+## Correct an element under the slide number
+
+The number of the slide covers a part of the element, and the audience cannot read one of
+the two. The report names the element, such as
+`the shape “Report of 2025” goes under the slide number`. Do one of these:
+
+- Move the element away from the corner. For a shape, give a smaller `x` or `y`.
+- Make the element smaller, such as with the `width` option of an image or a diagram.
+- Move the number of each slide with the `css` option of the deck:
+
+  ```elixir
+  css ":root { --slide-number-right: 0.2rem; --slide-number-bottom: 0.1rem; }"
+  ```
+
+- For a picture behind the full slide, use
+  [the `background` option](../reference/background-option.md), which the check does not
+  report.
 
 ## Correct a chart, a diagram or a tree with small text
 

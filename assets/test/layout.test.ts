@@ -4,8 +4,11 @@ import {
   broken,
   cut,
   first,
+  fitted,
+  ink,
   label,
   legible,
+  overlap,
   past,
   scaled,
   sentence,
@@ -95,6 +98,66 @@ test("cut keeps the top and the bottom of a DOMRect, whose sides are on its prot
   );
 });
 
+// The digits of a font with an ascent of 9.5 and a descent of 2.5 are 7 high.
+const digits = {
+  fontBoundingBoxAscent: 9.5,
+  fontBoundingBoxDescent: 2.5,
+  actualBoundingBoxAscent: 7,
+  actualBoundingBoxDescent: 0,
+};
+
+test("ink leaves out the space over and under the letters of a line", () => {
+  assert.deepEqual(
+    ink({ left: 10, top: 100, right: 50, bottom: 112 }, digits),
+    { left: 10, top: 102.5, right: 50, bottom: 109.5 },
+  );
+  // A line at two times the size, such as the text of an SVG.
+  assert.deepEqual(
+    ink({ left: 10, top: 100, right: 50, bottom: 124 }, digits),
+    { left: 10, top: 105, right: 50, bottom: 119 },
+  );
+});
+
+test("overlap needs more than one pixel in each direction", () => {
+  const box = { left: 100, top: 100, right: 140, bottom: 112 };
+  const move = (x: number, y: number): Box => ({
+    left: box.left + x,
+    top: box.top + y,
+    right: box.right + x,
+    bottom: box.bottom + y,
+  });
+  assert.equal(overlap(box, box), true);
+  assert.equal(overlap(box, move(38, 10)), true);
+  assert.equal(overlap(box, move(-38, -10)), true);
+  assert.equal(overlap(box, move(39, 0)), false);
+  assert.equal(overlap(box, move(0, 11)), false);
+  assert.equal(overlap(box, move(60, 0)), false);
+  // A box with no width, such as the end of a line of code.
+  assert.equal(overlap(box, { ...box, left: 120, right: 120 }), false);
+});
+
+test("fitted returns the part of a box that a picture fills", () => {
+  const box = { left: 100, top: 0, right: 500, bottom: 200 };
+  assert.deepEqual(fitted(box, 100, 100), {
+    left: 200,
+    top: 0,
+    right: 400,
+    bottom: 200,
+  });
+  assert.deepEqual(fitted(box, 800, 200), {
+    left: 100,
+    top: 50,
+    right: 500,
+    bottom: 150,
+  });
+  assert.deepEqual(fitted(box, 40, 20), box);
+});
+
+test("fitted returns the box of a picture with no size of its own", () => {
+  const box = { left: 100, top: 0, right: 500, bottom: 200 };
+  assert.deepEqual(fitted(box, 0, 0), box);
+});
+
 test("union returns the smallest box that holds each box, and null for no box", () => {
   assert.equal(union([]), null);
   assert.deepEqual(
@@ -178,7 +241,20 @@ const small: Problem = {
   element: "chart “Widgets”",
 };
 
+const under: Problem = {
+  slide: 2,
+  step: 1,
+  kind: "under",
+  edge: null,
+  amount: 0,
+  element: "shape “Report of 2025”",
+};
+
 test("sentence tells the slide, the step and the problem", () => {
+  assert.equal(
+    sentence(under),
+    "Slide 2, step 1: the shape “Report of 2025” goes under the slide number",
+  );
   assert.equal(
     sentence(outside),
     "Slide 6, step 3: the math “s” goes 120 px past the right edge",
