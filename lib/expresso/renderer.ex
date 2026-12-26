@@ -457,6 +457,16 @@ defmodule Expresso.Renderer do
     end
   end
 
+  # The longest number of the deck, such as "12 / 12", for a slide that shows a
+  # number, or nil. The style sheet keeps a space of its width beside the
+  # footnotes, so the space is the same on each slide.
+  defp longest_number(deck, slide) do
+    if slide_number(deck, slide) do
+      total = Expresso.Deck.talk_length(deck)
+      "#{total} / #{total}"
+    end
+  end
+
   # The value of `data-omit` on a page of the handout view. A page of a hidden
   # slide gets "hidden", and the key `a` does not show it. The deck option
   # `handout_hidden true` gives a hidden slide the pages of its handout option.
@@ -538,7 +548,7 @@ defmodule Expresso.Renderer do
 
       # The footnotes of the slide go under the slide template, so each
       # template gets them. `Expresso.Element.Footnote` gives the reasons.
-      c(&footnotes/1, footnotes: Footnote.of_slide(@slide))
+      c(&footnotes/1, footnotes: Footnote.of_slide(@slide), deck: @deck, slide: @slide)
 
       # The shapes of the slide go into one layer over the whole slide.
       # `Expresso.Element.Shape` gives the reasons.
@@ -650,7 +660,7 @@ defmodule Expresso.Renderer do
   defp footnotes(assigns) do
     temple do
       if @footnotes != [] do
-        ol class: "footnotes" do
+        ol class: "footnotes", data_longest_number: longest_number(@deck, @slide) do
           for footnote <- @footnotes do
             c(&Footnote.render/1,
               rest!: Expresso.Element.assigns(footnote)

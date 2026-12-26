@@ -507,7 +507,9 @@ html               lang "en", and data-variants for a theme with two variants
           div        the body, from the slide template. Each character of an
                      element with effect :type is in its own span, from
                      Expresso.Overlay.Typewriter
-          ol         the footnotes of the slide, class "footnotes", when it has some
+          ol         the footnotes of the slide, class "footnotes", when it has some,
+                     data-longest-number the longest slide number of the deck,
+                     when the slide shows a number
           div        the shapes of the slide, class "shapes", when it has some
           div        the footer, from the deck template
             span     the slide number, class "slide-number", with slide_numbers: true
@@ -2445,6 +2447,14 @@ metadata of each slide: `:slide_number`, its place in the deck, and `:talk_numbe
 number in the talk, or `nil`. `docs/hidden-slides.md` gives the design.
 
 In the present view, the style sheet puts the number in the corner of the window.
+
+The number has an absolute position, so it takes no space from the footnotes above it. The
+renderer therefore writes `data-longest-number` on the list of the footnotes of a slide with a
+number. Its value is the longest number of the deck, such as `128 / 128`. The style sheet makes
+a grid of the list, and a hidden copy of that text gives the width of the second column. The
+browser thus measures the number, for each font and size. The space is the same on each slide,
+so a footnote on two slides has the same lines on both. The style sheet does not know if a deck
+moves the number away from the footnotes, so the list keeps the space in such a deck too.
 
 ### Transformer and verifiers
 

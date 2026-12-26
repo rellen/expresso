@@ -45,6 +45,21 @@ template thus gets the list, with no change to the template.
 | A mark in the text | Write the number in the text yourself, such as `<sup>1</sup>`. Do not write it in the footnote, because the list gives the number. |
 | A footnote at a step | The footnote keeps its number and its space at each step, so the list does not move. |
 
+## Space for the slide number
+
+With `slide_numbers true`, the list keeps a space for the slide number at its right side. A
+long footnote then goes to a new line before it gets to the number. A slide that shows no
+number has no such space.
+
+The space has the width of the longest number of the deck, such as `128 / 128`. It follows
+`--slide-number-size` and `--slide-number-right`, so set these properties to change the size
+or the position of the number. Give the lengths in `rem`: an `em` in the list is smaller than
+an `em` in the number, and the space is then too small. A rule of your own for
+`.slide-number` does not change the space.
+
+In a deck that moves the number away from the footnotes, the list keeps a small space at its
+right side, so a footnote goes to a new line a little earlier.
+
 ## Page of the sources
 
 The handout view and paper show a page with the title "Sources" after the last slide. The

@@ -102,7 +102,8 @@ h2 {
  * writes it into the row of the footer, and a page of the handout view shows
  * it in the right corner of that row. Its color is `--muted`. A deck can set
  * `--slide-number-color`, `--slide-number-size`, `--slide-number-right` and
- * `--slide-number-bottom`.
+ * `--slide-number-bottom`. The space at the right side of `.footnotes` uses
+ * the size and the right position with the same default values.
  */
 .slide-number {
   position: absolute;
@@ -489,6 +490,42 @@ html[data-transition="zoom"][data-direction="back"]::view-transition-new(
 }
 .footnote::marker {
   font-variant-numeric: tabular-nums;
+}
+/*
+ * The space for the slide number at the right side of the footnotes. A list on
+ * a slide with a number has `data-longest-number`, which is the longest number
+ * of the deck, such as "128 / 128". The list is a grid of two columns: the
+ * footnotes, and a hidden copy of that text in the size of the number. The
+ * second column thus gets the width of the number, for each font and size.
+ * The copy has no height, so it does not move a footnote. `overflow: hidden`
+ * prevents a scroll bar for a number that is higher than the list.
+ *
+ * The padding is the distance between the number and the right side. Its limit
+ * of 4rem keeps most of the width for the footnotes when a deck moves the
+ * number to the left with `--slide-number-right`. A `0` with no unit and the
+ * value `auto` are not valid in `min()`, and the padding is then 0.
+ *
+ * `:where` gives no weight to the attribute, so a rule `.footnotes` of a deck
+ * wins.
+ */
+.footnotes:where([data-longest-number]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-right: min(var(--slide-number-right, 0.5rem), 4rem);
+}
+.footnotes:where([data-longest-number])::after {
+  content: attr(data-longest-number);
+  grid-area: 1 / 2;
+  height: 0;
+  padding-left: 0.5rem;
+  overflow: hidden;
+  font-size: var(--slide-number-size, 0.4rem);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  visibility: hidden;
+}
+.footnotes:where([data-longest-number]) > .footnote {
+  grid-column: 1;
 }
 /*
  * The page of the sources, after the last page of the handout view. It holds
