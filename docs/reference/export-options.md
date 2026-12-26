@@ -108,7 +108,9 @@ and the exit status is 1. It also stops each browser that it started.
 
 The error of a picture starts with the slide and the step, such as
 `Slide 3, step 2: The browser <path> stopped with the exit status 3.` The numbers are the
-numbers in the address of the step, `#3.2`.
+numbers in the address of the step, `#3.2`. The export stops at the first error. When
+several pictures fail, the message is about the picture that failed first, which can be a
+picture of a later slide.
 
 | Error | Cause |
 | --- | --- |

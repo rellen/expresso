@@ -54,6 +54,22 @@ defmodule Expresso.BrowserProcessTest do
     path
   end
 
+  # A part of the script for `browser/3`: the browser of the address fails when a
+  # different browser runs.
+  defp fail_at(address) do
+    """
+    case "$arg" in
+      *"##{address}")
+        tries=0
+        while [ -z "$(ls "$pids")" ] && [ "$tries" -lt 300 ]; do
+          sleep 0.1
+          tries=$((tries + 1))
+        done
+        exit 3 ;;
+    esac
+    """
+  end
+
   # Slide 1 has two steps, and each other slide has one step.
   defp deck do
     box = Builder.text_box(elements: [Builder.text_area(text: "A box")], at: [from: 2])
@@ -123,22 +139,21 @@ defmodule Expresso.BrowserProcessTest do
 
   describe "an export of PNG files stops each browser" do
     test "after an error, which names the slide and the step", %{tmp_dir: dir, pids: pids} do
-      # The browser of slide 1 fails when the browser of a different slide runs.
-      browser =
-        browser(dir, "chrome", """
-        case "$arg" in
-          *"#1.2")
-            tries=0
-            while [ -z "$(ls "$pids")" ] && [ "$tries" -lt 300 ]; do
-              sleep 0.1
-              tries=$((tries + 1))
-            done
-            exit 3 ;;
-        esac
-        """)
+      browser = browser(dir, "chrome", fail_at("1.2"))
 
       assert export(dir, browser) ==
                {:error, "Slide 1, step 2: The browser #{browser} stopped with the exit status 3."}
+
+      assert File.ls!(pids) != []
+      assert_all_end(pids)
+    end
+
+    # The browser of slide 1 hangs. An export that waits for it returns an error of slide 1.
+    test "after an error of a later slide", %{tmp_dir: dir, pids: pids} do
+      browser = browser(dir, "chrome", fail_at("2.1"))
+
+      assert export(dir, browser) ==
+               {:error, "Slide 2, step 1: The browser #{browser} stopped with the exit status 3."}
 
       assert File.ls!(pids) != []
       assert_all_end(pids)
@@ -151,6 +166,34 @@ defmodule Expresso.BrowserProcessTest do
       Process.exit(owner, :kill)
       assert_all_end(pids)
     end
+  end
+
+  # The browser of slide 1 ends after the browser of slide 2. A directory has the name of
+  # each PNG file, so the export cannot write a file, and its error names the first file.
+  test "an export writes the PNG files in the order of the slides", %{tmp_dir: dir} do
+    picture = Path.join(dir, "picture")
+    File.write!(picture, <<0::128, 1920::32, 1080::32>>)
+
+    for number <- 1..3, do: File.mkdir_p!(Path.join(dir, "png/slide-#{number}.png"))
+
+    browser =
+      browser(dir, "chrome", """
+      for arg; do
+        case "$arg" in --screenshot=*) file=${arg#--screenshot=} ;; esac
+      done
+      case "$arg" in
+        *"#1.2")
+          tries=0
+          while [ ! -e "${file%/*}/slide-2.png" ] && [ "$tries" -lt 300 ]; do
+            sleep 0.1
+            tries=$((tries + 1))
+          done ;;
+      esac
+      cp "#{picture}" "$file"
+      exit
+      """)
+
+    assert {:error, "Couldn't write PNG file slide-1.png: " <> _reason} = export(dir, browser)
   end
 
   describe "the error after the timeout" do
