@@ -24,6 +24,12 @@ defmodule Expresso.Element.Diagram.Pele do
   steps. Only the first element whose plan returns marks gets them, so the list
   for a screen reader holds each part one time.
 
+  Pele writes the title of a diagram of each type with the class `pele-title`,
+  and it writes the `accTitle` of the source as the `title` of the SVG.
+  `name/1` marks the two as a title, so the list for a screen reader gets it as
+  its name. The `accTitle` is for a screen reader and comes first in the SVG, so
+  the list takes it before the title.
+
   A diagram of a type without a plan keeps the `data-id` of Pele as the name
   of each part, with no marks.
   """
@@ -189,11 +195,19 @@ defmodule Expresso.Element.Diagram.Pele do
       {place(tag, attrs, named, children), acc}
     else
       {children, acc} = walk(children, plan, acc, class(attrs))
-      {{tag, attrs, children}, acc}
+      {{tag, attrs ++ title(attrs), children}, acc}
     end
   end
 
   defp walk(node, _plan, acc, _group), do: {node, acc}
+
+  # The class `pele-title` is on the title of the diagram. The script gives the
+  # prefix `pele` to each id, so `pele-title` is the id of the `accTitle` too.
+  defp title(attrs) do
+    if {"class", "pele-title"} in attrs or {"id", "pele-title"} in attrs,
+      do: [{"data-graph-kind", "title"}],
+      else: []
+  end
 
   defp class(attrs) do
     case List.keyfind(attrs, "class", 0) do
