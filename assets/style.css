@@ -47,11 +47,12 @@ html {
   /*
    * One percent of the width of the window, and of its height. A length of
    * a slide that depends on the window, such as the width of a chart, uses
-   * these values in place of `vw`, `vh` and `svh`. The speaker view lays the
-   * current slide out at the size of the present window, and it then sets
-   * the three values to one percent of that size. The slide then has the
-   * same lengths in the two windows. `docs/architecture.md` gives the
-   * design.
+   * these values in place of `vw`, `vh` and `svh`. The renderer writes a
+   * length of the deck in percent, in `vw`, in `vh` or in `svh` with them
+   * too. The speaker view lays the current slide out at the size of the
+   * present window. Each rule that gives a page that size also sets the three
+   * values to one percent of it. The slide then has the same lengths in the
+   * two windows. `docs/architecture.md` gives the design.
    */
   --vw: 1vw;
   --vh: 1vh;
@@ -70,25 +71,25 @@ html {
 /*
  * The speaker view, after a message of the present view with its size. The
  * script writes `--mirror-width` and `--mirror-height` in pixels. The slide
- * gets the font size that the present view gets from the same size.
+ * gets the font size that the present view gets from the same size. Paper
+ * keeps its own font size in a print from the speaker view.
  */
-:root[data-mirrored] {
-  --vw: calc(var(--mirror-width) / 100);
-  --vh: calc(var(--mirror-height) / 100);
-  --svh: calc(var(--mirror-height) / 100);
-  font-size: min(
-    48px,
-    var(--mirror-width) * 48 / 1280,
-    var(--mirror-height) * 48 / 720
-  );
+@media screen {
+  :root[data-mirrored] {
+    font-size: min(
+      48px,
+      var(--mirror-width) * 48 / 1280,
+      var(--mirror-height) * 48 / 720
+    );
+  }
 }
 /*
  * The deck option `scale :fit`. The size of the text has no limit of 48px, so
  * a slide has 26.67rem of width or 15rem of height in each window, and it
  * looks the same in each window with the same proportion. `--vw` and `--svh`
  * give the size of the window, with `vh` for a browser that does not know
- * `svh`. In the speaker view, they give the size of the present window, so
- * the rule also replaces the rule above. Paper has its own rules.
+ * `svh`. In the speaker view, a second rule takes the size of the present
+ * window, and it replaces the rule above. Paper has its own rules.
  * `docs/small-windows.md` gives the design.
  *
  * `text-rendering` keeps the line breaks. With full hinting, Chromium on Linux
@@ -115,11 +116,16 @@ html {
     text-rendering: auto;
   }
   /*
-   * The scale from the present window to the speaker view, for the overview,
-   * for the menu and for the dot of the laser. The script writes the scale of
-   * the current page, and that page takes 0.6 of the window.
+   * The font size for the present window, and the scale from that window to
+   * the speaker view, for the overview, for the menu and for the dot of the
+   * laser. The script writes the scale of the current page, and that page
+   * takes 0.6 of the window.
    */
   :root[data-scale="fit"][data-mirrored] {
+    font-size: min(
+      var(--mirror-width) * 48 / 1280,
+      var(--mirror-height) * 48 / 720
+    );
     --mirror-fit: calc(var(--mirror-zoom-current, 0.6) / 0.6);
     --laser-scale: var(--mirror-zoom-current, 0.6);
   }
@@ -3347,9 +3353,16 @@ body[data-view="handout"][data-print-notes="false"] .notes {
    * After a message of the present view with its size, the two pages have
    * that size in CSS pixels, so a part of a page holds the same content as
    * the same part of the present view. The script writes the scale that
-   * fits each page in its place.
+   * fits each page in its place. The rule sets `--vw`, `--vh` and `--svh` on
+   * the two pages, and not on the `html` element, because each other page of
+   * the overview and each copy in the menu has the size of this window. With
+   * `scale :fit`, these pages and copies have the size of the present window
+   * too, and their rules set the three values.
    */
   :root[data-mirrored] body[data-view="speaker"] .handout-page[data-speaker] {
+    --vw: calc(var(--mirror-width) / 100);
+    --vh: calc(var(--mirror-height) / 100);
+    --svh: calc(var(--mirror-height) / 100);
     flex: none;
     width: var(--mirror-width);
     height: var(--mirror-height);
@@ -3494,6 +3507,9 @@ body[data-view="handout"][data-print-notes="false"] .notes {
   :root[data-scale="fit"][data-mirrored]
     body[data-overview="true"]
     .handout-page[data-thumbnail] {
+    --vw: calc(var(--mirror-width) / 100);
+    --vh: calc(var(--mirror-height) / 100);
+    --svh: calc(var(--mirror-height) / 100);
     width: var(--mirror-width);
     height: var(--mirror-height);
     zoom: calc(var(--overview-zoom, 1) * var(--mirror-fit, 1));
@@ -3586,6 +3602,9 @@ body[data-view="handout"][data-print-notes="false"] .notes {
   /* The menu of the speaker view, in a deck with `scale :fit`: each copy has
    * the size of the present window, as a page of the overview does. */
   :root[data-scale="fit"][data-mirrored] .menu-thumb {
+    --vw: calc(var(--mirror-width) / 100);
+    --vh: calc(var(--mirror-height) / 100);
+    --svh: calc(var(--mirror-height) / 100);
     width: var(--mirror-width);
     height: var(--mirror-height);
   }

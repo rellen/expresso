@@ -84,9 +84,9 @@ The code follows the plan, with these changes:
 6. **The speaker view has the layout of the present window.** The message `size` gives
    the width and the height of the present window. The page of the current step then has
    that width and height, with the font size that the present view has, and the style
-   sheet scales it to its place with `zoom`. A length of a slide in `vw` or `vh` uses the
-   custom properties `--vw`, `--vh` and `--svh`, which the speaker view sets from the same
-   size. Before the first message, the speaker view keeps its own layout.
+   sheet scales it to its place with `zoom`. A length of a slide in percent, in `vw` or in
+   `vh` uses the custom properties `--vw`, `--vh` and `--svh`, which this page sets from the
+   same size. Before the first message, the speaker view keeps its own layout.
 
 `docs/reference/presenter.md` has the section "Laser pointer", and
 `docs/how-to/present-a-deck.md` has the section "Point at a part of a slide".

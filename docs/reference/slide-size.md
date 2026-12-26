@@ -55,8 +55,8 @@ show, so the bars do not cover the bottom of the slide, the footer or the progre
 | --- | --- |
 | `rem` and `em`, such as `"4rem"` | It becomes smaller with the text. |
 | One number of pixels, such as `width "300px"` or `set: [x: "-200px"]` | It becomes smaller with the text. The document holds `calc(300 * var(--px))`. |
-| A percentage of a `width` option, such as `"60%"` | It is a part of the window's width. |
-| `vw` and `vh` | They are parts of the window. |
+| A percentage of a `width` option, such as `"60%"` | It is a part of the window's width. The document holds `calc(60 * var(--vw))`. |
+| One number of `vw`, `vh` or `svh`, such as `set: [y: "10vh"]` | It is a part of the window. The document holds `calc(10 * var(--vh))`. |
 | A value with more than one number, such as `"calc(50% + 10px)"` | The pixels keep their size. |
 | A length in pixels in [the css option](css-option.md) | It keeps its size. Use `rem`. |
 | A length in pixels for a part of a formula, such as `set: [x: "40px"]` | It becomes smaller with the text. In a window of 640 by 360 pixels, the part moves by 20 pixels. |
@@ -65,6 +65,21 @@ show, so the bars do not cover the bottom of the slide, the footer or the progre
 In a window of 1280 by 720 pixels or larger, a length in pixels is that number of pixels.
 With `scale :fit`, each length that becomes smaller with the text also becomes larger with
 it. `width "300px"` is then 600 pixels in a window of 2560 by 1440 pixels.
+
+## Lengths in the speaker view
+
+The speaker view shows a slide with the layout of the present window, also when the two
+windows have different sizes. A length of the table above is thus the same part of the slide
+in the two windows. These lengths are exceptions, because they depend on the window of the
+speaker view:
+
+- `vw` and `vh` in [the css option](css-option.md),
+- `vw` and `vh` in a value with more than one number, such as `"calc(50vw + 10px)"`,
+- `vw` and `vh` in the size of [an icon](icon-element.md),
+- `vw` and `vh` in the place, the size or a point of [a shape](shape-element.md),
+- a different viewport unit, such as `vmin` or `dvh`.
+
+Use a percentage for the place, the size and the points of a shape.
 
 ## Parts of the presenter
 

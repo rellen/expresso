@@ -1179,15 +1179,21 @@ An image with no `width` option takes its natural size, and the theme makes it s
 a slide that is too small. Use a length, such as `900px`, or a percentage, such as `60%`,
 for a larger image. A percentage is a part of the width of the slide.
 
-The render function writes a percentage as a viewport unit, so `60%` becomes `60vw`. CSS
-resolves a percentage against the container of the image, and that container takes the
-natural width of the image. Therefore a percentage in CSS makes an image smaller only, and
-`100%` changes nothing. A slide takes the full width of the screen and of the page, so a
-viewport unit gives the meaning that an author expects.
+The render function writes a percentage as a part of the window, so `60%` becomes
+`calc(60 * var(--vw))`. CSS resolves a percentage against the container of the image, and
+that container takes the natural width of the image. Therefore a percentage in CSS makes an
+image smaller only, and `100%` changes nothing. A slide takes the full width of the screen
+and of the page, so a part of the window gives the meaning that an author expects.
+
+`--vw` is `1vw`. In the speaker view, it is one percent of the width of the present window,
+so the image has the same part of the slide in the two windows. A length of one number in
+`vw`, `vh` or `svh` becomes a number of `--vw`, `--vh` or `--svh` for the same reason, as
+`Expresso.Element.slide_viewport/1` tells. This is true for a `width` option, for the width
+of a column and for a value of `set`.
 
 The function changes a value that is one number and a percent sign only. The number takes
-each form that CSS permits, so `60%`, `33.5%`, `.5%`, `+60%` and `6e1%` each become a
-viewport unit. A value such as `calc(50% + 10px)` holds a percentage inside a function, and
+each form that CSS permits, so `60%`, `33.5%`, `.5%`, `+60%` and `6e1%` each become a part
+of the window. A value such as `calc(50% + 10px)` holds a percentage inside a function, and
 it goes into the document as it is. `Expresso.Test.CSS` makes a random width for the
 property tests of this rule.
 
@@ -1694,7 +1700,7 @@ design:
   render function removes it and draws a border of four modules, as the standard asks.
 
 The `size` option goes into the custom property `--qr-size`, with the rule of the width of
-an image: `Expresso.Element.viewport_unit/1` writes a percentage as `vw`.
+an image: `Expresso.Element.slide_length/1` writes a percentage as a number of `--vw`.
 
 ### Footnote
 
@@ -2839,11 +2845,15 @@ The tables do not give these rules:
   `--mirror-height` on the `html` element, with the attribute `data-mirrored`. The style
   sheet then gives each page of the speaker view that width and height, scales it with
   `zoom`, and takes the root font size from the same size. A length of a slide uses
-  `--vw`, `--vh` and `--svh` in place of `vw`, `vh` and `svh`, so it also has the size of
-  the present window. A part of the slide then holds the same content in the two windows,
-  and the places of the laser pointer, of the drawing and of the zoom agree. Before the
-  first message, the speaker view keeps its own layout. In a deck with `scale :fit`, the
-  overview and the menu of the speaker view also lay out their pages at that size. The
+  `--vw`, `--vh` and `--svh` in place of `vw`, `vh` and `svh`, and so does a length that the
+  deck gives in percent or in a viewport unit. The page of the current step and the page of
+  the next step set the three properties from the size of the present window. The other
+  pages of the overview and the copies in the menu have the size of the speaker window, and
+  paper has its own size, so `--vw` stays `1vw` there. A part of the slide then holds the
+  same content in the two windows, and the places of the laser pointer, of the drawing and
+  of the zoom agree. Before the first message, the speaker view keeps its own layout. In a
+  deck with `scale :fit`, the overview and the menu of the speaker view also lay out their
+  pages at the size of the present window, and these pages set the three properties too. The
   property `--mirror-fit` scales them to the window.
 - `x` toggles the field `draw`, which is the drawing, and it sets `laser` to `false`. `h`
   toggles the field `highlighter`, which gives the tool of the next line. The two fields

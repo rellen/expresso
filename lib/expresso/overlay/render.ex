@@ -290,16 +290,20 @@ defmodule Expresso.Overlay.Render do
   # A value comes from the deck. The block is inside a `style` element, so the
   # function escapes `<`, and a value cannot close the element.
   #
+  # A length in a viewport unit is a part of the window of the slide, as
+  # `Expresso.Element.slide_viewport/1` tells.
+  #
   # With `scale`, a length in pixels follows the scale of the slide, as
   # `Expresso.Element.slide_pixels/1` tells. A part and a copy of a diagram
   # have no `scale`: a pixel of such a part is a unit of its SVG file, and
   # the browser already draws the file at the scale of the slide. A part of
   # a formula is in the MathML of the slide, so its pixels are CSS pixels,
   # and they follow the scale as each other length of the deck does.
-  defp css_value(value, true),
-    do: value |> to_string() |> Expresso.Element.slide_pixels() |> css_value(false)
-
-  defp css_value(value, false), do: value |> to_string() |> String.replace("<", "\\3c ")
+  defp css_value(value, scale) do
+    value = value |> to_string() |> Expresso.Element.slide_viewport()
+    value = if scale, do: Expresso.Element.slide_pixels(value), else: value
+    String.replace(value, "<", "\\3c ")
+  end
 
   # The on entities of a slide, each with the identity of its element and
   # the `scale` flag of its rule. The flag needs the parent of the element,
