@@ -104,13 +104,18 @@ Wrote 12 PNG files to slides.
 ```
 
 The exit status is 0. For an error, the export writes the message to the standard error,
-and the exit status is 1.
+and the exit status is 1. It also stops each browser that it started.
+
+The error of a picture starts with the slide and the step, such as
+`Slide 3, step 2: The browser <path> stopped with the exit status 3.` The numbers are the
+numbers in the address of the step, `#3.2`.
 
 | Error | Cause |
 | --- | --- |
 | `--pdf, --png and --card need Chrome or Chromium. ...` | The export found no browser. Install one, or give its path in `EXPRESSO_CHROMIUM`. |
 | `EXPRESSO_CHROMIUM gives <path>, and that file does not exist.` | The variable gives a wrong path. |
-| `The browser <path> did not end in 120 s. ...` | The browser did not write the file. Give a different browser, such as the headless shell of Playwright. |
+| `The browser <path> stopped with the exit status <number>.` | The browser failed. In a container, the cause can be the sandbox, as [Browser](#browser) tells. |
+| `The browser <path> did not end in 120 s. ...` | The browser did not write the file. Give a different browser, such as the headless shell of Playwright. The message leaves out this advice when the browser is a headless shell. |
 | `The browser <path> made a picture of 500 × 667, and not of 375 × 667. ...` | Chrome cannot make a window narrower than 500 pixels. Use the headless shell of Playwright, or a larger `--size`. |
 | `--pdf-pages needs --pdf` | An option of the PDF with no `--pdf`. `--png-steps` needs `--png` in the same way. |
 | `--pdf-paper needs --pdf-pages handout` | The pages of the slides have the size of `--size`, and no paper. |

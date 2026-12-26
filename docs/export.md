@@ -132,6 +132,19 @@ A later change added `Expresso.Export.export_deck/4`, which exports a deck that 
 caller already has. `Expresso.write!/2` calls it, so a script for `Mix.install/2` can
 write its PDF, its PNG files and its card with no command line.
 
+A later fix, for issue #782, stops the browsers of an export that fails. Before the fix, an
+error of one picture stopped the tasks of the other pictures, but their browsers continued
+to run. A stopped task cannot stop its browser, and a program does not stop when its port
+closes. `Expresso.Check.Browser.command/4` now starts a small `sh` process with each
+browser. That process reads a pipe from the port. When the pipe closes, the process stops
+the browser and the child processes of the browser. The pipe closes in these cases:
+
+- The browser ended, or its time ended.
+- The calling process stopped, such as the task of a picture after an error.
+- The VM stopped, such as after Ctrl-C.
+
+The error of a picture now names the slide and the step.
+
 ## Limits
 
 - A deck with a light and a dark variant of its theme gives the light variant.
