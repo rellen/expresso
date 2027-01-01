@@ -25,6 +25,8 @@ defmodule Expresso.Element.Chart.Kinds do
   so a new kind without a clause raises `FunctionClauseError` in its first
   render test.
 
+  `options/0` returns the options that only some kinds take.
+
   The module depends on no other module of Expresso, so each chart module can
   use its guards at compile time with no cycle.
   """
@@ -55,6 +57,21 @@ defmodule Expresso.Element.Chart.Kinds do
   @round for {kind, properties} <- @table, properties[:round], do: kind
   @titled for {kind, properties} <- @table, properties[:titles], do: kind
 
+  # The options that only some kinds take, with these kinds and the reason.
+  @options [
+    {[:levels], @parts ++ @flows,
+     "gives the groups of a treemap or a sunburst, or the paths of a sankey"},
+    {[:separator], @parts ++ @flows,
+     "divides a category into the groups of a treemap or a sunburst, or into the nodes of a sankey"},
+    {[:shape], [:voronoi], "gives the container of a voronoi chart"},
+    {[:sort], [:bar], "puts the bars of a bar chart in order"},
+    {[:value_range, :totals, :spans, :direction], @waterfalls, "is for a waterfall chart"},
+    {[:values], @all -- @points, "shows the value of each bar, part or node"},
+    {[:x_label, :y_label, :x_range, :y_range, :symbol_label, :color_label, :size_label] ++
+       [:opacity, :label, :x, :y, :symbol, :color, :size, :trend, :jitter, :color_scale] ++
+       [:color_mid, :x_scale, :y_scale, :labels], @points, "is for a scatter plot"}
+  ]
+
   @doc """
   Return each kind of a chart, in the order of the table
 
@@ -72,6 +89,16 @@ defmodule Expresso.Element.Chart.Kinds do
   """
   @spec family(atom()) :: :axis | :pie | :parts | :flows | :points | :waterfall
   def family(kind) when kind in @all, do: @table[kind][:family]
+
+  @doc """
+  Return the options that only some kinds take, in groups
+
+  Each group has its options, the kinds that take them, and the reason in the
+  message that refuses an option: "the OPTION option REASON, so a KIND chart
+  takes no OPTION option".
+  """
+  @spec options() :: [{options :: [atom()], kinds :: [atom()], reason :: String.t()}]
+  def options, do: @options
 
   @doc "Return true for a kind with an axis: a bar chart or a line chart"
   defguard is_axis(kind) when kind in @axis

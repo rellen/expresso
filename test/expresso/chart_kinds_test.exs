@@ -9,6 +9,40 @@ defmodule Expresso.ChartKindsTest do
 
   doctest Kinds
 
+  # A value of each option of `Kinds.options/0` that is not its default.
+  @values [
+    levels: ["Division", "Team"],
+    separator: " > ",
+    shape: :circle,
+    sort: true,
+    value_range: {0, 100},
+    totals: :complete,
+    spans: true,
+    direction: :horizontal,
+    values: false,
+    x_label: "Cost",
+    y_label: "Load",
+    x_range: {0, 100},
+    y_range: {0, 100},
+    symbol_label: "Region",
+    color_label: "Team",
+    size_label: "Users",
+    opacity: 0.6,
+    label: "service",
+    x: "cost",
+    y: "load",
+    symbol: "region",
+    color: "team",
+    size: "users",
+    trend: :linear,
+    jitter: 0.02,
+    color_scale: :diverging,
+    color_mid: 5,
+    x_scale: :log,
+    y_scale: :log,
+    labels: :all
+  ]
+
   defp bars do
     Builder.chart(:bar,
       title: "Orders",
@@ -53,6 +87,35 @@ defmodule Expresso.ChartKindsTest do
 
     assert_raise ArgumentError, ~r/:kind option/, fn ->
       Builder.chart(:funnel, title: "Orders", categories: ["a"])
+    end
+  end
+
+  # The check of a chart with `src` runs before the read of the file, so each
+  # kind takes the same chart.
+  test "each kind takes its options of the table, and refuses the others" do
+    for {options, kinds, reason} <- Kinds.options(), option <- options, kind <- Kinds.all() do
+      chart = fn ->
+        Builder.chart(kind, [title: "T", src: "a.csv"] ++ [{option, @values[option]}])
+      end
+
+      if kind in kinds do
+        assert %Chart{} = chart.()
+      else
+        message =
+          "chart: the #{option} option #{reason}, so a #{kind} chart takes no #{option} option"
+
+        assert_raise ArgumentError, message, chart
+      end
+    end
+  end
+
+  test "only a scatter plot and a bubble chart refuse an empty levels option" do
+    for kind <- Kinds.all() do
+      chart = fn -> Builder.chart(kind, title: "T", src: "a.csv", levels: []) end
+
+      if is_point(kind),
+        do: assert_raise(ArgumentError, ~r/takes no levels option/, chart),
+        else: assert(%Chart{} = chart.())
     end
   end
 

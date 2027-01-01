@@ -812,6 +812,10 @@ defmodule Expresso.ChartScatterTest do
                40,
                15
              ]
+
+      assert_raise Spark.Error.DslError, ~r/names frame 7, and the chart has 2 frames/, fn ->
+        from_file(tmp_dir, [x: "income", y: "life", frames: "year", thumbnail: 7], text)
+      end
     end
 
     test "a column that the file does not have", %{tmp_dir: tmp_dir} do
@@ -932,6 +936,38 @@ defmodule Expresso.ChartScatterTest do
       assert_raise ArgumentError, ~r/a scatter chart takes no categories option/, fn ->
         services(categories: ["a"])
       end
+
+      for {option, value} <- [
+            value_range: {0, 10},
+            totals: :complete,
+            spans: true,
+            direction: :horizontal
+          ],
+          kind <- [:scatter, :bubble] do
+        message =
+          "chart: the #{option} option is for a waterfall chart, so a #{kind} chart takes " <>
+            "no #{option} option"
+
+        assert_raise ArgumentError, message, fn ->
+          Builder.chart(kind, [
+            {option, value},
+            title: "Services",
+            elements: [Builder.point("api", x: 1, y: 2, size: 3)]
+          ])
+        end
+      end
+    end
+
+    test "a thumbnail with the number of a frame that the chart does not have" do
+      assert_raise ArgumentError, ~r/names frame 7, and the chart has 2 frames/, fn ->
+        years(thumbnail: 7)
+      end
+
+      assert_raise ArgumentError, ~r/names frame 7, and a chart without frames has 1 frame/, fn ->
+        services(thumbnail: 7)
+      end
+
+      for thumbnail <- [1, 2, :last], do: assert(years(thumbnail: thumbnail))
     end
 
     test "a point in a bar chart, and an axis option of a bar chart" do

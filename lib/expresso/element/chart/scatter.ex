@@ -44,15 +44,12 @@ defmodule Expresso.Element.Chart.Scatter do
   @plain "var(--chart-1)"
   @other "var(--muted)"
 
-  # The options of the other kinds, and the reason that a scatter plot takes
-  # none of them.
+  # The options that a scatter plot refuses with a reason of its own.
+  # `Expresso.Element.Chart.Kinds.options/0` gives the others.
   @others [
     categories: "each point gives its own x and y",
     category_label: "the x_label option names the x axis",
     value_label: "the y_label option names the y axis",
-    levels: "a scatter plot has no groups of categories",
-    shape: "only a voronoi chart takes it",
-    sort: "a scatter plot has no bars",
     count: "a scatter plot shows no numbers that count"
   ]
 

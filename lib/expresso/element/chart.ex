@@ -69,6 +69,7 @@ defmodule Expresso.Element.Chart do
     Chord,
     Csv,
     Hierarchy,
+    Kinds,
     Layers,
     Motion,
     ParallelSets,
@@ -88,16 +89,6 @@ defmodule Expresso.Element.Chart do
 
   # The colors of a palette for the series, so the most series of a chart.
   @colors 8
-
-  # The options of a scatter plot with no default, which the other kinds
-  # refuse.
-  @scatter_options [:x_label, :y_label, :x_range, :y_range, :symbol_label, :color_label] ++
-                     [:size_label, :opacity, :label, :x, :y, :symbol, :color, :size] ++
-                     [:trend, :jitter, :color_scale, :color_mid]
-
-  # The options of a waterfall chart with no default, which the other kinds
-  # refuse.
-  @waterfall_options [:value_range]
 
   # The box of the chart in the units of the SVG.
   @width 800
@@ -261,8 +252,12 @@ defmodule Expresso.Element.Chart do
     end
   end
 
-  defp data(%__MODULE__{kind: kind} = chart) when is_point(kind),
-    do: with(:ok <- delimiter_option(chart.delimiter), do: Scatter.check(chart))
+  defp data(%__MODULE__{kind: kind} = chart) when is_point(kind) do
+    with :ok <- delimiter_option(chart.delimiter),
+         :ok <- kind_options(chart),
+         :ok <- thumbnail(chart),
+         do: Scatter.check(chart)
+  end
 
   defp data(%__MODULE__{src: src} = chart) when is_binary(src) do
     if chart.categories != nil or chart.elements != [] or chart.timeline != [],
@@ -316,7 +311,10 @@ defmodule Expresso.Element.Chart do
   """
   @spec build(t()) :: {:ok, t()} | {:error, String.t()}
   def build(%__MODULE__{src: src, kind: kind} = chart) when is_binary(src) and is_point(kind) do
-    with {:ok, text} <- read(src), do: Scatter.build(chart, text, delimiter(chart))
+    with {:ok, text} <- read(src),
+         {:ok, chart} <- Scatter.build(chart, text, delimiter(chart)),
+         :ok <- thumbnail(chart),
+         do: {:ok, chart}
   end
 
   def build(%__MODULE__{src: src, frames: nil} = chart) when is_binary(src) do
@@ -395,12 +393,6 @@ defmodule Expresso.Element.Chart do
   defp options(%__MODULE__{kind: kind, reveal: true}) when is_single(kind),
     do: {:error, "a #{kind} has one series, so it takes no reveal option. Give it an at option."}
 
-  defp options(%__MODULE__{kind: kind, levels: [_ | _]}) when not is_path(kind),
-    do:
-      {:error,
-       "the levels option gives the groups of a treemap or a sunburst, or the paths of a sankey, " <>
-         "so a #{kind} chart takes no levels option"}
-
   defp options(%__MODULE__{kind: kind, levels: [_]}) when is_flow(kind),
     do:
       {:error,
@@ -416,11 +408,6 @@ defmodule Expresso.Element.Chart do
        when is_flow(kind) and (chart.effect == :grow or chart.count == true),
        do: {:error, "a sankey takes no effect :grow and no count option"}
 
-  defp options(%__MODULE__{kind: kind, shape: shape}) when kind != :voronoi and shape != nil,
-    do:
-      {:error,
-       "the shape option gives the container of a voronoi chart, so a #{kind} chart takes no shape option"}
-
   defp options(%__MODULE__{kind: :voronoi} = chart)
        when chart.frames != nil or chart.timeline != [],
        do:
@@ -435,11 +422,6 @@ defmodule Expresso.Element.Chart do
   defp options(%__MODULE__{separator: ""}),
     do: {:error, "the separator option needs at least one character"}
 
-  defp options(%__MODULE__{kind: kind, sort: true}) when kind != :bar,
-    do:
-      {:error,
-       "the sort option puts the bars of a bar chart in order, so a #{kind} chart takes no sort option"}
-
   defp options(%__MODULE__{count: true, timeline: [], frames: nil}),
     do: {:error, "the count option counts from one frame to the next, so it needs frames"}
 
@@ -449,47 +431,46 @@ defmodule Expresso.Element.Chart do
        "a #{kind} puts the label of the frame at the top right, so it takes " <>
          "frame_label :top_right or :none"}
 
-  defp options(%__MODULE__{thumbnail: thumbnail, timeline: [], frames: nil})
+  defp options(%__MODULE__{} = chart),
+    do: with(:ok <- kind_options(chart), :ok <- thumbnail(chart), do: {:ok, chart})
+
+  defp kind_options(%__MODULE__{kind: kind} = chart) do
+    refused =
+      for {options, kinds, reason} <- Kinds.options(),
+          kind not in kinds,
+          option <- options,
+          given?(chart, option),
+          do: {option, reason}
+
+    case refused do
+      [] ->
+        :ok
+
+      [{option, reason} | _rest] ->
+        {:error, "the #{option} option #{reason}, so a #{kind} chart takes no #{option} option"}
+    end
+  end
+
+  # `levels []` names no column, so each kind with categories accepts it.
+  defp given?(%__MODULE__{kind: kind, levels: []}, :levels), do: is_point(kind)
+
+  defp given?(chart, option),
+    do: Map.fetch!(chart, option) != Map.fetch!(%__MODULE__{}, option)
+
+  # A chart with the frames option has its frames only after the read of its file.
+  defp thumbnail(%__MODULE__{thumbnail: thumbnail, timeline: [], frames: nil})
        when is_integer(thumbnail) and thumbnail > 1,
        do:
          {:error,
           "the thumbnail option names frame #{thumbnail}, and a chart without frames has 1 frame"}
 
-  defp options(%__MODULE__{thumbnail: thumbnail, timeline: [_ | _] = timeline})
+  defp thumbnail(%__MODULE__{thumbnail: thumbnail, timeline: [_ | _] = timeline})
        when is_integer(thumbnail) and thumbnail > length(timeline),
        do:
          {:error,
           "the thumbnail option names frame #{thumbnail}, and the chart has #{length(timeline)} frames"}
 
-  defp options(%__MODULE__{kind: kind} = chart) when not is_waterfall(kind) do
-    case Enum.find(@waterfall_options, &(Map.fetch!(chart, &1) != nil)) ||
-           if(chart.totals != :grow, do: :totals) || if(chart.spans, do: :spans) ||
-           if(chart.direction != :vertical, do: :direction) do
-      nil ->
-        scatter_options(chart)
-
-      option ->
-        {:error,
-         "the #{option} option is for a waterfall chart, so a #{kind} chart takes no " <>
-           "#{option} option"}
-    end
-  end
-
-  defp options(%__MODULE__{} = chart), do: scatter_options(chart)
-
-  defp scatter_options(%__MODULE__{kind: kind} = chart) do
-    case Enum.find(@scatter_options, &(Map.fetch!(chart, &1) != nil)) ||
-           Enum.find([:x_scale, :y_scale], &(Map.fetch!(chart, &1) != :linear)) ||
-           if(chart.labels != :none, do: :labels) do
-      nil ->
-        {:ok, chart}
-
-      option ->
-        {:error,
-         "the #{option} option is for a scatter plot, so a #{kind} chart takes no " <>
-           "#{option} option"}
-    end
-  end
+  defp thumbnail(_chart), do: :ok
 
   # The checks of each frame after the first. Each one holds the series of the
   # first frame, with the same names in the same order, and only the series
