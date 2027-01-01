@@ -2942,8 +2942,8 @@ script operates it with little code:
   browser.
 - The option `sync` does not name `help`. Thus a message from the other window can start
   a black screen while the list of keys is open. The mode `help` comes before the
-  mode `blank`, so the next key or click closes only the list. The black screen stays in
-  the two windows, as it does after `Esc`.
+  mode `blank`, so the next click closes only the list. The black screen stays in the two
+  windows, as it does after `Esc`.
 - `search.ts` hides each row whose `data-words` does not hold the typed text, and opens
   each section with a match. The style sheet hides a group or a section with no row that
   shows, and shows the line "No key matches the search." when no row shows.
@@ -2953,10 +2953,10 @@ script operates it with little code:
 - The keydown handler of `main.ts` ignores a key in an `input`, a `textarea`, a `select`
   or an element with `contenteditable`. Thus the text in the field does not operate the
   deck.
-- The keydown handler also ignores a key on each other element inside the dialog. Thus
-  `Tab` moves the focus to the `summary` of a section, and `Enter` or the space bar opens
-  the section. Before this rule, the mode `help` closed the list at each key, also at
-  `Tab`.
+- The keydown handler also ignores each key while the dialog is open, as it does for the
+  table of the times. Thus `Tab` moves the focus to the `summary` of a section, and
+  `Enter` or the space bar opens the section. The handler does not use the target of the
+  key for this, because `Tab` also moves the focus from a modal dialog to the `body`.
 
 The field has `type="text"` and `role="searchbox"`. A field with `type="search"` clears its
 text at the first `Esc`, and the dialog then stays open.
@@ -2969,9 +2969,9 @@ the document out of full screen.
 A click or a tap on the right two thirds of the window shows the next step, and on the
 left third the previous step. A swipe of one finger to the left shows the next step, and
 to the right the previous step. `side` and `swipe` in `state.ts` return the side of a
-click and the direction of a swipe, and the program holds the commands of each. As a key
-does, a click first closes a black screen or the list of keys. The handout view scrolls
-with a finger, so there a click or a swipe does no more.
+click and the direction of a swipe, and the program holds the commands of each. A click
+first closes a black screen or the list of keys. The handout view scrolls with a finger, so
+there a click or a swipe does no more.
 
 `main.ts` listens for `click`, `touchstart` and `touchend`. A swipe does not give a
 `click`, so one movement does not move two steps. A click goes to the browser in these

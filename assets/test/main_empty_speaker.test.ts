@@ -33,6 +33,7 @@ test("each key of the mode speaker gives no error", () => {
     if (body.dataset.menu !== undefined) page.press("m");
     assert.equal(body.dataset.view, "speaker");
     assert.doesNotThrow(() => page.press(key), key);
+    page.close("times");
   }
 });
 

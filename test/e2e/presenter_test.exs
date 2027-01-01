@@ -175,6 +175,34 @@ defmodule Expresso.E2E.PresenterTest do
       assert js(page, "document.getElementById('help-filter').value") == ""
       assert length(shown(page)) > 5
     end
+
+    test "after Tab to the body, a key does not close it, and Esc closes it", %{page: page} do
+      page |> press("Shift+Slash") |> tab_to_body()
+
+      page |> press_focused("j")
+      assert open?(page)
+
+      page |> press_focused("Tab")
+      assert open?(page)
+      assert js(page, "document.activeElement.id") == "help-filter"
+
+      page |> tab_to_body() |> press_focused("Escape")
+      wait_for(page, "!document.getElementById('help').open")
+      assert position(page) == "1.1"
+    end
+
+    # Move the focus from the search field past the headings of the other modes.
+    defp tab_to_body(page) do
+      headings =
+        js(page, """
+        [...document.querySelectorAll('#help summary')]
+          .filter((heading) => heading.checkVisibility()).length
+        """)
+
+      for _stop <- 0..headings, do: press_focused(page, "Tab")
+      assert js(page, "document.activeElement === document.body")
+      page
+    end
   end
 
   test "the progress bar follows the step, and g hides it", %{page: page} do

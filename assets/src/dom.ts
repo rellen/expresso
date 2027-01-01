@@ -675,9 +675,9 @@ export function onTimes(event: { target: unknown }): boolean {
 }
 
 // Open the dialog `times` with a row for each slide and the lines of the
-// `advance` option, or close an open dialog. The renderer writes the dialog
-// with an empty table. The browser closes the dialog at `Escape`.
-// `rehearse.ts` gives the rows and the lines.
+// `advance` option. The renderer writes the dialog with an empty table. The
+// browser closes the dialog at `Escape`. `rehearse.ts` gives the rows and the
+// lines.
 export function showTimes(
   table: readonly Row[],
   summary: string,
@@ -686,10 +686,6 @@ export function showTimes(
   const dialog = document.getElementById("times") as HTMLDialogElement | null;
   const body = document.getElementById("times-rows");
   if (dialog === null || body === null || dialog.showModal === undefined) {
-    return;
-  }
-  if (dialog.open) {
-    dialog.close();
     return;
   }
   text("times-total", summary);

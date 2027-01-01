@@ -159,6 +159,33 @@ defmodule Expresso.E2E.RehearsalTest do
     wait_for_position(speaker, "2.1")
   end
 
+  test "after Tab to the body, a key does not change the step, and Escape closes the table",
+       context do
+    {_audience, speaker} = windows(context, "?rehearse")
+
+    speaker |> press("j") |> press("e")
+    wait_for(speaker, @open)
+
+    speaker |> press_focused("Tab") |> press_focused("Tab")
+    assert js(speaker, "document.activeElement === document.body")
+
+    for key <- ["j", "ArrowRight", "Space", "e"] do
+      speaker |> press_focused(key)
+      assert {key, position(speaker)} == {key, "1.2"}
+      assert js(speaker, @open)
+    end
+
+    # The next `Tab` moves the focus into the table again.
+    speaker |> press_focused("Tab")
+    assert js(speaker, "document.getElementById('times').contains(document.activeElement)")
+
+    speaker |> press_focused("Tab")
+    assert js(speaker, "document.activeElement === document.body")
+    speaker |> press_focused("Escape")
+    wait_for(speaker, "!#{@open}")
+    assert position(speaker) == "1.2"
+  end
+
   test "a table that is taller than the window opens at its top, and the keys scroll it", %{
     page: page,
     tmp_dir: tmp_dir

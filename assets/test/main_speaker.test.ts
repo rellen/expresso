@@ -109,19 +109,20 @@ test("r sets the timer back to 0:00, and the next change starts it again", () =>
   assert.equal(text("speaker-timer"), "0:02");
 });
 
-test("? lists r in the speaker view, and r then only closes the list", () => {
+test("? lists r in the speaker view, and r on the list does not set the timer", () => {
   page.press("?");
   const names = page.keys().map((row) => row.names);
   assert.ok(names.includes("r"));
   assert.ok(!names.includes("s"));
+  page.close("help");
 
   page.press("k");
   mock.timers.tick(3_000);
   page.press("?");
   page.press("r");
   nth(page.timers, 0)();
-  assert.equal("help" in page.body.dataset, false);
   assert.notEqual(text("speaker-timer"), "0:00");
+  page.close("help");
 });
 
 // The list of keys is open in this window when the present view gets a black

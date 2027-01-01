@@ -14,8 +14,7 @@ before(async () => {
   await import("../src/main.ts");
 });
 
-const times = () =>
-  page.element("times") as unknown as { open: boolean; close: () => void };
+const times = () => page.element("times") as unknown as { open: boolean };
 
 // A point of the page of the current step, from a part of its width and of
 // its height.
@@ -43,7 +42,7 @@ test("a drag in the dialog of the times draws no line", () => {
 
   assert.deepEqual(sentAfter(count), []);
   assert.deepEqual(page.element("drawing")?.children, []);
-  page.press("e");
+  page.close("times");
   page.press("x");
 });
 
@@ -56,7 +55,7 @@ test("a move in the dialog of the times does not move the dot", () => {
 
   assert.deepEqual(sentAfter(count), []);
   assert.equal(page.element("laser")?.dataset.shown, undefined);
-  page.press("e");
+  page.close("times");
   page.press("l");
 });
 
@@ -76,7 +75,7 @@ test("a click in the dialog of the times does not zoom, and the step stays", () 
 test("a click on the backdrop closes the dialog, and it does not zoom", () => {
   // The browser closes the dialog before the click, and the target of the
   // click is the dialog.
-  times().close();
+  page.close("times");
   const count = opener.received.length;
   const { x, y } = on(0.3, 0.3);
 

@@ -227,7 +227,7 @@ test("a message from another window has no effect", () => {
   assert.deepEqual(displays(), ["none", "flex"]);
 });
 
-test("? shows the list of keys of the present view, and a key outside its search closes it", () => {
+test("? shows the list of keys of the present view, and a key outside its search goes to the browser", () => {
   const before = displays();
   assert.equal(page.press("?"), true);
 
@@ -236,18 +236,21 @@ test("? shows the list of keys of the present view, and a key outside its search
   assert.ok(names.includes("s"));
   assert.ok(names.includes("?, /"));
 
-  page.press("j");
-  assert.equal("help" in body.dataset, false);
+  for (const key of ["j", "Tab", "Escape"]) {
+    assert.equal(page.press(key), false);
+  }
+  assert.equal(body.dataset.help, "true");
   assert.deepEqual(displays(), before);
+  page.close("help");
 });
 
-test("s on the list of keys closes it, and opens no window", () => {
+test("s on the list of keys opens no window", () => {
   const count = page.opened.length;
   page.press("?");
   page.press("s");
 
-  assert.equal("help" in body.dataset, false);
   assert.equal(page.opened.length, count);
+  page.close("help");
 });
 
 test("/ shows the list of keys too, and the close of the dialog closes it in the state", () => {
