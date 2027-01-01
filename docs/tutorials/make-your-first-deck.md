@@ -160,6 +160,9 @@ status 1.
 
 You wrote a deck, presented it and checked it. To go on:
 
+- Go through [the tour](https://github.com/rellen/expresso/blob/main/examples/tour.exs), a
+  deck that shows most features next to their code. With Node, render it from `talks` with
+  `mix expresso deps/expresso/examples/tour.exs tour.html`.
 - Read [Present a deck](../how-to/present-a-deck.md) for the speaker view on a second screen,
   the time of a talk and a handout.
 - Read [Write notes for the speaker](../how-to/write-notes-for-the-speaker.md) to give a step

@@ -1,0 +1,123 @@
+:root {
+  --slide-padding: 0 1.25rem 0.75rem;
+}
+
+:is(pre, code) {
+  font-family: Menlo, Consolas, monospace;
+}
+
+/* The head of each slide: the section, the heading and one sentence. */
+.tour-header {
+  display: flex;
+  flex-grow: 1;
+  justify-content: space-between;
+  padding: 0.4rem 1.25rem 0;
+  font-size: 0.4rem;
+  color: var(--muted);
+}
+h1 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  text-align: left;
+}
+.lead {
+  flex-grow: 0;
+  margin-bottom: 0.5rem;
+  font-size: 0.65rem;
+  text-align: left;
+}
+
+/* The source of an example, and its result. */
+.source {
+  flex-grow: 0;
+}
+.source pre {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.45rem;
+  background: var(--code-background);
+  border-radius: 0.3rem;
+}
+.source ~ * {
+  margin-top: 0.4rem;
+}
+.example > .column {
+  gap: 0.4rem;
+  justify-content: center;
+}
+.example > .column > :is(.list, .text-area, .code, .toc) {
+  flex-grow: 0;
+}
+.example :is(.list, .text-area, .toc),
+.source ~ .columns,
+.slide-main > .list {
+  --stat-size: 1.6rem;
+  font-size: 0.8rem;
+}
+.source ~ .code pre {
+  padding-block: 0.3rem;
+  font-size: 0.5rem;
+}
+.example .callout {
+  font-size: 0.8rem;
+}
+.example .toc {
+  font-size: 0.75rem;
+}
+.example > .column > .text-area {
+  padding-left: 1rem;
+  text-align: left;
+}
+
+/* On paper, the frames of a chart are in one row. */
+.example .chart-frames {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* The tables, the keys and the links. */
+.table {
+  width: 100%;
+  font-size: 0.7rem;
+}
+.table :is(th, td):first-child {
+  padding-left: 0;
+}
+:is(.text-area, .item, .table) code {
+  color: var(--accent);
+  white-space: nowrap;
+}
+kbd {
+  padding: 0 0.35em;
+  font: inherit;
+  font-size: 0.9em;
+  border: 0.05em solid var(--muted);
+  border-radius: 0.25em;
+}
+.table kbd + kbd {
+  margin-left: 0.3em;
+}
+.item a {
+  color: var(--accent);
+}
+
+/* The first slide. */
+.cover h1 {
+  margin-top: 2.5rem;
+  font-size: 2rem;
+}
+.cover .text-area {
+  flex-grow: 0;
+  text-align: left;
+}
+.cover .hint {
+  margin-top: 1.5rem;
+  font-size: 0.65rem;
+  color: var(--muted);
+}
+
+/* A class of the deck. The slide "css" shows this rule. */
+.loud {
+  font-weight: 700;
+  color: var(--accent);
+}
