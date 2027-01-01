@@ -14,6 +14,7 @@ of each one:
 | `shoddy` | Small functions for results, lists, maps and keyword lists. It comes from GitHub and not from Hex. |
 | `floki`, `phoenix_html`, `temple` | The HTML of a document. |
 | `mdex` | The Markdown in the notes of the speaker. See [MDEx](#mdex). |
+| `mdex_native` | The parser of MDEx. See [MDEx](#mdex). |
 | `esbuild` | The presenter bundle. See [The presenter script](presenter-script.md). |
 | `eqrcode` | The matrix of a QR code. `Expresso.Element.QrCode` writes it as SVG. |
 | `makeup` and each `makeup_*` package | The highlighting of a `code` element. Each lexer package registers its languages when its application starts. |
@@ -159,23 +160,22 @@ The directory keeps the browser of the container in its place.
 
 ## MDEx
 
-MDEx makes the HTML of the notes of the speaker. It is a NIF in Rust, and it is different
-from each other dependency in three ways:
+MDEx makes the HTML of the notes of the speaker. Its parser `mdex_native` is a NIF in Rust,
+and MDEx finds it with no setting. The two packages are different from each other dependency
+in two ways:
 
 - **The library comes from GitHub.** At the first compile, RustlerPrecompiled gets the
   library for the computer from a release of `leandrocp/mdex_native`, and it keeps it in
-  its cache. `checksum-Elixir.MDExNative.Native.exs` of the package holds the checksum of
+  its cache. `checksum-Elixir.MDExNative.Native.exs` of `mdex_native` holds the checksum of
   each library. A computer with no way to GitHub cannot compile the dependency.
-- **The dependency has `runtime: false`.** It is not an application of Expresso, so a
-  release does not hold it. `Expresso.Notes` calls MDEx only when the module is available.
-  `elixirc_options: [no_warn_undefined: [MDEx]]` in `mix.exs` stops the warning of the
-  compiler for that call, and `plt_add_apps` gives the package to Dialyzer.
-- **The version is less than 0.16.** MDEx 0.16 needs a second package for its parser, and
-  without it the render of a deck with a note stops. A new project of a user gets the
-  newest version that `mix.exs` permits, and not the version of `mix.lock`.
+- **The dependencies have `runtime: false`.** They are not applications of Expresso, so a
+  release does not hold them. `Expresso.Notes` calls MDEx only when MDEx and a parser are
+  available. `elixirc_options: [no_warn_undefined: [MDEx]]` in `mix.exs` stops the warning
+  of the compiler for that call, and `plt_add_apps` gives MDEx to Dialyzer. Expresso does
+  not call `mdex_native`, so the two options do not name it.
 
-`docs/speaker-notes.md` gives the design, and its decision 2 tells why this dependency has
-`runtime: false`.
+`docs/speaker-notes.md` gives the design, and its decision 2 tells why these dependencies
+have `runtime: false`.
 
 ## Rules of the dependencies for an AI agent
 
