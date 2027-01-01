@@ -1104,6 +1104,10 @@ defmodule Expresso.Element.Hierarchy do
             c(&bars/1, box: box, card: card)
           end
 
+          if state?(box.node, :alert) do
+            rect class: "tree-outline", rest!: inset(box, -6)
+          end
+
           foreignObject x: box.x, y: box.y, width: box.width, height: box.height do
             c(&cards/1, cards: cards)
           end
@@ -1133,7 +1137,7 @@ defmodule Expresso.Element.Hierarchy do
       node
       |> card_attributes("tree-bars", color)
       |> Map.merge(value_attributes(node, values))
-      |> Map.merge(%{attributes: steps, inside: inset(box, 2), mark: marked?(node)})
+      |> Map.merge(%{attributes: steps, inside: inset(box, 2), mark: state?(node, :highlight)})
 
     temple do
       if @bar || @mark do
@@ -1151,9 +1155,10 @@ defmodule Expresso.Element.Hierarchy do
     end
   end
 
-  defp marked?(%Node{on: on}), do: Enum.any?(on || [], &(&1.state == :highlight))
+  defp state?(%Node{on: on}, state), do: Enum.any?(on || [], &(&1.state == state))
 
-  # The place of a box without a number of units on each side.
+  # The place of a box without a number of units on each side. A negative
+  # number makes it larger.
   defp inset(box, units) do
     [
       {"x", box.x + units},

@@ -782,6 +782,25 @@ html[data-transition="zoom"][data-direction="back"]::view-transition-new(
 .tree-mark {
   rx: 6px;
 }
+/*
+ * The outline of the state `alert`. It is a `rect` for the first reason above.
+ * At the usual size of a tree on a slide, 3 units are approximately the 4
+ * pixels of the outline of an element.
+ */
+.tree-node {
+  --box-alert: var(--alert, 0);
+}
+.tree-outline {
+  rx: 14px;
+  fill: none;
+  stroke: color-mix(
+    in srgb,
+    var(--text-dim) calc(var(--dimmed) * 100%),
+    currentColor
+  );
+  stroke-width: calc(var(--box-alert) * 3px);
+  transition: stroke-width var(--dur) var(--ease);
+}
 .tree-label,
 .tree-detail {
   margin: 0;
@@ -4560,6 +4579,9 @@ body[data-view="handout"][data-print-notes="false"] .notes {
   }
   .tree-mark {
     fill: CanvasText;
+  }
+  .tree-outline {
+    stroke: CanvasText;
   }
 }
 /*
