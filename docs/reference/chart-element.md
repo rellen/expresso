@@ -30,12 +30,12 @@ end
 | `value_label` | A string | The name of the values, such as `"Widgets an hour"`. See [the names of the axes](#names-of-the-axes). |
 | `src` | The path of a CSV file or a TSV file | The categories and the series, in place of `categories` and `series`, or the points of a scatter plot. A path is relative to [the root option](root-option.md) of the deck, or to the working directory of the command. |
 | `delimiter` | One character, such as `";"` | The character between two cells of the `src` file. The default is a tab for a file that ends in `.tsv`, and a comma for each other file. The option needs `src`. |
-| `values` | `true` or `false` | Show the value of each bar. The default is `true`. |
+| `values` | `true` or `false` | Show the value of each bar. The default is `true`. A scatter plot does not take `values false`. |
 | `reveal` | `true` or `false` | Show each series at its own step. The slide opens at step 0 with the axes and no series, and the first series shows at step 1. A waterfall chart has no step 0. A chart of flows has its own steps, which [reveal](#reveal) gives. The default is `false`. A pie takes no `reveal`. |
 | `dim` | `true` or `false` | Dim each series when a later series shows. The default is `false`. See [a dimmed series](#a-dimmed-series). |
 | `highlight` | A list of groups, such as `["Returns", ["Orders", "Repairs"], "2024"]` | Each series shows at each step. Each group of series or of categories is in focus at its own step, and the rest of the chart dims. A chart of flows takes the names of nodes in place of categories, and a scatter plot takes the names of points, categories and series. Each kind of chart takes it. See [the highlight option](#highlight-option). |
 | `whole_first` | `true` or `false` | With `highlight`, the whole chart shows in full color for one step before the first group. The default is `false`. |
-| `separator` | A string | The text between two levels of a category in a treemap, a sunburst or a Voronoi treemap. The default is `"/"`. |
+| `separator` | A string | The text between two levels of a category in a treemap, a sunburst or a Voronoi treemap, or between two nodes of a path in a chart of flows. The default is `"/"`. |
 | `shape` | `:rectangle`, `:circle`, `:hexagon` or a list of points | The container of a Voronoi treemap. The default is `:rectangle`. See [a Voronoi treemap](#a-voronoi-treemap). |
 | `levels` | A list of strings | The headings of the CSV columns that hold the levels of a treemap or a sunburst, from the top level down. For a chart of flows, the headings of the CSV columns that hold the nodes of each path. The option needs `src`, but an alluvial chart or a parallel sets chart can take `levels` without `src` to give the title of each column. |
 | `frames` | A string | The heading of the CSV column that names the frame of each row. The option needs `src`. |
@@ -1216,6 +1216,7 @@ raises a `Spark.Error.DslError` with the same message.
 - a chart with no series, or with more than 8 series;
 - a list of levels or the `levels` option on a bar chart, a line chart or a pie, `levels`
   without `src`, and an empty `separator`;
+- a `separator` other than `"/"` on a chart with no groups and no flows, such as a bar chart;
 - a chart with frames and a `series` of its own;
 - a frame with series that are not the series of the first frame, in the same order;
 - a series of a later frame with an overlay option, such as `at`, `effect`, `speed`,
@@ -1284,7 +1285,7 @@ row:
 - a `point` in a chart that is not a scatter plot, and `x_label`, `y_label`, `x_range`,
   `y_range`, `x_scale` or `y_scale` on such a chart;
 - a scatter plot with no point, with two points of one name, or with an
-  option of the other kinds, such as `categories` or `sort`;
+  option of the other kinds, such as `categories`, `sort` or `spans`;
 - a point without `x` or `y`;
 - a range with its low end at or above its high end, and a value outside its range;
 - a value or a range of zero or less on a logarithmic axis;

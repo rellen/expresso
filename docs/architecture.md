@@ -1855,7 +1855,9 @@ family, and the family decides which code draws it:
 The module makes each group of kinds from the table, and it gives a guard for each group,
 such as `is_flow/1` and `is_part/1`. `Expresso.Element.Chart`, `Motion` and `Sankey` use
 these guards in their function heads, and no module holds a list of kinds. The DSL takes
-the kinds of `Kinds.all/0`. These are the reasons for this design:
+the kinds of `Kinds.all/0`. `Kinds.options/0` holds the options that only some kinds take,
+and `Expresso.Element.Chart` reads it to refuse each option that a kind does not take.
+These are the reasons for this design:
 
 - **A new kind changes one table.** Before, the commit of the chord kind changed seven
   places in the chart module and one in the motion module.
