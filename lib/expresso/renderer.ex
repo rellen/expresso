@@ -869,7 +869,9 @@ defmodule Expresso.Renderer do
   defp times(_assigns) do
     temple do
       dialog id: "times", aria_labelledby: "times-title", closedby: "any" do
-        h2 id: "times-title" do
+        # Without `autofocus` here, `showModal` gives the focus to the lines,
+        # and the browser scrolls the table out of view.
+        h2 id: "times-title", tabindex: "-1", autofocus: true do
           "The time of each slide"
         end
 
