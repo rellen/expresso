@@ -1,15 +1,17 @@
 defmodule Expresso.LinkPreviewVerifier do
   @moduledoc """
-  Makes sure, as a Spark verifier, that a deck with a `card` option has a `url` option
+  Makes sure that a deck with a `card` option has a `url` option
 
-  The `card` option gives the picture of a link preview, and the tag `og:image`
-  holds its absolute address. The address comes from the `url` option, so a
-  deck with a card and with no address is an error at compile time.
-  `Expresso.LinkPreview` holds the rules of the options.
+  `Expresso.VerifierTransformer` runs this check one time for each deck module
+  at compile time, so an error stops the compile. The `card` option gives the
+  picture of a link preview, and the tag `og:image` holds its absolute address.
+  The address comes from the `url` option. `Expresso.LinkPreview` holds the
+  rules of the options.
   """
 
   use Spark.Dsl.Verifier
 
+  alias Expresso.{Dsl, LinkPreview}
   alias Spark.Dsl.Verifier
 
   @doc """
@@ -22,12 +24,8 @@ defmodule Expresso.LinkPreviewVerifier do
     url = Verifier.get_option(dsl_state, [:deck], :url)
 
     if card != nil and url == nil do
-      {:error,
-       Spark.Error.DslError.exception(
-         module: Verifier.get_persisted(dsl_state, :module),
-         path: [:deck, :card],
-         message: Expresso.LinkPreview.card_needs_url()
-       )}
+      module = Verifier.get_persisted(dsl_state, :module)
+      {:error, Dsl.error(module, [:deck, :card], LinkPreview.card_needs_url())}
     else
       :ok
     end

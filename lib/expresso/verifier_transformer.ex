@@ -23,7 +23,8 @@ defmodule Expresso.VerifierTransformer do
     Expresso.GotoVerifier,
     Expresso.Overlay.Verifier,
     Expresso.Overlay.EffectVerifier,
-    Expresso.TransitionVerifier
+    Expresso.TransitionVerifier,
+    Expresso.LinkPreviewVerifier
   ]
 
   @doc """
