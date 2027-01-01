@@ -341,6 +341,29 @@ defmodule Expresso.ChartScatterTest do
       assert texts(group, ".chart-point-label") == ["a"]
     end
 
+    test "only a point with the state alert has an outline, and its label is outside it" do
+      points = fn state ->
+        [
+          Builder.point("a", x: 1, y: 1, symbol: :star, on: [Builder.on(2, state: state)]),
+          Builder.point("b", x: 2, y: 2)
+        ]
+      end
+
+      outline = fn state ->
+        figure = figure(services([labels: :all], points.(state)))
+        [label | _rest] = figure |> LazyHTML.query("text.chart-point-label") |> Enum.to_list()
+
+        {figure |> LazyHTML.query("circle.chart-point-outline") |> LazyHTML.attribute("style"),
+         LazyHTML.attribute(label, "x")}
+      end
+
+      # The mark has a radius of 7 units, and the end of a star is at 1.541 times
+      # the radius.
+      assert {[style], ["22.3"]} = outline.(:alert)
+      assert style =~ "--chart-w: calc(7 * 1.541 + 6);"
+      assert outline.(:dim) == {[], ["11"]}
+    end
+
     test "highlight names points, categories and series, and the marks carry their keys" do
       html = regions(highlight: ["web", "EU", ["api", "US"]]) |> one_slide() |> document()
 

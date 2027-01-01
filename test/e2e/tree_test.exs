@@ -152,6 +152,37 @@ defmodule Expresso.E2E.TreeTest do
     end
   end
 
+  # A tree that an `on` entity moves, and two trees with an effect.
+  defmodule MoveDeck do
+    use Expresso
+
+    name "tree moves"
+
+    slide "set" do
+      tree do
+        title "The plant"
+        on 2, set: [x: "60px", y: "30px", scale: 0.5, rotate: "90deg"]
+        node "Ana"
+      end
+    end
+
+    slide "effects" do
+      tree do
+        title "The plant"
+        at 2
+        effect :fly_up
+        node "Ana"
+      end
+
+      tree do
+        title "The press"
+        at 2
+        effect :grow
+        node "Ben"
+      end
+    end
+  end
+
   # A tree with a node, a branch and a list in focus, one at each step.
   defmodule HighlightDeck do
     use Expresso
@@ -630,6 +661,29 @@ defmodule Expresso.E2E.TreeTest do
       ])
     )
     """)
+  end
+
+  test "a tree takes the keys of `set` and the effects, as each element does",
+       %{page: page, tmp_dir: tmp_dir} do
+    page = open(page, render(MoveDeck, tmp_dir))
+
+    transforms = fn ->
+      js(page, """
+      Array.from(#{@current}.querySelectorAll("figure.tree"), (tree) => getComputedStyle(tree).transform)
+      """)
+    end
+
+    still = "matrix(1, 0, 0, 1, 0, 0)"
+    assert transforms.() == [still]
+
+    page |> press("j") |> wait_for_position("1.2")
+    assert transforms.() == ["matrix(0, 0.5, -0.5, 0, 60, 30)"]
+
+    page |> press("j") |> wait_for_position("2.1")
+    assert transforms.() == ["matrix(1, 0, 0, 1, 0, 48)", "matrix(0.8, 0, 0, 0.8, 0, 0)"]
+
+    page |> press("j") |> wait_for_position("2.2")
+    assert transforms.() == [still, still]
   end
 
   test "reveal :levels shows one level at each step, and dim dims the earlier levels",

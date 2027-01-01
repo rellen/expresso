@@ -1265,6 +1265,24 @@ body[data-view="handout"] .tree-frames {
     scale(var(--chart-w));
 }
 /*
+ * The outline of a mark with the state `alert`. A chart has the colors of the
+ * theme, so `set: [color: ...]` does not change the outline.
+ */
+.chart-point-group {
+  --point-alert: var(--alert, 0);
+}
+.chart-point-outline {
+  r: calc(var(--chart-w) * 1px);
+  fill: none;
+  stroke: var(--text);
+  stroke-width: calc(var(--point-alert) * 3px);
+  transition:
+    --chart-u var(--dur) var(--ease),
+    --chart-v var(--dur) var(--ease),
+    --chart-w var(--dur) var(--ease),
+    stroke-width var(--dur) var(--ease);
+}
+/*
  * A waterfall chart. A column is a square of one unit, and a transform moves
  * it to its place and gives it its size, as a box of a treemap. A total takes
  * `--waterfall-total`, an increase `--waterfall-up` and a decrease
@@ -2625,7 +2643,8 @@ body[data-view="handout"] .chart-frames {
 .embed,
 .shape,
 .chart,
-.chart-series {
+.chart-series,
+.tree {
   transform: translate(
       calc(var(--x) + (1 - var(--shown)) * var(--enter-x)),
       calc(var(--y) + (1 - var(--shown)) * var(--enter-y))

@@ -91,7 +91,8 @@ check reports a tree with text that is too small to read. See
 [The layout check](layout-check.md).
 
 The element also takes the overlay options, such as `at`, `effect` and the `on` entity. See
-[the overlay options](overlay-options.md).
+[the overlay options](overlay-options.md). A tree has the colors of the theme, so the key
+`color` of `set` does not change it.
 
 A slide, a text box, a column and a callout can hold a tree.
 
@@ -248,13 +249,16 @@ icon, its bar and its line fade.
 
 ### States of a node
 
-An `on` entity of a node takes these states:
+An `on` entity of a node takes these options:
 
-| State | Effect |
+| Option | Effect |
 | --- | --- |
-| `:alert` | An outline around the box, and not around its lines. |
-| `:dim` | The box and the line to it dim, as with `dim true`. |
-| `:highlight` | A bar inside the box, at its left edge. |
+| `state: :alert` | An outline around the box, and not around its lines. |
+| `state: :dim` | The box and the line to it dim, as with `dim true`. |
+| `state: :highlight` | A bar inside the box, at its left edge. |
+| `set: [opacity: 0.3]` | The box and the line to it show at that opacity. |
+
+The other keys of `set` do not change a node.
 
 ### `reflow` option
 

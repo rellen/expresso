@@ -37,6 +37,16 @@ defmodule Expresso.Element.Chart.Encoding do
         "L-0.66 0.214L-1.466 -0.476L-0.408 -0.561Z"
   }
 
+  # The distance from the center of each symbol to its farthest point.
+  @reaches %{
+    circle: 1,
+    square: 1.253,
+    triangle: 1.556,
+    diamond: 1.253,
+    cross: 1.298,
+    star: 1.541
+  }
+
   @chart_roles for n <- 1..8, do: :"chart_#{n}"
 
   @doc """
@@ -89,6 +99,15 @@ defmodule Expresso.Element.Chart.Encoding do
   """
   @spec path(atom()) :: String.t()
   def path(symbol), do: Map.fetch!(@paths, symbol)
+
+  @doc """
+  Return the radius of the circle around a symbol of radius 1
+
+      iex> Expresso.Element.Chart.Encoding.reach(:diamond)
+      1.253
+  """
+  @spec reach(atom()) :: number()
+  def reach(symbol), do: Map.fetch!(@reaches, symbol)
 
   @doc """
   Return the categories of a list of values: each string, one time, in the

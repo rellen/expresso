@@ -161,7 +161,10 @@ step specification.
 An `on` entity can be in each element, in an item of a list and in a row of a table. It can
 also be in a part of a diagram or of a formula. In a diagram, `x` and `y` are in the units of
 the SVG file. A part inside a `text` element of the file, such as a `tspan`, can fade, dim and
-change its color. It cannot move or get an outline.
+change its color. It cannot move or get an outline. A
+[node of a tree](tree-element.md#states-of-a-node) and a
+[point of a scatter plot](chart-element.md#steps-of-a-scatter-plot) take only some of these
+options.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-alert-dark.gif">
@@ -230,8 +233,9 @@ place, the width and the color of the bar that a line of code in focus gets.
 - In forced colors, the bar has the color of the text. See
   [Forced colors](accessibility.md#forced-colors).
 - The handout view and paper show the bar at the step of the state.
-- A part of a diagram, a part of a formula and a series of a chart are in an SVG or in
-  MathML. Thus they get no bar. Give such a part the state `alert`, or a color with `set`.
+- A part of a diagram, a part of a formula, and a series and a point of a chart are in an
+  SVG or in MathML. Thus they get no bar. Give such a part the state `alert`. A part of a
+  diagram or of a formula also takes a color with `set`.
 - A line of code and a token of code get the bar from the `highlight` option of the code
   element. See [The code element](code-element.md).
 

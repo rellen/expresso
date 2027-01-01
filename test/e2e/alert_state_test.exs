@@ -2,11 +2,11 @@ defmodule Expresso.E2E.AlertStateTest do
   use Expresso.E2E, async: true
 
   alias Expresso.Builder
+  alias Expresso.Element.Chart.Encoding
   alias Playwright.Page
 
-  # The elements that the state does not change. A spacer draws nothing. The
-  # style sheet has no rule for a tree and for a point of a scatter plot.
-  @unchanged [:spacer, :point, :tree]
+  # The elements that the state does not change. A spacer draws nothing.
+  @unchanged [:spacer]
 
   # One slide for each element, and one more where the style sheet has a
   # different rule: a part of a formula, and a line.
@@ -199,6 +199,65 @@ defmodule Expresso.E2E.AlertStateTest do
       page = open(page, render(boxes(), tmp_dir))
       page |> press("j") |> wait_for_position("1.2")
       assert outlines(page) == List.duplicate({"3px", unquote(color)}, 2)
+    end
+  end
+
+  # A point for each symbol, with the name of its symbol as the label.
+  defp points(kind, options) do
+    points =
+      for {symbol, index} <- Enum.with_index(Encoding.symbols(), 1) do
+        size = if kind == :bubble, do: [size: index], else: []
+        on = [Builder.on(2, state: :alert)]
+        Builder.point(to_string(symbol), [x: index, y: index, symbol: symbol, on: on] ++ size)
+      end
+
+    chart = Builder.chart(kind, [title: "Points", labels: :all, elements: points] ++ options)
+    Builder.slide(to_string(kind), elements: [chart])
+  end
+
+  # The outline of each point: its width, its color and its radius. Then the
+  # distances from its center to the farthest edge of the mark and to the
+  # label, and the color of the label.
+  defp circles(page, slide) do
+    js(page, """
+    [...document.querySelectorAll("#slide-#{slide} .chart-point-group")].map((point) => {
+      const box = (name) => point.querySelector(name).getBoundingClientRect();
+      const outline = box(".chart-point-outline");
+      const [x, y] = [outline.left + outline.width / 2, outline.top + outline.height / 2];
+      const [mark, label] = [box(".chart-point"), box(".chart-point-label")];
+      const { strokeWidth, stroke } = getComputedStyle(point.querySelector(".chart-point-outline"));
+      return {
+        width: strokeWidth,
+        color: stroke,
+        radius: outline.width / 2,
+        mark: Math.max(x - mark.left, mark.right - x, y - mark.top, mark.bottom - y),
+        label: Math.hypot(
+          Math.max(label.left - x, x - label.right, 0),
+          Math.max(label.top - y, y - label.bottom, 0)
+        ),
+        text: getComputedStyle(point.querySelector(".chart-point-label")).fill
+      };
+    })
+    """)
+  end
+
+  test "the outline of a point is around its mark, and its label is outside the outline",
+       %{page: page, tmp_dir: tmp_dir} do
+    deck = Builder.deck([points(:scatter, []), points(:bubble, effect: :grow)], name: "points")
+    page = open(page, render(deck, tmp_dir))
+
+    for slide <- 1..2 do
+      assert page |> circles(slide) |> Enum.map(& &1["width"]) == List.duplicate("0px", 6)
+      page |> press("j") |> wait_for_position("#{slide}.2")
+
+      for circle <- circles(page, slide) do
+        assert circle["width"] == "3px"
+        assert rgb(circle["color"]) == rgb(circle["text"])
+        assert circle["mark"] < circle["radius"]
+        assert circle["radius"] < circle["label"]
+      end
+
+      press(page, "j")
     end
   end
 end
