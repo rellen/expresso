@@ -4,8 +4,8 @@ defmodule Expresso.Element.Chart.Table do
 
   The SVG of a chart has `role="img"` and the title, so a screen reader reads
   its name and not its values. Each chart therefore writes a table with the
-  class `chart-table`. The style sheet hides the table on the screen, but a
-  screen reader reads it.
+  class `chart-table`, in a `div` with the class `chart-hidden`. The style
+  sheet hides the `div` on the screen, but a screen reader reads the table.
 
   Each kind of chart returns its headers and its rows as data, and `render/1`
   writes the table.
@@ -72,29 +72,31 @@ defmodule Expresso.Element.Chart.Table do
           Phoenix.HTML.safe()
   def render(assigns) do
     temple do
-      table class: "chart-table" do
-        caption do
-          @caption
-        end
+      div class: "chart-hidden" do
+        table class: "chart-table" do
+          caption do
+            @caption
+          end
 
-        thead do
-          tr do
-            for header <- @headers do
-              c(&header/1, text: header)
+          thead do
+            tr do
+              for header <- @headers do
+                c(&header/1, text: header)
+              end
             end
           end
-        end
 
-        tbody do
-          for [first | cells] <- @rows do
-            tr do
-              th scope: "row" do
-                first
-              end
+          tbody do
+            for [first | cells] <- @rows do
+              tr do
+                th scope: "row" do
+                  first
+                end
 
-              for cell <- cells do
-                td do
-                  cell
+                for cell <- cells do
+                  td do
+                    cell
+                  end
                 end
               end
             end

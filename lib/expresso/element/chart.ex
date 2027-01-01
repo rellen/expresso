@@ -1136,8 +1136,8 @@ defmodule Expresso.Element.Chart do
   Make the HTML of a chart: a `figure` with the SVG and a table of the values
 
   The SVG has `role="img"` and the title as its name. The table has the class
-  `chart-table`, and the style sheet hides it from the eye and not from a
-  screen reader.
+  `chart-table`, and the style sheet hides the block around it from the eye and
+  not from a screen reader.
   """
   @spec render(map()) :: Phoenix.HTML.safe()
   @impl Expresso.Element
