@@ -56,6 +56,18 @@ defmodule Expresso.Palette.Builtin do
   for file <- @files, do: @external_resource(file)
   @external_resource @directory
 
+  # The slots of the roles whose default slot has a wrong hue in a scheme, such
+  # as a blue for `danger`.
+  @slots %{
+    github: %{danger: :base0F, warning: :base0A, success: :base0C},
+    github_dark: %{danger: :base0F, warning: :base0A, success: :base0C},
+    tokyo_night_dark: %{danger: :base0F},
+    tokyo_night_light: %{danger: :base0F},
+    tokyo_night_storm: %{danger: :base0F}
+  }
+
+  slots = @slots
+
   # The palette of a scheme file. The file is YAML, and this module reads only
   # its `name`, its `variant` and the 16 colors of its `palette`.
   read = fn file ->
@@ -71,7 +83,7 @@ defmodule Expresso.Palette.Builtin do
     if map_size(colors) != 16, do: raise("#{file} does not hold the 16 colors of base16")
 
     key = file |> Path.basename(".yaml") |> String.replace("-", "_") |> String.to_atom()
-    {key, Palette.new(name, String.to_atom(variant), colors)}
+    {key, Palette.new(name, String.to_atom(variant), colors, Map.get(slots, key, %{}))}
   end
 
   limit = @limit

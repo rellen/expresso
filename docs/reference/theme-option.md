@@ -282,8 +282,20 @@ option of the deck comes after them, so a deck can replace a role.
 | `--dim-opacity` | – | The opacity of a dimmed image, SVG file, embed and video |
 | `--dim-graphic-opacity` | – | The value of [the dim_graphic_opacity option](dim-graphic-opacity-option.md). It replaces `--dim-opacity` for a graphic. A deck without the option does not have the property. |
 
-No role uses `base02`, `base06`, `base07` or `base0F`. A variable keeps the color of the
-text, so a slide of code has fewer colors than an editor.
+Some built-in themes take a different slot, because the color of the default slot has the
+wrong hue, such as a blue for `--danger`:
+
+| Themes | `--danger` | `--warning` | `--success` |
+| --- | --- | --- | --- |
+| `:github`, `:github_dark` | `base0F` | `base0A` | `base0C` |
+| `:tokyo_night_dark`, `:tokyo_night_light`, `:tokyo_night_storm` | `base0F` | `base09` | `base0B` |
+
+`:tokyo_night_dark` and `:tokyo_night_storm` have no orange and no yellow, so their
+`--warning` has the color of the text. The `--success` of the three Rosé Pine themes is a
+cyan, because their schemes have no green.
+
+No role uses `base02`, `base06` or `base07`, and only the themes of this table use `base0F`.
+A variable keeps the color of the text, so a slide of code has fewer colors than an editor.
 
 The properties of [the css option](css-option.md), such as `--progress-color` and
 `--goto-color`, replace the color of one part only.

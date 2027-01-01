@@ -5,7 +5,7 @@ defmodule Expresso.Palette do
   A palette has the 16 colors of a base16 scheme, `base00` to `base0F`. The
   scheme gives each color a purpose. `base00` is the background, `base05` is
   the text, `base03` is the comments, and `base08` to `base0F` are the
-  accents. `new/3` makes a palette, and it assigns one of the colors to each
+  accents. `new/4` makes a palette, and it assigns one of the colors to each
   **role** of the theme. A role is a color that the style sheet reads as a
   custom property, such as `--text` or `--code-keyword`. `roles/0` lists them.
 
@@ -78,6 +78,7 @@ defmodule Expresso.Palette do
   # code is on the background of a code block. The two backgrounds have no
   # minimum. The code roles follow the styling guide of base16, with two
   # changes: a variable keeps the color of the text, and no role uses `base0F`.
+  # `new/4` can give a role a different slot.
   @roles [
     background: {:base00, nil},
     text: {:base05, :background},
@@ -116,7 +117,7 @@ defmodule Expresso.Palette do
   def slots, do: @slots
 
   @doc """
-  Return each role, the slot of its color, and the role of its background
+  Return each role, the default slot of its color, and the role of its background
 
   A background has `nil` in place of a background.
   """
@@ -130,10 +131,19 @@ defmodule Expresso.Palette do
   dimmed color: the role blended on its background at the smallest multiple
   of 0.05 that keeps the role at 3:1 and at Lc 30. Each role dims as far as
   its own contrast lets it.
+
+  `slots` gives a role a slot other than its default slot in `roles/0`.
+
+      iex> colors = Expresso.Palette.Builtin.fetch!(:default).colors
+      iex> Expresso.Palette.new("Mine", :light, colors, %{danger: :base0F}).roles.danger
+      "#5c35cc"
   """
-  @spec new(String.t(), :dark | :light, %{slot() => Color.t()}) :: t()
-  def new(name, variant, colors) do
-    roles = Map.new(@roles, fn {role, {slot, _on}} -> {role, Map.fetch!(colors, slot)} end)
+  @spec new(String.t(), :dark | :light, %{slot() => Color.t()}, %{atom() => slot()}) :: t()
+  def new(name, variant, colors, slots \\ %{}) do
+    roles =
+      Map.new(@roles, fn {role, {slot, _on}} ->
+        {role, Map.fetch!(colors, Map.get(slots, role, slot))}
+      end)
 
     %__MODULE__{
       name: name,
