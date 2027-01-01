@@ -99,6 +99,13 @@ style sheet on real slides:
 mix expresso examples/line4/line4.exs /tmp/line4.html
 ```
 
+`examples/tour.exs` introduces Expresso to a new user. Most of its slides show an element
+next to its source:
+
+```sh
+mix expresso examples/tour.exs /tmp/tour.html
+```
+
 With `--watch`, the task renders the deck again after each change, and the page reloads.
 Open `http://127.0.0.1:4100/`:
 
@@ -112,8 +119,8 @@ new behavior. A look at the slides is still necessary after a change to
 a line of code that breaks, an element under the slide number, and small text in a chart,
 a diagram or a tree.
 `test/e2e/layout_check_test.exs` runs it on
-`examples/line4/line4.exs` at 1920 × 1080, and on each example deck of the GIFs at
-1280 × 720. `mix expresso deck.exs --check=a11y` runs the layout check and axe-core on a
+`examples/line4/line4.exs` and `examples/tour.exs` at 1920 × 1080, and on each example deck
+of the GIFs at 1280 × 720. `mix expresso deck.exs --check=a11y` runs the layout check and axe-core on a
 deck with no window, and `test/e2e/check_test.exs` tests it. `test/e2e/export_test.exs`
 tests `--pdf` and `--png` in the same way: it reads the number and the size of the pages
 of each PDF, and the size of each PNG file. The checks do not see an

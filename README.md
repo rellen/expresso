@@ -87,6 +87,14 @@ mix expresso my_deck.exs --card card.png     # the picture of a link preview
 text. [Make your first deck](docs/tutorials/make-your-first-deck.md) takes you through
 each step.
 
+[The tour](https://github.com/rellen/expresso/blob/main/examples/tour.exs) is a deck that
+shows most features of Expresso next to their code. It needs Node. Render it from your
+project:
+
+```sh
+mix expresso deps/expresso/examples/tour.exs tour.html
+```
+
 ## Documents
 
 https://rellen.github.io/expresso/ shows the documents and the API. The documents have

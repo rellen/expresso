@@ -481,16 +481,15 @@ defmodule Expresso.E2E.LayoutCheckTest do
     assert js(page, "document.body.dataset.layout") == nil
   end
 
-  @tag Test.use(viewport: %{width: 1920, height: 1080})
-  test "the talk about Line 4 fits a window of 1920 × 1080", %{
-    page: page,
-    tmp_dir: tmp_dir
-  } do
-    {value, _bindings} = Code.eval_file("examples/line4/line4.exs")
-    result = page |> open(render(value, tmp_dir) <> "?check") |> report()
+  for deck <- ["examples/line4/line4.exs", "examples/tour.exs"] do
+    @tag Test.use(viewport: %{width: 1920, height: 1080})
+    test "#{deck} fits a window of 1920 × 1080", %{page: page, tmp_dir: tmp_dir} do
+      {value, _bindings} = Code.eval_file(unquote(deck))
+      result = page |> open(render(value, tmp_dir) <> "?check") |> report()
 
-    assert result["problems"] == []
-    assert result["layout"] == "ok"
+      assert result["problems"] == []
+      assert result["layout"] == "ok"
+    end
   end
 
   # The example of "Read a report" in docs/how-to/check-the-layout.md has two
