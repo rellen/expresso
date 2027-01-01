@@ -78,7 +78,7 @@ defmodule Expresso.Highlight do
     :makeup_diff
   ]
 
-  @doc """
+  @doc ~S"""
   Make one HTML fragment for each line of the text
 
   The language is a name that a lexer package or `Expresso.Lexers`

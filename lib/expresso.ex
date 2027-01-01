@@ -9,8 +9,8 @@ defmodule Expresso do
 
   `main/2` is the entry point of the command `mix expresso <input> [output]`.
 
-  `docs/architecture.md` gives the render pipeline, the templates and the
-  elements.
+  [Architecture](https://github.com/rellen/expresso/blob/main/docs/architecture.md)
+  gives the render pipeline, the templates and the elements.
   """
   use Spark.Dsl,
     default_extensions: [extensions: Expresso.Extension]

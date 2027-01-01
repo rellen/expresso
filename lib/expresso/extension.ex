@@ -24,7 +24,7 @@ defmodule Expresso.Extension do
   @overlay_schema [
     at: [
       type: {:custom, Expresso.Overlay, :new, []},
-      doc: "The steps that show the element. See docs/overlays.md."
+      doc: "The steps that show the element. See docs/reference/overlay-options.md."
     ],
     effect: [
       type: :atom,
@@ -136,7 +136,8 @@ defmodule Expresso.Extension do
           alt: [type: :string, doc: "The text of the image for a screen reader."],
           width: [
             type: :string,
-            doc: "The width of the image, such as 900px or 60%. See docs/architecture.md."
+            doc:
+              "The width of the image, such as 900px or 60%. See docs/reference/image-element.md."
           ],
           external: [
             type: :boolean,
@@ -794,12 +795,12 @@ defmodule Expresso.Extension do
           reveal: [
             type: :boolean,
             default: false,
-            doc: "Show the items one after the other. See docs/overlays.md."
+            doc: "Show the items one after the other. See docs/reference/overlay-options.md."
           ],
           dim: [
             type: :boolean,
             default: false,
-            doc: "Dim each child when a later child shows. See docs/overlays.md."
+            doc: "Dim each child when a later child shows. See docs/reference/overlay-options.md."
           ]
         ]
   }
@@ -848,12 +849,12 @@ defmodule Expresso.Extension do
           reveal: [
             type: :boolean,
             default: false,
-            doc: "Show the rows one after the other. See docs/overlays.md."
+            doc: "Show the rows one after the other. See docs/reference/overlay-options.md."
           ],
           dim: [
             type: :boolean,
             default: false,
-            doc: "Dim each child when a later child shows. See docs/overlays.md."
+            doc: "Dim each child when a later child shows. See docs/reference/overlay-options.md."
           ]
         ]
   }
@@ -922,7 +923,8 @@ defmodule Expresso.Extension do
           dim: [
             type: :boolean,
             default: false,
-            doc: "Dim each group of lines when a later group shows. See docs/overlays.md."
+            doc:
+              "Dim each group of lines when a later group shows. See docs/reference/overlay-options.md."
           ],
           highlight: [
             type: {:custom, Expresso.Element.Code, :reveal, []},
@@ -1219,7 +1221,8 @@ defmodule Expresso.Extension do
           ],
           width: [
             type: :string,
-            doc: "The width of the diagram, such as 900px or 60%. See docs/architecture.md."
+            doc:
+              "The width of the diagram, such as 900px or 60%. See docs/reference/diagram-element.md."
           ],
           layout: [
             type:
@@ -1682,7 +1685,7 @@ defmodule Expresso.Extension do
       template: [
         type: {:custom, Expresso.Template, :validate, [:slide]},
         doc:
-          "The slide template: a module, or {:builtins, name}. See docs/architecture.md. The default is {:builtins, :default}."
+          "The slide template: a module, or {:builtins, name}. See docs/reference/template-option.md. The default is {:builtins, :default}."
       ],
       notes: [
         type: :string,
@@ -1708,12 +1711,13 @@ defmodule Expresso.Extension do
       auto_reveal: [
         type: :boolean,
         default: false,
-        doc: "Show each element of the slide one after the other. See docs/overlays.md."
+        doc:
+          "Show each element of the slide one after the other. See docs/reference/overlay-options.md."
       ],
       reveal_with_slide: [
         type: :boolean,
         doc:
-          "Show the first child of reveal together with the slide, so the slide has no step 0. The default is the option of the deck. See docs/reveal-first-step.md."
+          "Show the first child of reveal together with the slide, so the slide has no step 0. The default is the option of the deck. See docs/reference/reveal-with-slide-option.md."
       ],
       background: [
         type: {:custom, Expresso.Background, :option, []},
@@ -1925,7 +1929,7 @@ defmodule Expresso.Extension do
         type: :boolean,
         default: false,
         doc:
-          "Show the first child of reveal together with the slide, so a slide has no step 0. A slide can replace it. See docs/reveal-first-step.md."
+          "Show the first child of reveal together with the slide, so a slide has no step 0. A slide can replace it. See docs/reference/reveal-with-slide-option.md."
       ],
       scale: [
         type: {:in, [:limit, :fit]},
@@ -1941,7 +1945,7 @@ defmodule Expresso.Extension do
       template: [
         type: {:custom, Expresso.Template, :validate, [:deck]},
         doc:
-          "The deck template, which gives the header and the footer: a module, or {:builtins, name}. See docs/architecture.md. The default is {:builtins, :default}."
+          "The deck template, which gives the header and the footer: a module, or {:builtins, name}. See docs/reference/template-option.md. The default is {:builtins, :default}."
       ],
       slide_template: [
         type: {:custom, Expresso.Template, :validate, [:slide]},
