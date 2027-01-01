@@ -1142,7 +1142,10 @@ defmodule Expresso.Element.Chart do
   @spec render(map()) :: Phoenix.HTML.safe()
   @impl Expresso.Element
   def render(assigns) do
-    assigns = assigns |> Map.put(:view_box, "0 0 #{@width} #{@height}") |> layout()
+    assigns =
+      assigns
+      |> Map.merge(%{view_box: "0 0 #{@width} #{@height}", ratio: @width / @height})
+      |> layout()
 
     temple do
       figure class: Expresso.Element.classes("chart #{kind_class(@kind)}", assigns[:class]),
@@ -1152,7 +1155,9 @@ defmodule Expresso.Element.Chart do
         end
 
         if length(@frames) > 1 do
-          div class: "chart-frames", aria_hidden: "true" do
+          div class: "chart-frames",
+              style: "--frames: #{length(@frames)}; --frame-ratio: #{@ratio}",
+              aria_hidden: "true" do
             for {frame, layer} <- Enum.with_index(@frames, 1) do
               figure class: "chart-copy" do
                 svg viewBox: @view_box do

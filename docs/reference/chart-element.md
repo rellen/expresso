@@ -252,8 +252,10 @@ of a pie changes its angle. A number fades to its new value, or counts to it wit
 with the `speed` and the `easing` of the chart. See [the overlay options](overlay-options.md).
 
 On paper and in the handout view, a chart with frames shows each frame as a small chart in a
-grid. Each small chart has the label of its frame under it. The present view, the speaker
-view and the overview show the chart that moves.
+grid. Each small chart has the label of its frame under it. The grid stays inside its slide,
+so each small chart becomes smaller with more frames and in a column. With 12 frames in a
+narrow column, the text of the small charts is too small to read. The present view, the
+speaker view and the overview show the chart that moves.
 
 ## Effect `:grow`
 

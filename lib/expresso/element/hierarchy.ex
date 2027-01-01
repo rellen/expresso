@@ -775,6 +775,7 @@ defmodule Expresso.Element.Hierarchy do
       legend: legend(frames_legend(frames), height, width),
       labels: labels,
       copies: Enum.map(frames, &copy(&1, width, height)),
+      ratio: width / height,
       lists: Enum.map(frames, &{"#{tree.title}, #{&1.label}", &1.root, &1.values})
     }
     |> Map.merge(frame_box(tree, width, height, frames_legend(frames) != [], true))
@@ -1060,7 +1061,9 @@ defmodule Expresso.Element.Hierarchy do
         end
 
         if @copies != [] do
-          div class: "tree-frames", aria_hidden: "true" do
+          div class: "tree-frames",
+              style: "--frames: #{length(@copies)}; --frame-ratio: #{@ratio}",
+              aria_hidden: "true" do
             for copy <- @copies do
               figure class: "tree-copy" do
                 svg viewBox: copy.view_box do
