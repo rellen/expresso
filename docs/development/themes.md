@@ -26,7 +26,12 @@ steps:
    ```
 
 5. Run `mix test test/expresso/palette_test.exs test/expresso/examples_test.exs`. They
-   make sure that each built-in theme meets each minimum and has its still.
+   make sure that each built-in theme meets each minimum and has its still. They also
+   make sure that `danger` is a red, `warning` an orange or a yellow, and `success` a green.
+   When a role has a wrong hue, give it a different slot in `@slots` of
+   `Expresso.Palette.Builtin`, and add the slot to "Roles" of
+   `docs/reference/theme-option.md`. When no slot has the correct hue, add the theme to
+   `@exceptions` of the test.
 
 The name of the theme is the name of its file, with underscores, such as
 `:tokyo_night_storm` for `tokyo-night-storm.yaml`.

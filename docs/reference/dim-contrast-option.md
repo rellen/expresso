@@ -60,11 +60,11 @@ At 4.5, each light built-in theme has `--dim-opacity` 1.0:
 | Theme | Roles of text that do not dim at 4.5 |
 | --- | --- |
 | `:default` | `warning`, `success`, `argument`, `code_number`, `code_string` and `code_support` |
-| `:github` | `muted`, `code_comment`, `code_type` and `code_function` |
+| `:github` | `muted`, `warning`, `code_comment`, `code_type` and `code_function` |
 | `:one_light` | 10 of the 18 roles |
 | `:rose_pine_dawn` | 14 of the 18 roles |
 | `:solarized_light` | Each of the 18 roles |
-| `:tokyo_night_light` | `warning` and `argument` |
+| `:tokyo_night_light` | `warning`, `danger` and `argument` |
 
 At 7, 21 of the 27 built-in themes do not dim. At the default of 3, each built-in theme dims.
 

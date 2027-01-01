@@ -92,6 +92,55 @@ defmodule Expresso.PaletteTest do
     end
   end
 
+  # The hue of each role in degrees, as `hsl()` of CSS has it. The warning is
+  # an orange or a yellow.
+  @hues [danger: 340..372, warning: 13..55, success: 60..150]
+
+  # The roles of a theme with no color of the correct hue in its scheme.
+  @exceptions [
+    # The three schemes have no green. Their `success` is a cyan.
+    rose_pine: [:success],
+    rose_pine_dawn: [:success],
+    rose_pine_moon: [:success],
+    # The two dark schemes have no orange and no yellow.
+    tokyo_night_dark: [:warning],
+    tokyo_night_storm: [:warning]
+  ]
+
+  test "danger is a red, warning an orange or a yellow, and success a green in each built-in theme" do
+    wrong =
+      for name <- Builtin.names(),
+          %Palette{roles: roles} = Builtin.fetch!(name),
+          wrong = for({role, hues} <- @hues, not hue?(roles[role], hues), do: role),
+          wrong != [],
+          do: {name, wrong}
+
+    assert wrong == @exceptions
+  end
+
+  # A gray has no hue, so it is in no range.
+  defp hue?("#" <> hex, first..last//1) do
+    [r, g, b] = for <<channel::binary-2 <- hex>>, do: String.to_integer(channel, 16)
+    {low, high} = Enum.min_max([r, g, b])
+
+    hue =
+      cond do
+        low == high -> nil
+        high == r -> 60 * (g - b) / (high - low)
+        high == g -> 60 * (b - r) / (high - low) + 120
+        high == b -> 60 * (r - g) / (high - low) + 240
+      end
+
+    hue != nil and Enum.any?([hue, hue + 360], &(&1 >= first and &1 <= last))
+  end
+
+  test "a theme of a user keeps the default slot of each role" do
+    %Palette{colors: colors} = Builtin.fetch!(:tokyo_night_storm)
+    %Palette{roles: roles} = Palette.of(colors)
+
+    for {role, {slot, _on}} <- Palette.roles(), do: assert(roles[role] == colors[slot], "#{role}")
+  end
+
   test "the built-in themes are the default theme and each file of assets/themes" do
     files =
       for file <- Path.wildcard("assets/themes/*.yaml"),
