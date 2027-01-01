@@ -32,8 +32,8 @@ defmodule Expresso.Palette do
       normal text. The `dim_contrast` option of a deck raises it, such as to
       4.5:1 for criterion 1.4.3. See `with_dim_contrast/2`.
 
-  `docs/architecture.md` gives the formulas, and it tells why the dimming of a
-  theme is small.
+  [Contrast of a theme](https://github.com/rellen/expresso/blob/main/docs/architecture.md#contrast-of-a-theme)
+  gives the formulas, and it tells why the dimming of a theme is small.
 
   The accent also colors the progress bar and the frame of the selected page
   in the overview. For these two parts, 4.5:1 is more than the 3:1 that
@@ -497,6 +497,8 @@ defmodule Expresso.Palette do
     * `colors` with a name or a map, for one theme, or
     * `dark` and `light`, each with a name or a map, for two variants,
     * and `adjust` with `true` or `false`, optional.
+
+  ## Examples
 
       iex> Expresso.Palette.validate(dark: :dracula, light: :default, adjust: true)
       {:ok, [dark: :dracula, light: :default, adjust: true]}

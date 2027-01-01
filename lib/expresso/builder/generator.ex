@@ -10,7 +10,7 @@ defmodule Expresso.Builder.Generator do
   list holds the options of the entity and its children, under the keys of the
   children, such as `elements:`.
 
-  A function builds its struct with `Spark.Dsl.Entity.build/5`, which the
+  A function builds its struct with `build/5` of `Spark.Dsl.Entity`, which the
   macros of the DSL also call. Therefore the function validates the options
   with the schema of the entity, and it runs the transform of the entity. It
   also refuses a value that is not a child of the DSL. A function raises

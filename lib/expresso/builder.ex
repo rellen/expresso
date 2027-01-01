@@ -29,11 +29,10 @@ defmodule Expresso.Builder do
   overlay, a `pause` and an `on` entity make the same steps as in the DSL. A
   script can return the deck, and `mix expresso` renders it.
 
-  The functions are for a deck that a program makes at runtime. A deck of many
-  slides is one example. The compiler compiles a DSL module of 2000 slides in
-  approximately 30 seconds, and these functions make the same deck in
-  approximately 0.1 seconds. `docs/overlays.md` gives the reasons for this
-  design.
+  The functions are for a deck that a program makes at runtime. A deck of very
+  many slides is one example, because these functions do not compile the deck.
+  [Overlay specifications](https://github.com/rellen/expresso/blob/main/docs/overlays.md)
+  gives the reasons for this design.
   """
 
   use Expresso.Builder.Generator, extension: Expresso.Extension
