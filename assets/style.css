@@ -1119,7 +1119,12 @@ html[data-transition="zoom"][data-direction="back"]::view-transition-new(
     1 - var(--chart-dim) * (1 - var(--chart-dim-opacity, 0.3))
   );
 }
-.chart-table {
+/*
+ * The block around the table of the values, which only a screen reader reads.
+ * The rule does not work on the `table`: a table is not narrower than its
+ * content, and Firefox does not clip its caption.
+ */
+.chart-hidden {
   position: absolute;
   width: 1px;
   height: 1px;

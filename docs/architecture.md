@@ -1803,7 +1803,8 @@ to the items of a list. These are the reasons for this design:
 - **The legend is in the series.** Each item of the legend goes into the group of its
   series, so the legend does not name a series before the series shows.
 - **A table for a screen reader.** The SVG has `role="img"` and the title. The table with
-  the class `chart-table` holds each value, and the style sheet hides it from the eye.
+  the class `chart-table` holds each value, and the style sheet hides the block around it
+  from the eye.
 - **The names of the axes come from the file.** The first heading of a CSV file names the
   categories, and the reader dropped it before. The Line 4 talk found the problem: the axis
   of its chart had no name. The heading is now the default of `category_label`, so a chart

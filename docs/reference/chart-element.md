@@ -1145,8 +1145,8 @@ The document writes a `figure` element with the classes `chart` and `chart-bar`,
 `chart-sankey`, `chart-alluvial`, `chart-parallel-sets`, `chart-chord`, `chart-scatter`,
 `chart-bubble` or `chart-waterfall`. It holds an `svg` element with `role="img"` and the
 `title` as its `aria-label`. It also holds a `table` with the class `chart-table` that
-holds each value. The style sheet hides the table from the eye and not from a screen
-reader.
+holds each value. The table is in a `div` with the class `chart-hidden`, which the style
+sheet hides from the eye and not from a screen reader.
 
 The table has a column header for each series and a row header for each category. Its top
 left corner is a `td` cell, because it names nothing. Each series is a `g` element with the
