@@ -39,6 +39,11 @@ defmodule Expresso.Element.Chart.Scatter do
   @radius 7
   @largest [scatter: 24, bubble: 40]
 
+  # The distance from a mark to the middle of its outline, and the width of the
+  # outline, in the units of the SVG. `assets/style.css` has the same width.
+  @outline 6
+  @outline_width 3
+
   # The color of a mark without a color, in a chart without categories of
   # color and in a chart with them.
   @plain "var(--chart-1)"
@@ -640,6 +645,7 @@ defmodule Expresso.Element.Chart.Scatter do
               color_value: point.color,
               keys: if(keyed, do: keys[index]),
               steps: point.steps,
+              alert: Enum.any?(point.on, &(&1.state == :alert)),
               overlay: Expresso.Overlay.Render.attributes(point)
             }
           end)
@@ -955,8 +961,8 @@ defmodule Expresso.Element.Chart.Scatter do
   end
 
   # The places of the labels, from the marks of the first frame and the
-  # largest radius of each mark. A label moves with its mark in a later
-  # frame, and it keeps its place beside it.
+  # largest radius of each mark with its outline. A label moves with its mark
+  # in a later frame, and it keeps its place beside it.
   defp labels(%{labels: :none}, _marks), do: %{}
 
   defp labels(assigns, marks) do
@@ -969,11 +975,17 @@ defmodule Expresso.Element.Chart.Scatter do
         name: point.name,
         x: hd(mark.xs),
         y: hd(mark.ys),
-        r: Enum.max(mark.rs)
+        r: outer(point, Enum.max(mark.rs))
       }
     end
     |> Labels.place(assigns.box)
   end
+
+  # The radius of a mark, or of its outline for the state `alert`.
+  defp outer(%{alert: false}, radius), do: radius
+
+  defp outer(%{symbol: symbol}, radius),
+    do: radius * Encoding.reach(symbol) + @outline + @outline_width / 2
 
   # The radius of a mark from its size. A chart without sizes has marks of
   # one radius.
@@ -1098,6 +1110,10 @@ defmodule Expresso.Element.Chart.Scatter do
         g class: "chart-point-group", rest!: @point.overlay do
           c(&shape/1, point: @point, style: @style)
 
+          if @point.alert do
+            c(&outline/1, point: @point, mark: @mark, grow: @grow)
+          end
+
           if @place do
             c(&label/1, point: @point, mark: @mark, place: @place)
           end
@@ -1120,6 +1136,26 @@ defmodule Expresso.Element.Chart.Scatter do
            d: Encoding.path(@point.symbol),
            style: @style,
            data_keys: @point.keys
+    end
+  end
+
+  # The outline of a mark for the state `alert`: a circle that moves and
+  # changes its size with the mark.
+  defp outline(assigns) do
+    %{point: point, mark: mark, grow: grow} = assigns
+    radius = radius_style(grow, point, mark)
+
+    style =
+      Motion.style([
+        {"--chart-u", Motion.ref("x#{point.index}", mark.xs)},
+        {"--chart-v", Motion.ref("y#{point.index}", mark.ys)},
+        {"--chart-w", "calc(#{radius} * #{Encoding.reach(point.symbol)} + #{@outline})"}
+      ])
+
+    assigns = Map.put(assigns, :style, style)
+
+    temple do
+      circle class: "chart-point-outline chart-mark", style: @style
     end
   end
 

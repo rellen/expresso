@@ -63,7 +63,8 @@ end
 | `morph` | A string | A key of the morph. See [the morph option](morph-option.md). |
 
 The chart also takes the overlay options, such as `at`, `effect` and the `on` entity. See
-[the overlay options](overlay-options.md).
+[the overlay options](overlay-options.md). A chart has the colors of the theme, so the key
+`color` of `set` does not change it.
 
 ## Options of a series
 
@@ -740,6 +741,9 @@ The steps of a scatter plot show groups of points:
   fades in with it.
 - A point and a series take the overlay options, so a point can show at its own step, such
   as `point "api", x: 1200, y: 840, at: 3`. Its label shows with it.
+- An `on` entity of a point takes `state: :alert`, which draws an outline around the mark,
+  `state: :dim` and `set: [opacity: 0.3]`. The state `:highlight` and the other keys of `set`
+  do not change a point.
 - `highlight` puts one group of points in focus at each step, and the other marks, their
   labels and the items of their legends dim. A name of a group is the name of a point or of a
   series, or a category of the color or of the symbol:
@@ -1152,8 +1156,9 @@ origin. Its style moves it to its place and scales it to its radius, with the cu
 properties `--chart-u`, `--chart-v` and `--chart-w`. `--series` gives its color.
 
 A symbol of a legend is a `path` with the class `chart-key`. A label of a point is a `text`
-with the class `chart-point-label`. A trend line is a `line` with the class `chart-trend`. A
-size of a legend is a `circle` with the class `chart-size`.
+with the class `chart-point-label`. A point with the state `alert` has a `circle` with the
+class `chart-point-outline`. A trend line is a `line` with the class `chart-trend`. A size of a
+legend is a `circle` with the class `chart-size`.
 
 A waterfall chart holds its columns in one `g` element with the class `chart-series`. Each
 column is a `rect` of one unit with the class `chart-waterfall-bar`. Its style moves it to
