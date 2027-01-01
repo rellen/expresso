@@ -37,6 +37,7 @@ The option does not change these parts of a slide:
 - A text. Each role of text keeps its dimmed color, such as `--text-dim`.
 - An icon, the icon of a callout and a line of a `shape` element. They draw with the color
   of their role, so they dim as the text does.
+- A box and a line of a tree. An image in a box takes the opacity.
 - A series of a chart. Its marks fade to `--chart-dim-opacity`. See
   [the chart element](chart-element.md).
 

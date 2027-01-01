@@ -245,7 +245,8 @@ end
 
 `dim true` dims each box from the first step of a later box, as the `dim` option of a list
 does. A dimmed box moves its text to the dimmed colors of the theme. Its border, its tint, its
-icon, its bar and its line fade.
+icon, its bar and its line fade. Its image dims as
+[a graphic](dim-graphic-opacity-option.md) does.
 
 ### States of a node
 
