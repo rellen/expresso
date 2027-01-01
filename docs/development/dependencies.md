@@ -160,7 +160,7 @@ The directory keeps the browser of the container in its place.
 ## MDEx
 
 MDEx makes the HTML of the notes of the speaker. It is a NIF in Rust, and it is different
-from each other dependency in two ways:
+from each other dependency in three ways:
 
 - **The library comes from GitHub.** At the first compile, RustlerPrecompiled gets the
   library for the computer from a release of `leandrocp/mdex_native`, and it keeps it in
@@ -170,6 +170,9 @@ from each other dependency in two ways:
   release does not hold it. `Expresso.Notes` calls MDEx only when the module is available.
   `elixirc_options: [no_warn_undefined: [MDEx]]` in `mix.exs` stops the warning of the
   compiler for that call, and `plt_add_apps` gives the package to Dialyzer.
+- **The version is less than 0.16.** MDEx 0.16 needs a second package for its parser, and
+  without it the render of a deck with a note stops. A new project of a user gets the
+  newest version that `mix.exs` permits, and not the version of `mix.lock`.
 
 `docs/speaker-notes.md` gives the design, and its decision 2 tells why this dependency has
 `runtime: false`.
