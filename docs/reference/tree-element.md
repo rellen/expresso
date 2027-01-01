@@ -246,6 +246,16 @@ end
 does. A dimmed box moves its text to the dimmed colors of the theme. Its border, its tint, its
 icon, its bar and its line fade.
 
+### States of a node
+
+An `on` entity of a node takes these states:
+
+| State | Effect |
+| --- | --- |
+| `:alert` | An outline around the box, and not around its lines. |
+| `:dim` | The box and the line to it dim, as with `dim true`. |
+| `:highlight` | A bar inside the box, at its left edge. |
+
 ### `reflow` option
 
 With `reflow false`, the default, the layout keeps a place for each box from the first step.
@@ -611,6 +621,7 @@ The renderer writes a `figure` with the class `tree`. It holds:
     value, it holds a `rect` with the class `tree-bar` and a `rect` with the class
     `tree-bar-fill`, whose `--tree-part` is the part of the root's value. For the state, it
     holds a `rect` with the class `tree-mark`;
+  - with the state `alert`, a `rect` with the class `tree-outline`, which is the outline;
   - a `foreignObject` that holds a `div` with the class `tree-box`, which is the content of
     the box.
 

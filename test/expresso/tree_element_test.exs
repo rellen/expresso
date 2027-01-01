@@ -246,6 +246,21 @@ defmodule Expresso.TreeElementTest do
                ["http://www.w3.org/1999/xhtml"]
     end
 
+    test "a box with the state alert has an outline around it, and not around its lines" do
+      on = [Builder.on(2, state: :alert)]
+
+      root =
+        Builder.node("A", on: on, elements: [Builder.node("B", on: [Builder.on(2, state: :dim)])])
+
+      figure = figure(Builder.tree(title: "T", elements: [root]))
+
+      assert count(figure, "rect.tree-outline") == 1
+
+      # The box of A is at 0, 0, with the size 220 by 96.
+      assert for(name <- ~w(x y width height), do: numbers(figure, "rect.tree-outline", name)) ==
+               [[-6], [-6], [232], [108]]
+    end
+
     test "a line for each node under a node, and the default box of 220 by 96" do
       figure = figure(plant())
 
