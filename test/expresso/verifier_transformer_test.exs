@@ -84,6 +84,15 @@ defmodule Expresso.VerifierTransformerTest do
       end
       """,
       ~s(cannot read the CSS file "missing.css")
+    },
+    card: {
+      """
+      card "card.png"
+      slide "one" do
+        text_area(text: "a")
+      end
+      """,
+      "the card option needs the url option, because og:image holds an absolute address"
     }
   ]
 

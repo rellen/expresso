@@ -2503,7 +2503,7 @@ moves the number away from the footnotes, so the list keeps the space in such a 
 
 ### Transformer and verifiers
 
-The extension imports nothing, and it lists seven transformers and seven verifiers:
+The extension imports nothing, and it lists seven transformers and six verifiers:
 
 - `Expresso.PlacementTransformer` refuses an element in a wrong place. It runs first, and it
   changes nothing. See "Definitions of the elements".
@@ -2521,8 +2521,8 @@ The extension imports nothing, and it lists seven transformers and seven verifie
 - `Expresso.Overlay.Transformer` expands the overlay specifications of each slide at
   compile time. It passes the option `reveal_with_slide` of the deck to
   `Expresso.Overlay.Expand.slide/2`. See "Step 0".
-- `Expresso.VerifierTransformer` runs the four checks that give only errors. It runs last,
-  and it changes nothing. The four checks follow this list.
+- `Expresso.VerifierTransformer` runs the five checks that give only errors. It runs last,
+  and it changes nothing. The five checks follow this list.
 - `Expresso.Overlay.PropertyVerifier` gives a warning for a custom property that neither
   the theme nor the CSS of the deck uses.
 - `Expresso.Overlay.SizeVerifier` gives a warning for a slide of very many steps.
@@ -2532,11 +2532,10 @@ The extension imports nothing, and it lists seven transformers and seven verifie
   "Code".
 - `Expresso.ClassVerifier` gives a warning for a `class` option with a class of the theme.
   See "Parts of an element module".
-- `Expresso.LinkPreviewVerifier` reports a deck with a `card` option and no `url` option.
 - `Expresso.TimeVerifier` gives a warning for planned times that are longer than the
   `duration` of the deck. See "Speaker view".
 
-`Expresso.VerifierTransformer` calls `verify/1` of each of these four checks:
+`Expresso.VerifierTransformer` calls `verify/1` of each of these five checks:
 
 - `Expresso.GotoVerifier` refuses a `goto` option that names no slide. See "Links".
 - `Expresso.Overlay.Verifier` reports a specification that breaks a rule.
@@ -2544,8 +2543,9 @@ The extension imports nothing, and it lists seven transformers and seven verifie
   cannot read, and for an effect without a rule in the theme or in that style sheet.
 - `Expresso.TransitionVerifier` gives an error for a transition without a rule in the theme
   or in the CSS of the deck. See "Transitions".
+- `Expresso.LinkPreviewVerifier` refuses a deck with a `card` option and no `url` option.
 
-The four checks run in a transformer and not as verifiers, for the reason that
+The five checks run in a transformer and not as verifiers, for the reason that
 "Definitions of the elements" gives. Spark reports the error of a verifier as a warning. The
 module then compiles, and `mix expresso` renders the deck as if the check gave no error.
 When more than one check gives an error, the transformer raises one error with each

@@ -1981,7 +1981,6 @@ defmodule Expresso.Extension do
       Expresso.ThemeVerifier,
       Expresso.CodeVerifier,
       Expresso.ClassVerifier,
-      Expresso.LinkPreviewVerifier,
       Expresso.TimeVerifier
     ]
 end
