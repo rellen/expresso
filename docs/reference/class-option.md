@@ -1,7 +1,8 @@
 # `class` option
 
 The `class` option gives CSS class names to a slide or to an element. A rule of
-[the css option](css-option.md) can then select that slide or that element only.
+[the css option](css-option.md) can then select that slide or that element only. For the
+steps, see [Style a slide, an element or the deck](../how-to/style-one-slide.md).
 
 ```elixir
 defmodule MyDeck do
@@ -36,7 +37,7 @@ end
 | Place | The element that gets the classes |
 | --- | --- |
 | A slide | The `section` of the slide in the present view, and the `section` of each page that the slide has in the handout view. |
-| `text_box`, `text_area`, `image`, `list`, `item`, `table`, `row`, `quotation`, `spacer`, `code`, `math`, `diagram`, `embed`, `video`, `audio`, `qr_code`, `chart`, `series`, `node`, `tree`, `stat`, `icon`, `columns`, `column`, `callout`, `toc`, `footnote` and `shape` | The root element of the element, such as the `div` of a code element or the `tr` of a row. |
+| `text_box`, `text_area`, `image`, `list`, `item`, `table`, `row`, `quotation`, `spacer`, `code`, `math`, `diagram`, `embed`, `video`, `audio`, `qr_code`, `chart`, `series`, `point`, `node`, `tree`, `stat`, `icon`, `columns`, `column`, `callout`, `toc`, `footnote` and `shape` | The root element of the element, such as the `div` of a code element or the `tr` of a row. |
 
 A `part` of a diagram, a `frame` of a chart, an `on` entity and `pause` do not take the
 option.

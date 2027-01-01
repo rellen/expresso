@@ -177,17 +177,14 @@ The plate is the area of the graphic and 0.25rem on each side. A dimmed line of 
 
 ### A video in forced colors
 
-Chromium does not show the controls of a video in forced colors. This is a defect of the
-browser, and not of Expresso, and the style sheet of the deck cannot change it. A video
-without controls has no panel, so it avoids the problem:
+In forced colors, Chromium draws the controls of a video on a white panel under the
+picture. With a dark color scheme, the time and the track of the controls are white or
+cyan on that panel, so they do not show. This is a defect of the browser, and not of
+Expresso. A page with no style sheet gives the same panel, and the style sheet of the deck
+cannot change it.
 
-- Remove `controls true` from the video, or give `controls false`. The default is `false`.
-- Play the video with a move to its slide or its step, such as with `j`.
-- Pause the video with `b` or `w`. The next key or click shows the slide again, and the
-  video goes on from the same time.
-
-A video without controls has no sound. See
-[The controls in forced colors](video-element.md#controls-in-forced-colors).
+A video without controls has no panel. To play it with the keys of the deck, see
+[Look at the deck in forced colors](../how-to/make-a-deck-accessible.md#look-at-the-deck-in-forced-colors).
 
 ### Parts of the presenter
 

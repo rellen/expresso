@@ -1,7 +1,15 @@
 # Show flows between nodes in a chart
 
-This guide shows how to draw a sankey chart. A sankey shows how an amount goes from sources
-to targets through other nodes. For each option and each rule of the layout, see
+This guide shows how to draw the four kinds of chart that show flows between nodes:
+
+| To show | Use |
+| --- | --- |
+| How an amount goes from sources to targets through other nodes | [A sankey](#draw-a-sankey-from-flows) |
+| How the same records change from one column to the next | [An alluvial chart](#draw-an-alluvial-chart) |
+| The path of each group of records through all the columns | [A parallel sets chart](#show-each-group-in-a-parallel-sets-chart) |
+| Flows in two directions between the same nodes | [A chord chart](#show-flows-in-two-directions-in-a-chord-chart) |
+
+For each option and each rule of the layout, see
 [the charts of flows](../reference/chart-element.md#charts-of-flows).
 
 ## Draw a sankey from flows
@@ -158,6 +166,52 @@ Examples.ChartSankeyFrames
 
 A node stays in its place in each frame. A frame can leave out a flow, such as the flow from
 solar in 2015. A chart with frames takes no `reveal`.
+
+## Show a loop
+
+Use a loop to show an amount that goes back to an earlier node. An example is the steel that
+a mill makes again from scrap.
+
+1. Write the flows in the usual way.
+2. Put the flows from the start of the process first.
+
+```elixir
+defmodule Examples.ChartSankeyLoop do
+  use Expresso
+
+  slide "steel" do
+    heading "The loop of steel"
+
+    chart :sankey do
+      title "The steel of a region in a year, from the ore to the users and back"
+      value_label "kt"
+
+      flow "Ore", "Mill", 700
+      flow "Mill", "Products", 900
+      flow "Mill", "Scrap", 100
+      flow "Scrap", "Mill", 100
+      flow "Products", "Landfill", 350
+      flow "Products", "Recycling", 550
+      flow "Recycling", "Mill", 200
+      flow "Recycling", "Export", 350
+    end
+  end
+end
+
+Examples.ChartSankeyLoop
+```
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/chart-sankey-loop-dark.png">
+  <img alt="A sankey of steel from the ore to the mill, the products, the landfill and the export, with two back links under the chart from the scrap and from the recycling to the mill" src="https://raw.githubusercontent.com/rellen/expresso/media/chart-sankey-loop.png">
+</picture>
+
+A flow back to an earlier node shows as a back link under the nodes. The order of the data
+sets which flow is a back link, so the flows from the start of the process must come first.
+For the rules, see [loops](../reference/chart-element.md#loops).
+
+A flow from a node to the same node gives an error. To show the same group at two points in
+time, use [an alluvial chart](#draw-an-alluvial-chart).
 
 ## Give the flows in a CSV file
 
@@ -379,49 +433,3 @@ Each node is an arc of a ring, and each flow is a chord between two arcs. With `
 the ring shows first. Then the chords of each source show at their own step. Frames, node
 entities, the `levels` option and a CSV file work as in a sankey. For the rules, see
 [a chord chart](../reference/chart-element.md#a-chord-chart).
-
-## Show a loop
-
-Use a loop to show an amount that goes back to an earlier node. An example is the steel that
-a mill makes again from scrap.
-
-1. Write the flows in the usual way.
-2. Put the flows from the start of the process first.
-
-```elixir
-defmodule Examples.ChartSankeyLoop do
-  use Expresso
-
-  slide "steel" do
-    heading "The loop of steel"
-
-    chart :sankey do
-      title "The steel of a region in a year, from the ore to the users and back"
-      value_label "kt"
-
-      flow "Ore", "Mill", 700
-      flow "Mill", "Products", 900
-      flow "Mill", "Scrap", 100
-      flow "Scrap", "Mill", 100
-      flow "Products", "Landfill", 350
-      flow "Products", "Recycling", 550
-      flow "Recycling", "Mill", 200
-      flow "Recycling", "Export", 350
-    end
-  end
-end
-
-Examples.ChartSankeyLoop
-```
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/chart-sankey-loop-dark.png">
-  <img alt="A sankey of steel from the ore to the mill, the products, the landfill and the export, with two back links under the chart from the scrap and from the recycling to the mill" src="https://raw.githubusercontent.com/rellen/expresso/media/chart-sankey-loop.png">
-</picture>
-
-A flow back to an earlier node shows as a back link under the nodes. The order of the data
-sets which flow is a back link, so the flows from the start of the process must come first.
-For the rules, see [loops](../reference/chart-element.md#loops).
-
-A flow from a node to the same node gives an error. To show the same group at two points in
-time, use [an alluvial chart](#draw-an-alluvial-chart).

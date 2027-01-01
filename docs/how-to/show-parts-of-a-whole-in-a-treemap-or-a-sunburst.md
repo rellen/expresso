@@ -3,6 +3,16 @@
 This guide shows how to draw a treemap, a sunburst and a Voronoi treemap, which show the
 parts of a whole in groups. For each option, see [The chart element](../reference/chart-element.md).
 
+## Choose the kind
+
+- Use a treemap when the parts are many, or when the reader compares the sizes of parts.
+  The reader compares the areas of rectangles better than the angles of arcs.
+- Use a sunburst when the levels are most important, such as the share of each group and of
+  its parts.
+- Use a Voronoi treemap when the chart must fill a shape, such as a circle or a hexagon. Use
+  it also when a treemap shows small parts as thin strips. A cell has no fixed direction.
+- Use [a pie or a bar chart](show-data-in-a-chart.md) when the data has no groups.
+
 ## Draw a treemap of groups and their parts
 
 Write a `chart` element with the kind `:treemap`. Put a slash in a category to name a part
@@ -211,13 +221,3 @@ Examples.ChartVoronoi
 A polygon must be convex, such as a triangle: `shape [{0, 0}, {1, 0}, {0.5, 1}]`. The y axis
 goes down, so this triangle has one corner at the bottom. The compiler refuses a concave
 polygon. A Voronoi treemap takes no frames, so use a treemap for a change over time.
-
-## Choose the kind
-
-- Use a treemap when the parts are many, or when the reader compares the sizes of parts.
-  The reader compares the areas of rectangles better than the angles of arcs.
-- Use a sunburst when the levels are most important, such as the share of each group and of
-  its parts.
-- Use a Voronoi treemap when the chart must fill a shape, such as a circle or a hexagon. Use
-  it also when a treemap shows small parts as thin strips. A cell has no fixed direction.
-- Use a pie or a bar chart when the data has no groups.

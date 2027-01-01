@@ -1,21 +1,71 @@
-# Move a part of a diagram to another part
+# Animate the parts of a diagram
 
-This guide shows how to move a part of an SVG diagram to the place of another part. An
-example is a box that moves from one station of a flow to the next. For each value of the
-option, see [The overlay options](../reference/overlay-options.md).
+This guide shows how to show, move, turn and grow the parts of an SVG diagram at steps. A
+part can also move to the place of another part, such as a box that moves from one station
+of a flow to the next. For each option, see
+[The diagram element](../reference/diagram-element.md) and
+[The overlay options](../reference/overlay-options.md).
 
 ## Give the elements an id
 
 1. Open the SVG file in a text editor or in a drawing program.
-2. Give an `id` to the element that moves, such as `id="widget"`.
-3. Give an `id` to each place that it moves to, such as `id="booth"` and `id="dryer"`.
+2. Give an `id` to each part that you animate, such as `id="widget"`.
+3. To move a part to another part, also give an `id` to each place that it moves to, such
+   as `id="booth"` and `id="dryer"`.
 
 An element with an `id` can be a shape, such as a `rect`, or a group `g` of shapes. A group
 gives the center of its shapes. A group with a label below its shape therefore has its
 center below the center of the shape. To stop the part on the shape, give the `id` to the
 shape.
 
-## Move the part at each step
+## Show, move, turn or grow a part
+
+Write a `part` entity with the `id` of the part in the diagram. An `on` entity in the part
+moves, turns or grows it, and the other parts stay in place. A part turns and grows around
+its own center. The values of `x` and `y` are in the units of the SVG file.
+
+An arrow can stay on the box that it points to. Move the box. Then turn and grow the arrow to
+the new position of the box. The arrow turns and grows around its center. Therefore, also move
+the arrow by half of the distance that the box moves. The start of the arrow then stays in
+place.
+
+A part with an `at` option, such as the box C, shows from that step.
+
+```elixir
+defmodule Examples.OverlayDiagram do
+  use Expresso
+
+  slide "diagram" do
+    heading "Diagram parts"
+
+    diagram "examples/animations/branch.svg" do
+      width "70%"
+
+      part "b" do
+        on [from: 2], set: [y: "-40px"]
+      end
+
+      # The arrow turns and grows around its center. The move keeps its start
+      # at box A, and its tip follows box B.
+      part "arrow-b" do
+        on [from: 2], set: [y: "-20px", rotate: "-19.5deg", scale: 1.061]
+      end
+
+      part "arrow-c", at: [from: 3]
+      part "c", at: [from: 3]
+    end
+  end
+end
+
+Examples.OverlayDiagram
+```
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-diagram-dark.gif">
+  <img alt="Box B moves up, and its arrow turns and grows with it. Box C and its arrow then fade in" src="https://raw.githubusercontent.com/rellen/expresso/media/overlay-diagram.gif">
+</picture>
+
+## Move a part to another part
 
 Write a `part` for the element that moves, and an `on` entity with `move_to` for each step:
 

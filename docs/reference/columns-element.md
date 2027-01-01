@@ -61,8 +61,7 @@ the defaults of the theme: it grows, and its base width is 0%.
 
 ## Children
 
-A column can hold each element that [a text box](text-box-element.md) holds, except a
-`columns` element. A column cannot hold a text box. See
-[The places of the elements](placement.md).
+[Elements and their places](placement.md) gives the elements that a column holds. A column
+cannot hold a `columns` element or a text box.
 
 A slide or a text box can hold a `columns` element.

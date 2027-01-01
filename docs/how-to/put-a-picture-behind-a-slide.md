@@ -1,7 +1,7 @@
-# Put a picture behind a slide
+# Put a picture or a color behind a slide
 
-This guide shows how to give a slide a background: a picture, a color or a gradient behind
-its content. It also shows how to keep the text readable on a picture.
+This guide shows how to put a picture, a color or a gradient behind the content of a slide.
+It also shows how to keep the text readable on a picture.
 
 ## Give a slide a picture
 

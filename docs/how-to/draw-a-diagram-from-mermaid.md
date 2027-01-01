@@ -118,9 +118,11 @@ the same direction gets `:2` after its name, such as `Web->DB:2`.
 
 Each diagram type names its parts in its own way. A node usually keeps its id, and an edge
 gets the name of its two ends and its arrow. A part of a chart, such as a slice of a pie or
-a series of an XY chart, gets its label. [A diagram from
-Mermaid](../reference/diagram-element.md#a-diagram-from-mermaid) has a table for each of the
-32 diagram types.
+a series of an XY chart, gets its label. For the names in a flowchart, a swimlane diagram or
+an agent flow, see
+[A diagram from Mermaid](../reference/diagram-element.md#a-diagram-from-mermaid). For each
+other type, see
+[Names of the parts of a Mermaid diagram](../reference/mermaid-part-names.md).
 
 A part with a name that the diagram does not have stops the render. The message lists each
 name of the diagram, so you can copy the correct name from it:

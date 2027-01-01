@@ -1,7 +1,8 @@
 # `morph` option
 
 The `morph` option moves the elements that two neighbor slides share from their place on one
-slide to their place on the next slide. The rest of the two slides fades.
+slide to their place on the next slide. The rest of the two slides fades. For the steps,
+see [Move elements from one slide to the next](../how-to/move-elements-between-slides.md).
 
 ## Where you write it
 

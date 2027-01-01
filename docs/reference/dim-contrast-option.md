@@ -127,4 +127,5 @@ for a theme that does not dim at the value. See
 
 For the steps, see
 [Keep dimmed text readable](../how-to/make-a-deck-accessible.md#keep-dimmed-text-readable).
-`docs/architecture.md` gives the formulas of the dimming.
+For the formulas of the dimming, see
+[Dimmed colors](https://github.com/rellen/expresso/blob/main/docs/architecture.md#dimmed-colors).

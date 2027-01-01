@@ -389,10 +389,10 @@ values between two different elements. The templates must also read the step ind
 this makes each template more complex.
 
 The values stay open, but the mechanism stays closed. The DSL does not contain a list of
-permitted keys for `set`. The theme owns the custom properties, and
-`Expresso.Overlay.PropertyVerifier` gives a warning for a key that the theme does not use.
-`assets/style.css` is the one theme of this project, and a deck from the DSL cannot
-replace it.
+permitted keys for `set`. The theme and the CSS of the deck own the custom properties, and
+`Expresso.Overlay.PropertyVerifier` gives a warning for a key that neither uses.
+`assets/style.css` is the one theme of this project. The `css` option of a deck adds a style
+sheet after the theme, and it does not remove the theme.
 
 ### Content that changes
 
@@ -594,15 +594,13 @@ reports the warning of a verifier as a compile warning. Therefore
 Spark gives the same result for an error of a verifier, so a different severity gives no
 more leniency. Only a transformer can stop a compile.
 
-A false warning is rare, and it is not a fault. The renderer always writes
-`assets/style.css`, and a deck from the DSL cannot select a template. The text of a text
-area goes into the document as raw HTML, so a deck can write a `style` element in that
-text. `Expresso.Theme` does not read the text of a deck, and a property of such a style
-element then gets a warning. The deck still compiles, and a script that `mix expresso`
-reads is correct. A deck module inside a project that runs
-`mix compile --warnings-as-errors` fails, and that project must move the CSS into the
-theme. A later version that gives a deck its own theme must also give the verifier the
-names of that theme.
+A false warning is rare, and it is not a fault. The verifier reads the names of
+`assets/style.css` and of the `css` option of the deck. A deck can also put a `style`
+element into the document with a template of its own, or with the text of a text area, which
+is raw HTML. The verifier does not read such an element, so a property that only this
+element uses gets a warning. The deck still compiles, and a script that `mix expresso` reads
+is correct. A deck module inside a project that runs `mix compile --warnings-as-errors`
+fails, and that project must move the CSS into the `css` option.
 
 ### Warning of the size of a slide
 

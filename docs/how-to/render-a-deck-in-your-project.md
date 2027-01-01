@@ -1,9 +1,32 @@
 # Render a deck in your project
 
-This guide shows how to keep a deck in your own project and how to give its paths from the
-project. It shows how to render the deck with `mix expresso`, and how to give an AI agent
-the rules of the DSL. For each value of the option, see
+This guide shows how to add Expresso to your own project, and how to give the paths of a deck
+from the project. It shows how to render the deck with `mix expresso`, and how to give an AI
+agent the rules of the DSL. For each value of the option `root`, see
 [The root option](../reference/root-option.md).
+
+## Add Expresso to your project
+
+1. Add Expresso to the dependencies of your project, for the environment `dev` only:
+
+   ```elixir
+   defp deps do
+     [
+       {:expresso, github: "rellen/expresso", only: :dev, runtime: false}
+     ]
+   end
+   ```
+
+2. Get the dependencies:
+
+   ```sh
+   mix deps.get
+   ```
+
+   The first compile gets the library of MDEx, which makes the notes of the speaker,
+   from GitHub.
+
+Your project does not start Expresso, and a release of your project does not hold it.
 
 ## Give each path from your project
 
@@ -33,40 +56,19 @@ The deck then renders from any directory.
 
 ## Render the deck with mix expresso
 
-1. Add Expresso to the dependencies of your project, for the environment `dev` only:
-
-   ```elixir
-   defp deps do
-     [
-       {:expresso, github: "rellen/expresso", only: :dev, runtime: false}
-     ]
-   end
-   ```
-
-2. Get the dependencies:
-
-   ```sh
-   mix deps.get
-   ```
-
-   The first compile gets the library of MDEx, which makes the notes of the speaker,
-   from GitHub.
-
-3. Render the deck from the directory of your project:
+1. Render the deck from the directory of your project:
 
    ```sh
    mix expresso talk/deck.exs talk/deck.html
    ```
 
-4. To render the deck again after each change, add `--watch`:
+2. To render the deck again after each change, add `--watch`:
 
    ```sh
    mix expresso talk/deck.exs --watch
    ```
 
    Then open `http://127.0.0.1:4100/`.
-
-Your project does not start Expresso, and a release of your project does not hold it.
 
 ## Give an AI agent the rules of Expresso
 

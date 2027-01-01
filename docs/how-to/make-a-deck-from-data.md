@@ -14,7 +14,10 @@ You can use one of two methods:
 | A `for` loop in the DSL | A script makes the deck before the talk. The compiler gives the file and the line of an error. |
 | The functions of `Expresso.Builder` | A program makes the deck at runtime, or the deck has very many slides. |
 
-The two methods take the same options, and they make the same deck.
+The two methods take the same options, and they make the same deck. A module of the DSL
+compiles more slowly as the number of slides increases. The functions of `Expresso.Builder`
+do not compile the deck. A deck of 2000 slides renders in approximately 5 s from the DSL,
+and in approximately 3 s from `Expresso.Builder`.
 
 ## Use a `for` loop in the DSL
 
@@ -86,22 +89,6 @@ deck(slides, name: "a talk from data")
 `deck/2` runs the checks of the DSL. It raises an exception for an error, and it writes
 each warning to the standard error. The message of an error gives the path of the slide,
 but not the file or the line.
-
-## Choose a method for a deck of many slides
-
-A module of the DSL compiles more slowly as the number of slides increases. The functions
-of `Expresso.Builder` do not compile the deck. These times come from a deck with one text
-box on each slide:
-
-| Slides | `for` loop in the DSL | `Expresso.Builder` |
-| --- | --- | --- |
-| 50 | 0.4 s | less than 0.1 s |
-| 500 | 1.6 s | less than 0.1 s |
-| 1000 | 5.9 s | less than 0.1 s |
-| 2000 | 33 s | 0.1 s |
-
-For a deck of less than approximately 250 slides, the two methods take less than one
-second. For a larger deck, use `Expresso.Builder`.
 
 ## Read the data from a file
 

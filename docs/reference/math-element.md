@@ -2,7 +2,9 @@
 
 The `math` element shows a formula in MathML. The browser draws the formula with no script
 and no font file. The `tex` option takes the formula in LaTeX, and the render makes the
-MathML.
+MathML. For the tasks, see
+[Explain a formula step by step](../how-to/explain-a-formula-step-by-step.md) and
+[Show the steps of a proof](../how-to/show-the-steps-of-a-proof.md).
 
 ```elixir
 slide "the formula" do
@@ -31,11 +33,16 @@ end
 | --- | --- | --- |
 | The first argument | MathML, from `<math>` to `</math>` | The formula. Give this argument or `tex`. |
 | `tex` | LaTeX, such as `~S"x^2 + 1"` | The formula. The render makes its MathML with Temml. See [A formula in LaTeX](#a-formula-in-latex). |
+| `reveal` | `true` or `false` | With `true`, each line of a derivation shows at its own step. The default is `false`. See [`line` entity](#line-entity). |
 | `class` | CSS class names | See [the class option](class-option.md). |
 | `morph` | A string | A key of the morph. See [the morph option](morph-option.md). |
 
 The element also takes the overlay options, such as `at`, `effect` and the `on` entity. See
 [the overlay options](overlay-options.md).
+
+The block of the element can hold `part` entities and the entities of a derivation. See
+[`part`](#steps-of-a-part), [`line`](#line-entity),
+[`rewrite`](#write-the-next-line-by-a-rewrite) and [`reduce`](#reduce-a-λ-term).
 
 ## MathML
 
@@ -196,7 +203,7 @@ the size of the window changes and when a font loads.
 - A browser with no script shows the part at its own place at each step.
 
 The render writes the move as `--x: var(--to-x-arg)` and `--y: var(--to-y-arg)`, and the
-script sets these two custom properties on the part. `assets/src/move.ts` gives the rules.
+script sets these two custom properties on the part.
 
 ## Copy a part to other places
 
@@ -308,6 +315,7 @@ end
 | `tex` | LaTeX | The term of the line. |
 | `why` | Plain text | The reason of the line. A character such as `&`, `%` or `{` shows as it is. |
 | `name` | A name | The name of the line's part. The default is `line1`, `line2` and so on. |
+| `steps` | `1` or `2` | The number of steps that the line takes. The default is `1`. See [Link a line to an earlier line](#link-a-line-to-an-earlier-line). |
 
 - Each line is a part with its name, so a `part` entity can give it steps, such as
   `part "line2" do on 3, state: :alert end`. Its options add to the line.
@@ -363,7 +371,8 @@ end
   the first line. The render gives an error for a name that no earlier line has. It also
   gives an error for more links to a set than occurrences of the set in the earlier line.
 
-`docs/line-links.md` gives the design.
+For the design, see
+[Links between the lines of a derivation](https://github.com/rellen/expresso/blob/main/docs/line-links.md).
 
 ### Write the next line by a rewrite
 
@@ -488,7 +497,8 @@ The rewrite makes the line `y = k\,x + k\,h`, and you give the old line no names
 - The render gives an error for a rule that matches nothing. It also gives an error for a
   variable of the right side that the left side does not have.
 
-`docs/line-rewrites.md` gives the design.
+For the design, see
+[Next line by a rewrite](https://github.com/rellen/expresso/blob/main/docs/line-rewrites.md).
 
 ### Reduce a λ-term
 
@@ -516,7 +526,7 @@ The reduction makes the line `g\,(g\,x)`, with the relation `\to_\beta` and the 
 | 1 | `:redex` | The λ with its variable gets the color `--binder`, and the argument gets the color `--argument`. |
 | 2 | `:bound` | Each bound variable gets the color `--binder`. |
 | 3 | `:body` | Each run in the rest of the body moves down from the old line to its place. |
-| 4 | `:argument` | A copy of the argument moves into the place of each bound variable, and the new line shows. |
+| 4 | `:argument` | A copy of the argument moves into the place of each bound variable. The new line shows, with its relation and its reason. |
 
 | Option | Effect |
 | --- | --- |
@@ -553,7 +563,8 @@ The reduction makes the line `g\,(g\,x)`, with the relation `\to_\beta` and the 
   empty group after it, `\part{g}{\part{arg-2}{g}{}}`. Temml then keeps the two names on
   two elements.
 
-`docs/beta-reductions.md` gives the design.
+For the design, see
+[Each step of a β-reduction](https://github.com/rellen/expresso/blob/main/docs/beta-reductions.md).
 
 ## Math font
 
@@ -588,10 +599,3 @@ end
   for text, and some symbols do not align.
 - The style sheet of Temml for each font comes with the font, so its rules for stretched
   accents and arrows fit the font.
-
-## Show the steps of a proof
-
-[Explain a formula step by step](../how-to/explain-a-formula-step-by-step.md) shows the parts
-and the lines with example decks. To move a copy of each symbol in a formula in a long proof,
-see [Show the steps of a proof](../how-to/show-the-steps-of-a-proof.md). That page draws the
-formula as a diagram.

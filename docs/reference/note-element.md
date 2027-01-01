@@ -28,7 +28,12 @@ end
 ```
 
 `Expresso.Builder` takes the same options, such as `note("Ask the room.", at: 2)`, in the
-`elements` list of the slide. For the design, see [The notes of the speaker](https://github.com/rellen/expresso/blob/main/docs/speaker-notes.md).
+`elements` list of the slide.
+
+For the steps, see
+[Write notes for the speaker](../how-to/write-notes-for-the-speaker.md).
+For the design, see
+[The notes of the speaker](https://github.com/rellen/expresso/blob/main/docs/speaker-notes.md).
 
 ## Options
 
@@ -40,7 +45,7 @@ end
 These rules apply:
 
 - Write a note at the level of the slide. The compiler refuses a note inside an element.
-  See [The places of the elements](placement.md).
+  See [Elements and their places](placement.md).
 - A note shows nothing on the slide.
 - The `at` option takes no `:next`, because a note takes no step from the counter of the
   slide. The `auto_reveal` option of a slide gives a note no step.

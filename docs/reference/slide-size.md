@@ -114,5 +114,7 @@ the export with one page for each slide has 48 pixels. With `scale :fit`, such a
 the font size of a window with the size of the page. See
 [The export options](export-options.md).
 
-`docs/small-windows.md` in the repository gives the design. To find a slide that does not
-fit a small window, see [Check the layout](../how-to/check-the-layout.md).
+For the design, see
+[A slide in a small window](https://github.com/rellen/expresso/blob/main/docs/small-windows.md).
+To find a slide that does not fit a small window, see
+[Check the layout](../how-to/check-the-layout.md).

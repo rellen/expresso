@@ -15,6 +15,8 @@ end
 `Expresso.Builder` takes the same options, such as
 `stat(4.2, prefix: "$", suffix: "M", label: "revenue")`.
 
+For the steps, see [Show a key number](../how-to/show-a-key-number.md).
+
 ## Options
 
 | Option | Value | Effect |

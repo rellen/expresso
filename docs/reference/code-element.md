@@ -1,7 +1,9 @@
 # `code` element
 
 The `code` element shows source code with the colors of its language. The source is the
-`text` option, or the file of the `src` option.
+`text` option, or the file of the `src` option. For the steps, see
+[Show code on a slide](../how-to/show-code.md) and
+[Explain code step by step](../how-to/explain-code-step-by-step.md).
 
 ```elixir
 slide "the server" do
@@ -100,7 +102,8 @@ A text can hold a line break, such as `"\n  end"`, which is the first line of th
 that starts with `  end`. The lines keep their numbers in the file, so the first line of
 the excerpt can be line 40. A `reveal` or a `highlight` uses those numbers.
 
-For the steps, see [Show code on a slide](../how-to/show-code.md).
+For the steps, see
+[Find the lines by their text](../how-to/show-code.md#find-the-lines-by-their-text).
 
 ### End of a block
 
@@ -272,4 +275,4 @@ in the present view and in the speaker view, and the two windows show the same r
 - The handout view and paper keep the dimming of each step.
 
 For the steps, see
-[Show each line during a question](../how-to/show-code.md#show-each-line-during-a-question).
+[Show dimmed code and charts during a question](../how-to/present-a-deck.md#show-dimmed-code-and-charts-during-a-question).

@@ -27,6 +27,9 @@ end
 `Expresso.Builder` takes the same options, such as
 `list(reveal: true, elements: [item("One"), item("Two")])`.
 
+For the steps, see
+[Show a list one item at a time](../how-to/animate-elements.md#show-a-list-one-item-at-a-time).
+
 ## Options of the list
 
 | Option | Value | Effect |

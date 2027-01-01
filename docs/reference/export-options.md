@@ -21,6 +21,9 @@ the design, see [The export](https://github.com/rellen/expresso/blob/main/docs/e
 | `<input>` | The deck file, or `-` for the standard input. The export needs it. |
 | `[output]` | The file for the HTML. Without it, the export writes no HTML. `-` is an error, because the export writes a line for each file to the standard output. |
 
+For the other options of the command, such as `--watch` and `--port`, see
+[mix expresso](https://rellen.github.io/expresso/Mix.Tasks.Expresso.html).
+
 ## Options of the PDF
 
 | Option | Value | Effect |

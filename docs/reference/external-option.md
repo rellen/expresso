@@ -60,14 +60,20 @@ The render writes a copy of each file into a directory next to the output file:
 
 - The name of a copy holds the name of the file and eight digits from the SHA-256 of its
   content. A changed file gets a new name, so a web host can keep a copy in its cache for
-  a long time.
+  a long time. A change to the text of the deck then does not send the file again.
 - Two elements with the same file share one copy.
 - Send the directory with the document. A document with no copy shows the `alt` text of
   an image and the poster of a video.
 - The render does not remove an old copy from the directory.
 
-The watch mode, `--check`, `--pdf` and `--png` work with such a deck. See
-[A file next to the document](video-element.md#a-file-next-to-the-document).
+Each tool writes the copies next to its document:
+
+| Tool | Where the copies go |
+| --- | --- |
+| `mix expresso talk.exs talk.html` | `talk_files/`, next to `talk.html`. |
+| `--watch` | The watch server sends them, and a video can go to a time. With an output file, they also go next to that file. With no output file, the address starts with the name of the input file, such as `talk_files/` for `talk.exs`. |
+| `--check` | Next to the private document of a browser level, and next to the output file when the command has one. |
+| `--pdf` and `--png` | Next to the private documents of the export, and next to the output file when the command has one. |
 
 ## Error
 

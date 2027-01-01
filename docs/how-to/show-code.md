@@ -1,8 +1,9 @@
 # Show code on a slide
 
 This guide shows how to put source code on a slide, from the deck or from a file of your
-project. The slide can show the numbers of the lines, and it can show groups of lines one after
-the other. For each option, see [The code element](../reference/code-element.md).
+project. To take the audience through the code, one group of lines at each step, see
+[Explain code step by step](explain-code-step-by-step.md). For each option, see
+[The code element](../reference/code-element.md).
 
 ## Show a short example
 
@@ -69,12 +70,12 @@ keep the same lines, find them by their text.
 
 To end the excerpt at another line, give a text of that line in `to`, such as
 `to: "{:reply"`. The excerpt then ends at the first copy of the text after the first line.
-The groups of `reveal` and `highlight` take `to: :block` too.
 
 The compiler gives an error when a text is not in the file, and when the `from` text is in
 it more than one time. Give a longer text, such as `"def handle_call(:next"`, that is in the
 file one time only. A change above the excerpt then does not move it. The example in
-[Show the whole code first](#show-the-whole-code-first) uses this option.
+[Show the whole code first](explain-code-step-by-step.md#show-the-whole-code-first) uses
+this option.
 
 ## Show code from the project of the deck
 
@@ -113,165 +114,6 @@ code "elixir" do
 end
 ```
 
-## Show the lines in groups
-
-Write `reveal` with a range for each group. Each group shows at its own step. With `src`,
-give the numbers of the file. Add `dim true` to dim each group when the next group shows:
-
-```elixir
-code "elixir" do
-  src "lib/my_app/server.ex"
-  lines 40..58
-  line_numbers true
-  reveal [40..44, 45..52, 53..58]
-  dim true
-end
-```
-
-For the steps of a slide, see [Animate elements in a slide](animate-elements.md).
-
-## Point at lines one group at a time
-
-Write `highlight` with a range for each group. Each line shows at each step. At the step
-of a group, its lines show in full color with a bar at the left, and the other lines dim:
-
-```elixir
-code "elixir" do
-  src "lib/my_app/server.ex"
-  lines 40..58
-  line_numbers true
-  highlight [40..44, 45..52, 53..58]
-end
-```
-
-Use `reveal` to show new lines at each step. Use `highlight` to put in focus the lines that the
-audience already sees. A code element takes one of the two options.
-
-## Keep the groups on their lines
-
-A number of `reveal` or `highlight` is the number of a line in the file. A change above the
-excerpt moves the lines, and each group then shows other lines with no error. Give each
-group by its text, in the form of `lines`. The group starts at the line of `from` and ends at
-the line of `to`, inside the excerpt. A group with only `from` is one line:
-
-```elixir
-defmodule Examples.CodeTextGroups do
-  use Expresso
-
-  root __DIR__
-
-  slide "the counter" do
-    heading "The counter"
-
-    code "elixir" do
-      src "counter.ex"
-      lines from: "def handle_call(", to: :block
-      line_numbers true
-      highlight [[from: "def handle_call("], [from: "next = ", to: "{:reply"]]
-    end
-  end
-end
-
-Examples.CodeTextGroups
-```
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/code-text-groups-dark.gif">
-  <img alt="The first line of the function is in focus, then the two lines that count and reply" src="https://raw.githubusercontent.com/rellen/expresso/media/code-text-groups.gif">
-</picture>
-
-Each text must be in the excerpt one time, or the compiler gives an error. One option can
-hold groups by their text and groups by their numbers, such as `[1, [from: "next = "]]`.
-
-To keep the numbers, but count them from the excerpt, give `relative true`. Then `1` is the
-first line of the excerpt, whatever its number in the file:
-
-```elixir
-code "elixir" do
-  src "lib/my_app/server.ex"
-  lines from: "def handle_call(", to: :block
-  relative true
-  highlight [1, 2..3]
-end
-```
-
-A line added inside the excerpt still moves the numbers. Texts move with the code.
-
-## Show the whole code first
-
-The first group of `highlight` is in focus at the first step of the code. To show the
-whole code in full color first, write `whole_first true`. The code then takes one step
-with no group in focus, as a `pause()` in front of it does.
-
-This deck shows the function `handle_call/3` of the file
-`examples/animations/counter.ex`. It finds the lines by their text, and it puts line 13,
-then line 14, in focus:
-
-```elixir
-defmodule Examples.CodeWholeFirst do
-  use Expresso
-
-  slide "the counter" do
-    heading "The counter"
-
-    code "elixir" do
-      src "examples/animations/counter.ex"
-      lines from: "def handle_call(", to: :block
-      line_numbers true
-      highlight [13, 14]
-      whole_first true
-    end
-  end
-end
-
-Examples.CodeWholeFirst
-```
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/code-whole-first-dark.gif">
-  <img alt="The whole function shows at step 1, then line 13 and line 14 are in focus" src="https://raw.githubusercontent.com/rellen/expresso/media/code-whole-first.gif">
-</picture>
-
-## Show each line during a question
-
-A question from the audience can be about a line that dims. Press `d` in the present view
-or in the speaker view. Each line of code then shows in full color, and the step does not
-change:
-
-1. Press `d`. The dimmed lines of code show in full color.
-2. Answer the question.
-3. Press `j` to continue. The next step dims the lines again, so you do not press `d` again.
-
-`d` changes code only, so a list with `dim true` stays dimmed. The bar of `highlight` stays
-on the group in focus, and the handout view keeps the dimming of each step.
-
-In this deck, line 14 dims at the first step. In the recording, the presenter presses `d`,
-then `j`:
-
-```elixir
-defmodule Examples.CodeUndim do
-  use Expresso
-
-  slide "the counter" do
-    heading "The counter"
-
-    code "elixir" do
-      src "examples/animations/counter.ex"
-      lines from: "def handle_call(", to: :block
-      line_numbers true
-      highlight [13, 14]
-    end
-  end
-end
-
-Examples.CodeUndim
-```
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/code-undim-dark.gif">
-  <img alt="The dimmed lines show in full color after d, and the next step dims them again" src="https://raw.githubusercontent.com/rellen/expresso/media/code-undim.gif">
-</picture>
-
 ## Show a configuration file
 
 Give the name of the file's language, such as `"toml"`, `"yaml"` or `"nix"`. Expresso has
@@ -281,8 +123,9 @@ lexers for many such languages, and for the languages of programs. For each name
 A document in Org, reStructuredText, LaTeX or Typst works in the same way. Its lexer colors
 the headings, the markup, the commands and the comments.
 
-This deck shows a TOML file, and it puts the table of the server, then the table of the
-database, in focus:
+This deck shows a TOML file. Its
+[`highlight` option](explain-code-step-by-step.md#point-at-lines-one-group-at-a-time) puts
+the table of the server, then the table of the database, in focus:
 
 ```elixir
 defmodule Examples.CodeConfig do

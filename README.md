@@ -7,26 +7,32 @@ a small script. Open the document in a browser, and present from there.
 
 ## Status
 
-Expresso is at an early stage. It has 27 built-in themes and these elements: `text_box`,
-`text_area`, `image`, `list`, `table`, `quotation`, `spacer`, `code`, `columns`, `math`,
-`diagram`, `embed`, `video`, `audio`, `qr_code`, `footnote`, `shape`, `chart`, `tree`,
-`callout`, `toc`, `stat` and `icon`.
+Expresso is at an early stage. It has 27 built-in themes.
+[Elements and their places](docs/reference/placement.md) lists the elements of a slide.
 
 Overlays are the steps inside one slide. A slide takes steps, and an element shows at a set
-of steps. The document also holds a handout view for a printer. `docs/overlays.md` gives
-the design.
+of steps. [How the steps of a slide work](docs/explanation/how-steps-work.md) gives the
+model. The document also holds a handout view for a printer.
 
 ## Install
 
-Expresso needs Erlang/OTP 29, Elixir 1.20 and Node 24. The file `.tool-versions` gives the
-exact versions. The Nix shell of the repository has each tool:
+Expresso needs Elixir 1.20 and Erlang/OTP 29. A formula in LaTeX and a diagram from Mermaid
+also need Node.
 
-```sh
-nix develop      # or: direnv allow, after you copy .envrc.example to .envrc
-mix deps.get
-```
+1. Add Expresso to the dependencies in the `mix.exs` of your project:
 
-Without Nix, `docs/development/toolchain.md` tells how to get the same versions.
+   ```elixir
+   {:expresso, github: "rellen/expresso", only: :dev, runtime: false}
+   ```
+
+2. Get the dependencies:
+
+   ```sh
+   mix deps.get
+   ```
+
+[Render a deck in your project](docs/how-to/render-a-deck-in-your-project.md) tells how to
+give the paths of a deck from the project.
 
 ## Quick start
 
@@ -88,24 +94,27 @@ four types:
 
 - **Tutorial**: [Make your first deck](docs/tutorials/make-your-first-deck.md) teaches the
   basics in one session.
-- **How-to guides** in `docs/how-to/` give the steps of one task, such as
-  [Present a deck](docs/how-to/present-a-deck.md),
+- **How-to guides** give the steps of one task, such as
+  [Show code on a slide](docs/how-to/show-code.md),
   [Animate elements in a slide](docs/how-to/animate-elements.md) and
-  [Show data in a chart](docs/how-to/show-data-in-a-chart.md).
-- **Reference** pages in `docs/reference/` describe each element and each option, with
-  [the deck options](docs/reference/deck-options.md) and
+  [Present a deck](docs/how-to/present-a-deck.md).
+- **Reference** pages describe each element and each option:
+  [the deck options](docs/reference/deck-options.md),
+  [the slide options](docs/reference/slide-options.md),
+  [the elements](docs/reference/placement.md),
+  [the overlay options](docs/reference/overlay-options.md) and
   [the presenter](docs/reference/presenter.md), which gives each key.
-- **Explanation**: [`docs/architecture.md`](docs/architecture.md) tells how the code
-  makes a document, and [`docs/overlays.md`](docs/overlays.md) gives the design of the
-  steps inside a slide.
+- **Explanation**: [How the steps of a slide work](docs/explanation/how-steps-work.md) gives
+  the model of the steps and its reasons.
+
+To write a deck with an AI agent, first
+[give the agent the rules of Expresso](docs/how-to/render-a-deck-in-your-project.md#give-an-ai-agent-the-rules-of-expresso).
 
 ## Develop
 
-`mix check` runs each check: the compiler, the formatter, Credo, Dialyzer, Sobelow, the
-tests, the browser tests and the dependency test. `CONTRIBUTING.md` tells how to send a
-change. `docs/development.md` tells how to get the toolchain and run each check.
-`docs/development/git.md` gives the conventions for a branch and a commit message, and
-`docs/development/prose-style.md` gives the rules for English text.
+To change the code of Expresso, read
+[Contributing](https://github.com/rellen/expresso/blob/main/CONTRIBUTING.md) and
+[Development](https://github.com/rellen/expresso/blob/main/docs/development.md).
 
 ## License
 

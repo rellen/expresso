@@ -15,6 +15,9 @@ end
 `Expresso.Builder` takes the same options, such as
 `qr_code("https://rellen.github.io/expresso/", label: "rellen.github.io/expresso")`.
 
+For the steps, see
+[Share the slides with a QR code](../how-to/share-the-slides-with-a-qr-code.md).
+
 ## Options
 
 | Option | Value | Effect |

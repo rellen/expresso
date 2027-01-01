@@ -26,6 +26,9 @@ of the presenter finds these parts at each step. For each value of the check, se
 
 The console of the browser gets the same lines as the report.
 
+For a projector with the proportions 4:3, see
+[Check the screen of the room](check-a-deck.md#check-the-screen-of-the-room).
+
 ## Read a report
 
 This deck has two problems. The code of slide 1 has a line that is too long, and the box of

@@ -56,7 +56,8 @@ background. Thus each role dims as far as its own contrast lets it.
 
 The column "Text dim" gives the opacity that dims the text, and the column "Comment dim"
 gives the opacity that dims the comments. A lower value gives a stronger dimming.
-"Contrast of a theme" in `docs/architecture.md` gives the formulas.
+For the formulas, see
+[Contrast of a theme](https://github.com/rellen/expresso/blob/main/docs/architecture.md#contrast-of-a-theme).
 
 | Name | Theme | Variant | Change | Text dim | Comment dim |
 | --- | --- | --- | --- | --- | --- |
@@ -95,9 +96,7 @@ APCA minimum then makes the color lighter.
 ### Gallery
 
 Each picture shows the deck `examples/themes/showcase.exs` at its second step, with code,
-a dimmed item, the progress bar and the slide number. `mix expresso.gifs` records one
-still for each built-in theme. [Record the GIFs and the stills](https://github.com/rellen/expresso/blob/main/docs/development/gifs.md)
-tells how.
+a dimmed item, the progress bar and the slide number.
 
 | Name | Still |
 | --- | --- |

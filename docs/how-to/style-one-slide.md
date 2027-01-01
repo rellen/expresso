@@ -1,8 +1,8 @@
-# Style one slide or one element
+# Style a slide, an element or the deck
 
-This guide shows how to change the style of one slide or of one element, and keep the
-style of the other slides. For each value of the option, see
-[The class option](../reference/class-option.md).
+This guide shows how to change the style of one slide, of one element or of the whole deck.
+For each value and each rule, see [The class option](../reference/class-option.md) and
+[The css option](../reference/css-option.md).
 
 ## Make the code of one slide smaller
 

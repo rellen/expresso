@@ -17,6 +17,8 @@ end
 `Expresso.Builder` takes the same options, such as
 `shape(:arrow, from: ["80%", "20%"], to: ["70%", "45%"])`.
 
+For the steps, see [Point at a part of a slide](../how-to/point-at-a-part-of-a-slide.md).
+
 ## Options
 
 | Option | Kinds | Value | Effect |
@@ -63,7 +65,7 @@ the top left corner of the slide, and `["100%", "100%"]` is the bottom right cor
 place does not depend on the other elements of the slide.
 
 Write a shape at the level of the slide. The compiler refuses a shape inside an element,
-such as a text box. See [The places of the elements](placement.md).
+such as a text box. See [Elements and their places](placement.md).
 
 A shape shows nothing in the place where you write it. The renderer puts the shapes of a
 slide into one layer over the whole slide, in the order of the deck. A shape thus covers

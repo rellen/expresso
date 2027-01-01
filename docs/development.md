@@ -30,10 +30,9 @@ mix check
 `mix docs` makes the site of the documents in `doc/`, and https://rellen.github.io/expresso/
 shows the site of the last push to `main`. `mix.exs` gives ExDoc the list of the documents
 and their groups. The site holds the documents for a user: the README, the tutorial, the
-how-to guides, the reference pages and the two explanations below. The documents for a
-contributor, such as this index and `docs/development/`, stay in the repository, and
-GitHub shows them. A link from a page of the site to one of them uses its address on
-GitHub.
+how-to guides, the reference pages and one explanation. The documents for a contributor,
+such as this index and `docs/development/`, stay in the repository, and GitHub shows them.
+A link from a page of the site to one of them uses its address on GitHub.
 
 The groups of the site come from [Diataxis](https://diataxis.fr), a framework for
 documentation:
@@ -41,12 +40,21 @@ documentation:
 - A tutorial teaches the basics.
 - A how-to guide gives the steps of one task.
 - A reference page describes each option.
-- An explanation gives the design and its reasons.
+- An explanation tells a user how the parts connect, and why.
+
+## Design records
+
+These documents are for a contributor, and the site does not show them:
 
 - `docs/architecture.md` — how the code makes an HTML document from a deck.
 - `docs/overlays.md` — the design for overlays, and its decisions.
 - `docs/typescript.md` — the plan for the presenter script in TypeScript, and its result.
 - `docs/dim-state.md` — the design for a dim state with a color for each role.
+- `docs/document-tags.md` — the design for the `meta` elements of a document, and its result.
+- `docs/small-windows.md` — the design for a slide in a small or a large window, and its
+  result.
+- `docs/accessibility-preferences.md` — an investigation of a deck in forced colors and with
+  more contrast, and its result.
 - `docs/hidden-slides.md` — the design for a slide that the talk skips, and its result.
 - `docs/inline-steps.md` — the design for the steps of a part of a text, and its result.
 - `docs/slide-backgrounds.md` — the design for the background of a slide, and its result.
@@ -65,6 +73,7 @@ documentation:
   document, and its result.
 - `docs/tree.md` — the design for the element `tree`, and its result.
 - `docs/graph-diagrams.md` — the design for a diagram from Graphviz or D2, and its result.
+- `docs/mermaid-diagrams.md` — the design for a diagram from Mermaid, and its result.
 - `docs/scatter-plots.md` — the design for a scatter plot, and its result.
 - `docs/waterfall-charts.md` — the design for a waterfall chart, and its result.
 - `docs/math-parts.md` — the design for a formula with parts, and its result.

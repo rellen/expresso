@@ -100,7 +100,7 @@ deck that sets `transition` replaces that list, so a new state usually changes a
 
 A rule of the deck can set or read these custom properties of the theme:
 
-- The timing: `--dur`, `--ease`, `--motion` and `--transition-dur`.
+- The timing: `--dur`, `--ease` and `--motion`.
 - The overlays: `--x`, `--y`, `--scale`, `--rotate`, `--opacity`, `--color`, `--alert`,
   `--dim`, `--dimmed`, `--dim-opacity`, `--dim-graphic-opacity`, `--shown` and
   `--text-part-alert-color`.
@@ -109,18 +109,16 @@ A rule of the deck can set or read these custom properties of the theme:
   `--type-cursor-width` is `0.08em`, and `--type-cursor-color` is the color of the text. The
   width `0` gives no cursor. See [The effect `:type`](overlay-options.md#effect-type).
 - The font of the text, and of the text in a formula: `--font-text`.
-- The parts of the page: `--slide-padding`, `--progress-color`, `--progress-height`,
-  `--slide-number-color`, `--slide-number-size`, `--slide-number-right`,
-  `--slide-number-bottom`, `--overview-color`, `--menu-color`, `--menu-zoom`,
-  `--hidden-slide-opacity`, `--clock-stopped-color`, `--laser-color`, `--laser-size`,
-  `--draw-pen-color`, `--draw-pen-width`, `--draw-highlighter-color`,
-  `--draw-highlighter-width`, `--draw-highlighter-opacity`, `--pace-behind-color` and
-  `--pace-over-color`.
+- The slide and the presenter: see
+  [Properties of the slide and of the presenter](#properties-of-the-slide-and-of-the-presenter).
 - The charts: `--chart-1` to `--chart-8`, `--chart-width`, `--chart-height` and
   `--chart-dim-opacity`. See [the chart element](chart-element.md).
 - The colors: each role of [the theme option](theme-option.md), such as `--text`,
   `--accent` and `--code-keyword`. Each role of text also has a dimmed color, such as
   `--text-dim`. A role that a rule of the deck replaces gets no check of its contrast.
+
+The page of an element or of an option gives the properties of that part only, such as
+`--shape-color` and `--window-border`.
 
 `--dimmed` is 1 in a dimmed element and in each element inside it, and 0 in other
 elements. A `dim` key of `set` gives it a value between 0 and 1. The theme mixes each color
@@ -132,3 +130,24 @@ text does not dim. To make it dim, see
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-custom-dark.gif">
   <img alt="A box that bounces in, a box that drops in, and a marker" src="https://raw.githubusercontent.com/rellen/expresso/media/overlay-custom.gif">
 </picture>
+
+### Properties of the slide and of the presenter
+
+| Property | Default | Effect |
+| --- | --- | --- |
+| `--transition-dur` | `400ms` | The length of a transition. |
+| `--slide-padding` | `0 1rem` | The space between the edge of a slide and its content. |
+| `--goto-color` | The role `accent` | The color of a link that [the goto option](goto-option.md) makes. |
+| `--slide-number-color`, `--slide-number-size` | The role `muted` and `0.4rem` | The color and the size of the slide number. |
+| `--slide-number-right`, `--slide-number-bottom` | `0.5rem` and `0.25rem` | The distance of the slide number from the right edge and from the bottom edge. |
+| `--progress-color`, `--progress-height` | The role `accent` and `4px` | The color and the height of the progress bar. |
+| `--digits-color`, `--digits-background` | The roles `background` and `text` | The colors of the slide number that the presenter types. |
+| `--overview-color` | The role `accent` | The color of the outline around the selected slide in the overview. |
+| `--menu-color` | The role `accent` | The color of the marks in the menu, for the cursor and for the current step. |
+| `--menu-zoom` | `0.1` | The size of the small picture of a slide in the menu. The value `1` is the size of the window. |
+| `--hidden-slide-opacity` | `1` | The opacity that the content of [a hidden slide](hidden-option.md#custom-property) has in the overview and in the menu. |
+| `--pace-behind-color`, `--pace-over-color` | The roles `warning` and `danger` | The colors of the time left, when the presenter is behind and after the end of the time. |
+| `--clock-stopped-color` | The role `warning` | The color in which the speaker view shows the time left of a step while the key `a` has the clock stopped. |
+| `--laser-color`, `--laser-size` | The role `danger` and `0.4rem` | The color and the size of the dot that the laser pointer shows. |
+| `--draw-pen-color`, `--draw-pen-width` | The role `danger` and `0.12rem` | The color and the width of a line that the pen draws. |
+| `--draw-highlighter-color`, `--draw-highlighter-width`, `--draw-highlighter-opacity` | The role `warning`, `0.7rem` and `0.4` | The color, the width and the opacity of a line that the highlighter draws. |

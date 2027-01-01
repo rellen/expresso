@@ -107,4 +107,5 @@ A value below 1 lowers the contrast of each text of the hidden slide. The check
   in its place.
 
 For the steps, see [Keep backup slides for the questions](../how-to/keep-backup-slides.md).
-`docs/hidden-slides.md` gives the reasons for the design.
+For the design, see
+[Hidden slides](https://github.com/rellen/expresso/blob/main/docs/hidden-slides.md).

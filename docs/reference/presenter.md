@@ -315,33 +315,22 @@ still opens the correct slide after the slide loses a step.
 
 ## Step 0
 
-A slide with a step 0 opens with no child of `reveal` on it, and its address is `#3.0`.
-`#3.0` goes to step 0 of a slide that has one, and to step 1 of a slide that has none. A
-click on a page of the overview, `Enter` in the overview, a typed slide number and the key
-for the last slide go to the first step of the slide. The key for the previous step at
-step 1 goes to step 0, and at step 0 it goes to the last step of the slide before. The
-progress bar counts step 0 as a step. The handout view, a print and the exports have no page
-for step 0. See [the reveal_with_slide option](reveal-with-slide-option.md).
+A slide can open at step 0, with no child of `reveal` on it. See
+[Step 0](overlay-options.md#step-0) for the rules.
+
+- `#3.0` goes to step 0 of a slide that has one, and to step 1 of a slide that has none.
+- A click on a page of the overview, `Enter` in the overview, a typed slide number and the
+  key for the last slide go to the first step of the slide.
+- The key for the previous step goes from step 1 to step 0, and from step 0 to the last
+  step of the slide before.
+- The progress bar counts step 0 as a step.
 
 ## Clock of the steps
 
-A deck with [the advance option](advance-option.md) gives each step a time, and the
-present view goes to the next step when that time ends. For the design, see
-[The timed advance](https://github.com/rellen/expresso/blob/main/docs/timed-advance.md).
-
-| Key | Effect |
-| --- | --- |
-| `a` | Stop or start the clock, in the two windows. |
-
-These rules apply:
-
-- A new step starts its time from zero, after a move of the clock and after a key.
-- A clock that starts again continues the time of its step.
-- A black screen stops the clock until the slide shows again.
-- The speaker view shows the time left of the step, such as `Next step in 0:12`.
-- With the deck option `loop true`, the clock and the keys of the next step go from the
-  last slide to the first slide.
-- In a deck with no `advance` option, the key `a` has no effect that you can see.
+[The advance option](advance-option.md) gives a step a time. The present view goes to the
+next step when that time ends. The key `a` stops or starts this clock, in the two windows.
+In a deck with no `advance` option, the key `a` has no effect that you can see. For the
+rules, see [Clock](advance-option.md#clock).
 
 ## Time of each slide
 
@@ -376,6 +365,8 @@ These rules apply:
 - While the table shows, a key goes to the browser, so the step does not change.
 - While the table shows, a press, a drag or a click on it does not draw, zoom or move
   the dot of the laser pointer.
+- The record does not stop on a black screen or while the key `a` has the clock stopped,
+  because the timer does not stop.
 - A reload of the speaker view starts a new record.
 
 ## Laser pointer
@@ -433,7 +424,7 @@ These rules apply:
 - One finger draws one line. A second finger or a palm on the screen does not change
   that line, and it draws no line until the first finger lifts.
 - The drawing stays through the steps of its slide. A change of the slide removes it, and
-  it does not come back with the slide.
+  it does not come back with the slide. A reload of the present view also removes it.
 - The key `x` turns the laser pointer off, and the key `l` turns the drawing off.
 - The overview, the menu, a black screen, the handout view and paper show no drawing. A
   screen reader reads no change.
@@ -469,7 +460,8 @@ These rules apply:
 - While the key `z` has the zoom on, a click or a tap zooms, and it does not change the
   step. Use the key `z` on a touch screen, or when the window system uses a click with
   the Alt key.
-- A change of the step shows the full slide, and it turns the key `z` off.
+- A change of the step shows the full slide, and it turns the key `z` off. A reload of the
+  present view also shows the full slide.
 - The key `z` turns the laser pointer and the drawing off, and the keys `l` and `x` turn
   the key `z` off. A click with the Alt key zooms also while the laser pointer or the
   drawing is on. The dot and the lines then stay on their part of the slide.
@@ -484,7 +476,7 @@ These rules apply:
 ## Progress bar
 
 A thin bar at the bottom of the present view shows the part of the talk that is done. Each
-step in each slide of the talk counts one time, step 0 also, and a hidden slide does not count. Write
+step in each slide of the talk counts one time, and a hidden slide does not count. Write
 `progress false` in the deck to hide the bar at the start. The key `g` can still show it.
 
 <picture>
@@ -510,17 +502,10 @@ that goes under the number.
 
 ## Transitions and morph
 
-A move to a different slide in the present view fades the old slide out and the new slide
-in. The `transition` option of the deck or of a slide sets a different kind, and a move
-back plays the same kind in reverse. A move to a different step inside a slide uses the
-animations of the overlays. See [the transition option](transition-option.md).
-
-An element that two neighbor slides share moves from its place on one slide to its place
-on the next slide. See [the morph option](morph-option.md).
-
-The transitions need the View Transitions API of the browser. A browser
-without it, and a user who asks for reduced motion, get an instant change. The speaker view
-has no transitions.
+A move to a different slide in the present view plays
+[the transition](transition-option.md) of the slide. An element that two neighbor slides
+share moves from its place on one slide to its place on the next slide. See
+[the morph option](morph-option.md).
 
 ## Accessibility
 
@@ -532,22 +517,7 @@ menu is a list of options that a screen reader reads. See
 
 ## Custom properties of a theme
 
-A theme can set these custom properties. In forced colors, the progress bar, the laser
-pointer and the drawing take a color of the system, and not the color of a property. See
-[Forced colors](accessibility.md#forced-colors).
-
-| Property | Effect |
-| --- | --- |
-| `--transition-dur` | The length of a transition. |
-| `--slide-padding` | The space between the edge of a slide and its content. The default is `0 1rem`. |
-| `--pace-behind-color`, `--pace-over-color` | The colors of the time left. |
-| `--progress-color`, `--progress-height` | The color and the height of the progress bar. |
-| `--slide-number-color`, `--slide-number-size` | The color and the size of the slide number. |
-| `--slide-number-right`, `--slide-number-bottom` | The position of the slide number. |
-| `--goto-color` | The color of a link that the `goto` option makes. |
-| `--digits-color`, `--digits-background` | The colors of the slide number that the presenter types. |
-| `--hidden-slide-opacity` | The opacity that the content of a hidden slide has in the overview and in the menu. The default is 0.45. |
-| `--clock-stopped-color` | The color in which the speaker view shows the time left of a step while the key `a` has the clock stopped. The default is the role `warning`. |
-| `--laser-color`, `--laser-size` | The color and the size of the dot that the laser pointer shows. The defaults are the role `danger` and `0.4rem`. |
-| `--draw-pen-color`, `--draw-pen-width` | The color and the width of a line that the pen draws. The defaults are the role `danger` and `0.12rem`. |
-| `--draw-highlighter-color`, `--draw-highlighter-width`, `--draw-highlighter-opacity` | The color, the width and the opacity of a line that the highlighter draws. The defaults are the role `warning`, `0.7rem` and 0.4. |
+[The css option](css-option.md#properties-of-the-slide-and-of-the-presenter) gives the
+properties that change the look of the presenter, such as `--progress-color`. In forced
+colors, the progress bar, the laser pointer and the drawing take a color of the system,
+and not the color of a property. See [Forced colors](accessibility.md#forced-colors).

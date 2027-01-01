@@ -16,6 +16,8 @@ end
 `Expresso.Builder` takes the same options, such as
 `embed("demo.html", title: "The demonstration", fallback: "demo.png")`.
 
+For the steps, see [Show a web page in a slide](../how-to/show-a-web-page.md).
+
 ## Options
 
 | Option | Value | Effect |

@@ -4,6 +4,12 @@ This guide shows how to move the bars, the lines and the slices of a chart from 
 time to the next. They move at each step. The guide also shows how to grow a chart when it
 shows. For each option, see [The chart element](../reference/chart-element.md).
 
+Other guides show the frames of
+[a scatter plot](show-points-in-a-scatter-plot.md#move-the-points-from-year-to-year),
+[a waterfall chart](show-how-a-total-changes-in-a-waterfall-chart.md#move-the-chart-from-one-year-to-the-next),
+[a chart of flows](show-flows-between-nodes-in-a-chart.md#show-a-change-over-time) and
+[a tree](show-a-hierarchy-as-a-tree.md#show-a-change-of-a-team-with-frames).
+
 ## Move the bars of a chart from year to year
 
 Put the series of each point in time into a `frame` entity. The label of the frame, such as

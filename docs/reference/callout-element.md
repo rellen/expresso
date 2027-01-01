@@ -14,6 +14,9 @@ end
 `Expresso.Builder` takes the same options, such as
 `callout(:tip, title: "Faster", elements: [text_area(text: "...")])`.
 
+For the steps, see
+[Draw attention with a callout](../how-to/draw-attention-with-a-callout.md).
+
 ## Options
 
 | Option | Value | Effect |
@@ -49,9 +52,8 @@ keeps the color of the text.
 
 ## Content
 
-A callout holds the elements that a text box holds. They are `text_area`, `image`, `list`,
-`table`, `quotation`, `spacer`, `code`, `math`, `diagram`, `embed`, `video`, `audio`,
-`qr_code`, `chart`, `stat` and `icon`. A callout cannot hold a callout or a `columns` element.
+[Elements and their places](placement.md) gives the elements that a callout holds.
+A callout cannot hold a callout or a `columns` element.
 
 ```elixir
 slide "the release" do

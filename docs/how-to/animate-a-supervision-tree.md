@@ -18,6 +18,14 @@ process a `node` entity:
 `reveal :levels` shows the application one level at each step. `stack_from 3` puts the
 children of each supervisor in a column under it, so that the tree stays narrow.
 
+The first slide of the [example deck](#example-deck) shows the root supervisor, then its four
+children, then their children. `color :branch` gives each child of the root a color:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/tree-supervision-dark.gif">
+  <img alt="The root supervisor shows, then a registry, a DynamicSupervisor, a PartitionSupervisor and a pipeline under it, then the children of each one" src="https://raw.githubusercontent.com/rellen/expresso/media/tree-supervision.gif">
+</picture>
+
 ## Show a crash and a restart with frames
 
 Put the whole tree into a `frame` entity for each event. The name of a node is its identity
@@ -33,6 +41,14 @@ state:
 | A child stops for all time          | The frame does not hold the node                                      | The box fades out, and the other boxes move.                  |
 
 The label of each frame shows under the tree, so it tells the audience what occurs.
+
+The second slide of the example deck shows the strategy `one_for_one`. When a child crashes,
+the supervisor starts only that child again. The other workers keep their PIDs:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/tree-one-for-one-dark.gif">
+  <img alt="Worker 2 crashes and turns red, then it starts again in green with a new PID, and workers 1 and 3 do not change" src="https://raw.githubusercontent.com/rellen/expresso/media/tree-one-for-one.gif">
+</picture>
 
 ## Example deck
 
@@ -427,26 +443,6 @@ end
 
 Examples.TreeSupervision
 ```
-
-### Tree of the application
-
-The first slide shows the root supervisor, then its four children, then their children.
-`color :branch` gives each child of the root a color:
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/tree-supervision-dark.gif">
-  <img alt="The root supervisor shows, then a registry, a DynamicSupervisor, a PartitionSupervisor and a pipeline under it, then the children of each one" src="https://raw.githubusercontent.com/rellen/expresso/media/tree-supervision.gif">
-</picture>
-
-### Strategy one_for_one
-
-When a child crashes, the supervisor starts only that child again. The other workers keep
-their PIDs:
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/tree-one-for-one-dark.gif">
-  <img alt="Worker 2 crashes and turns red, then it starts again in green with a new PID, and workers 1 and 3 do not change" src="https://raw.githubusercontent.com/rellen/expresso/media/tree-one-for-one.gif">
-</picture>
 
 ### Strategy one_for_all
 

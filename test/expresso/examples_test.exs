@@ -7,7 +7,7 @@ defmodule Expresso.ExamplesTest do
   alias Mix.Tasks.Expresso.Gifs
 
   # The pages that show the examples of the guides and their GIFs.
-  @guides Path.wildcard("docs/{how-to,reference}/*.md")
+  @guides Path.wildcard("docs/{how-to,reference,explanation}/*.md")
   @media "https://raw.githubusercontent.com/rellen/expresso/media/"
 
   defp guides, do: Enum.map_join(@guides, "\n", &File.read!/1)

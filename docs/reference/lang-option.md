@@ -2,6 +2,8 @@
 
 The `lang` option gives the language of the text in a deck. A screen reader selects its voice
 and its pronunciation from it, and a browser selects its hyphenation and its quotation marks.
+For the steps, see
+[Give the language of the deck](../how-to/make-a-deck-accessible.md#give-the-language-of-the-deck).
 
 ```elixir
 defmodule MyTalk.Deck do

@@ -1,8 +1,10 @@
 # Put a deck on a web host
 
 This guide shows how to put a deck on a web host, and how to make sure that the host sends
-it quickly. GitHub Pages is the example of a host. For the option that keeps a file next to
-the document, see [the external option](../reference/external-option.md).
+it quickly. It also shows how to give the deck a description, and how to give a link to the
+deck a preview. For GitHub Pages, start at
+[Use GitHub Pages as the host](#use-github-pages-as-the-host). For the option that keeps a
+file next to the document, see [the external option](../reference/external-option.md).
 
 ## Render the deck into a directory
 
