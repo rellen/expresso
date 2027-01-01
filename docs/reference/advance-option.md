@@ -133,4 +133,5 @@ Press `a` to start the clock. The time of the step starts then.
   view. Its time left then shows `0:00` until the clip ends.
 
 For the steps, see [Run a deck by time](../how-to/run-a-deck-by-time.md).
-`docs/timed-advance.md` gives the reasons for the design.
+For the design, see
+[The timed advance](https://github.com/rellen/expresso/blob/main/docs/timed-advance.md).

@@ -25,6 +25,9 @@ For the steps and the installation of the tools, see
 
 `--check` with `--watch` is an error, and so is a level that is not `layout`, `a11y` or `browser`.
 
+For the other options of the command, such as `--watch` and `--port`, see
+[mix expresso](https://rellen.github.io/expresso/Mix.Tasks.Expresso.html).
+
 ## Levels
 
 | Level | The checks |
@@ -171,6 +174,7 @@ names the action, such as
 | `EXPRESSO_AXE` | The path of `axe.min.js` | The check looks for `node_modules/axe-core/axe.min.js` in the current directory, and then in the directory of the deck. Then it looks in each parent of them, and then in the directory of the tools. Thus the directory of the deck comes before a parent of the current directory. |
 | `EXPRESSO_PLAYWRIGHT` | The path of `cli.js` in the npm package `playwright` | The check looks for `node_modules/playwright/cli.js` in the same directories as axe-core. |
 | `EXPRESSO_TOOLS` | The directory of the tools | `--install-check-tools` uses `expresso` in the cache directory of the user, such as `~/.cache/expresso` on Linux and `~/Library/Caches/expresso` on macOS. |
+| `EXPRESSO_NO_SANDBOX` | `1` or `true`, to start the browser with no sandbox | The browser starts with its sandbox. See [the search for the browser](#search-for-the-browser). |
 
 ### Install the tools
 

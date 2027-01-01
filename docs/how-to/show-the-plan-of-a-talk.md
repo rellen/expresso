@@ -183,6 +183,6 @@ Examples.TocProgress
 
 ## Show the section in the header of each slide
 
-A deck template reads the title of a slide's section from `@slide.metadata[:section]`. It can
-thus write the section in the header of each slide, with no `meta` option on the slides.
-See [Make templates of your own](make-templates.md).
+A deck template reads the title of a slide's section from `@slide.metadata[:section]`, so the
+slides need no `meta` option. For the steps of a deck template, see
+[Show the part of the talk in the header](make-templates.md#show-the-part-of-the-talk-in-the-header).

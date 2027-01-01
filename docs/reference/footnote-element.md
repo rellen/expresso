@@ -18,6 +18,8 @@ end
 `Expresso.Builder` takes the same options, such as
 `footnote("The reviews of a conference in 2024.", at: [from: 2])`.
 
+For the steps, see [Cite your sources](../how-to/cite-your-sources.md).
+
 ## Options
 
 | Option | Value | Effect |
@@ -33,7 +35,7 @@ give a footnote a step of its own, so a footnote without `at` shows at each step
 ## Place and number
 
 Write a footnote at the level of the slide. The compiler refuses a footnote inside an
-element, such as a text box. See [The places of the elements](placement.md).
+element, such as a text box. See [Elements and their places](placement.md).
 
 A footnote shows nothing in the place where you write it. The renderer puts the footnotes
 of a slide into one numbered list under the slide template, in the order of the deck. Each

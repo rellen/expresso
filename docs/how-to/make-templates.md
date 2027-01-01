@@ -35,6 +35,9 @@ It also shows how to give each slide the same slide template of your own. For ea
 A value of `meta` stays under the key `:meta`, so it cannot replace an option of the slide,
 such as `heading`.
 
+A deck with the `section` option on its slides needs no `meta`. See
+[Show the section in the header of each slide](show-the-plan-of-a-talk.md#show-the-section-in-the-header-of-each-slide).
+
 ## Give each slide your slide template
 
 1. Write a slide template with `render/1`. Write the elements with

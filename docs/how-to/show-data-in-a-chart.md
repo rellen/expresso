@@ -4,6 +4,19 @@ This guide shows how to draw a bar chart, a line chart and a pie chart. It also 
 show the series of a chart one at a time, and how to read the file of a spreadsheet. For each
 option, see [The chart element](../reference/chart-element.md).
 
+## Choose a chart
+
+| To show | Use |
+| --- | --- |
+| The values of categories, in one series or more | [A bar chart](#draw-a-bar-chart-and-show-each-series-at-a-step) |
+| Values in sequence, such as the visitors of each month | [A line chart](#draw-a-line-chart-from-a-csv-file) |
+| The parts of one whole | [A pie chart](#draw-a-pie-chart) |
+| The parts of a whole in groups | [A treemap or a sunburst](show-parts-of-a-whole-in-a-treemap-or-a-sunburst.md) |
+| How an amount goes from sources to targets | [A chart of flows](show-flows-between-nodes-in-a-chart.md) |
+| Many items on two measures, with a symbol, a color and a size for each item | [A scatter plot](show-points-in-a-scatter-plot.md) |
+| How a start value becomes a total through increases and decreases | [A waterfall chart](show-how-a-total-changes-in-a-waterfall-chart.md) |
+| Bars, lines or slices that move from one point in time to the next | [A chart with frames](show-a-change-over-time-in-a-chart.md) |
+
 ## Draw a bar chart and show each series at a step
 
 Write a `chart` element with the kind `:bar`, a `title`, the `categories` and a `series`
@@ -207,20 +220,5 @@ Examples.ChartPie
   <img alt="A pie of four slices, with the name and the part in percent of each slice" src="https://raw.githubusercontent.com/rellen/expresso/media/chart-pie.png">
 </picture>
 
-A pie shows parts of one whole. To compare values that are close, use a bar chart. The audience
-compares the lengths of bars better than the angles of slices.
-
-You can move the bars, the lines or the slices of a chart from one point in time to the next.
-See [Show a change over time in a chart](show-a-change-over-time-in-a-chart.md).
-
-To show the parts of a whole in groups, see
-[Show the parts of a whole in a treemap or a sunburst](show-parts-of-a-whole-in-a-treemap-or-a-sunburst.md).
-
-To show how an amount goes from sources to targets, see
-[Show flows between nodes in a chart](show-flows-between-nodes-in-a-chart.md).
-
-To compare many items on two measures, with a symbol, a color and a size for each item, see
-[Show points in a scatter plot](show-points-in-a-scatter-plot.md).
-
-To show how a start value becomes a total through increases and decreases, see
-[Show how a total changes in a waterfall chart](show-how-a-total-changes-in-a-waterfall-chart.md).
+To compare values that are close, use a bar chart. The audience compares the lengths of bars
+better than the angles of slices.

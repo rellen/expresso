@@ -6,7 +6,7 @@ document holds the file, so the deck needs no network. For each rule, see
 
 For a picture behind a whole slide, use the `background` option. It needs no rule, and the
 check measures the contrast of the text on the picture. See
-[Put a picture behind a slide](put-a-picture-behind-a-slide.md).
+[Put a picture or a color behind a slide](put-a-picture-behind-a-slide.md).
 
 ## Use a file in a CSS file
 

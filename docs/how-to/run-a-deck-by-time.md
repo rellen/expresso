@@ -69,6 +69,9 @@ rules apply to the example:
 The time is the time of one step. A slide with three steps and `advance 20_000` shows for
 one minute. Step 0 of a slide is a step too, so it also has the time.
 
+To get the times from a rehearsal, see
+[Rehearse a talk and record the time of each slide](rehearse-a-talk.md).
+
 ## Stop the clock during a talk
 
 1. Press `a` in the present view or in the speaker view. The clock stops, and the step

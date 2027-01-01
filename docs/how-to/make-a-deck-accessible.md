@@ -120,6 +120,23 @@ A diagram with `alt ""` is decorative, and a screen reader does not read it. Wri
 only for a diagram that gives no information. See
 [A decorative diagram](../reference/diagram-element.md#a-decorative-diagram).
 
+## Give a table its headers
+
+Give `header true` when the first row names the columns. A screen reader then reads the
+name of the column with each cell:
+
+```elixir
+table do
+  header true
+
+  row ["Key", "Action"]
+  row ["j", "The next step"]
+end
+```
+
+For the header of each row and the name of the table, see
+[Headers for a screen reader](../reference/table-element.md#headers-for-a-screen-reader).
+
 ## Add captions to a video
 
 Write the captions in a WebVTT file. Give the path of the file in the `captions` option. The
@@ -242,13 +259,22 @@ meaning.
 Look for these three things:
 
 - A text that tells its meaning only with a color. The colors of code and the color of a
-  `set` do not show. Add a word, or the state `alert`. An `on` entity with the state
-  `highlight` draws no mark. Only the `highlight` option of a code element draws a bar.
+  `set` do not show. Add a word, or the state `alert` or `highlight`. The state
+  `highlight` draws a bar in forced colors too.
 - A chart, a diagram, a formula with a part or an image. Each one keeps its colors on a
   plate with the background color of the theme, so it must be readable on that color.
 - A color or a gradient as the background of a slide. It does not show, so the meaning of
   the slide must be clear with no background. An image stays, and each text gets a box
   behind it.
+
+Chromium does not show the controls of a video in this mode. For an audience that can use
+forced colors, play the video with the keys of the deck:
+
+1. Remove `controls true` from the video. The video then has no sound.
+2. Press `j` to go to the slide or to the step of the video. The video plays from the
+   start.
+3. Press `b` to pause the video behind a black screen. The next key shows the slide again,
+   and the video goes on from the same time.
 
 See [Forced colors](../reference/accessibility.md#forced-colors) for each rule.
 
@@ -272,12 +298,17 @@ See [More contrast](../reference/accessibility.md#more-contrast) for each change
 
 ## Make sure of the result
 
-1. Open the deck in a browser with a screen reader, such as VoiceOver on macOS or NVDA on
-   Windows.
-2. Press `j`. The screen reader reads the name of the next slide, or the next step.
-3. Press `m`. The screen reader reads the name of the current step. Press `j` and `k` to
-   move the cursor. Listen for each name.
-4. Press `p` for the handout view. Each page has the name of its slide and its step.
+1. Run the accessibility check, which finds a missing text:
 
-To find a missing text, run a checker such as [axe DevTools](https://www.deque.com/axe/)
-in the browser. A violation names the element and the rule.
+   ```sh
+   mix expresso deck.exs --check=a11y
+   ```
+
+   For the tools that it needs and for its report, see
+   [Check a deck before the talk](check-a-deck.md).
+2. Open the deck in a browser with a screen reader, such as VoiceOver on macOS or NVDA on
+   Windows.
+3. Press `j`. The screen reader reads the name of the next slide, or the next step.
+4. Press `m`. The screen reader reads the name of the current step. Press `j` and `k` to
+   move the cursor. Listen for each name.
+5. Press `p` for the handout view. Each page has the name of its slide and its step.

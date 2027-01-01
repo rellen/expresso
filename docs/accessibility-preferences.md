@@ -3,7 +3,8 @@
 This document records an investigation of a deck in forced colors, with the preference
 for more contrast, and against three criteria that WCAG 2.2 added. Issue #571 asked for
 it. The document gives the state on 2026-11-15, a proposal for each defect, and two
-questions for the maintainer. No code changed.
+questions for the maintainer. The investigation changed no code. The section
+[Result](#result) gives the changes of the issues #579 to #582.
 
 ## Method
 

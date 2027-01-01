@@ -24,39 +24,10 @@ to open one.
 ## Prose style
 
 Write all English text in Simplified Technical English (ASD-STE100, Issue 9), and write no
-mannered prose. Apply this style to:
-
-- Commit messages.
-- Pull request titles and descriptions.
-- Code comments, and `@doc` and `@moduledoc` text.
-- Markdown files, such as the guides, the reference pages and the design documents.
-
-Do not apply this style to code, to identifiers, or to text that you quote from a tool, a
-log or a third party.
-
-Mannered prose puts a metaphor or a flourish where a direct statement can go. The reader
-must then find the meaning of the phrase. Say what you mean, and use the literal phrase.
-For example, write "this check finds real defects". Do not write "this check earns its
-keep".
-
-[Prose style](docs/development/prose-style.md) gives each rule, with examples. You can get
-the ASD-STE100 specification at no cost from https://www.asd-ste100.org.
+mannered prose. [Prose style](docs/development/prose-style.md) gives each rule, with
+examples.
 
 ## Documents for a contributor
 
-[`docs/development.md`](docs/development.md) lists a page for each topic, such as the
-browser tests, the workflow and the presenter script. These documents give the design and
-its reasons:
-
-- [`docs/architecture.md`](docs/architecture.md) — how the code makes an HTML document from
-  a deck.
-- [`docs/overlays.md`](docs/overlays.md) — the design for overlays, which are the steps
-  inside one slide.
-- [`docs/typescript.md`](docs/typescript.md) — the plan for the presenter script in
-  TypeScript, and its result.
-- [`docs/dim-state.md`](docs/dim-state.md) — the design for a dim state with a color for
-  each role.
-- [`docs/tree.md`](docs/tree.md) — the design for the element `tree`, and its result.
-
-The site at https://rellen.github.io/expresso/ shows only the documents for a user. GitHub
-shows each document of this list.
+[Development](docs/development.md) lists the documents for a contributor, and
+[Architecture](docs/architecture.md) tells how the code makes an HTML document from a deck.

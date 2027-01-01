@@ -17,6 +17,8 @@ end
 `Expresso.Builder` takes the same options, such as
 `icon("rocket", label: "Release", size: "5rem")`.
 
+For the steps, see [Add icons to a slide](../how-to/add-icons-to-a-slide.md).
+
 ## Options of the element
 
 | Option | Value | Effect |

@@ -1,8 +1,10 @@
 # Overlay options
 
 These options animate the elements of a slide. An overlay divides a slide into steps. The
-first step is step 1, or step 0 for a slide with a step 0. See [`reveal`](#reveal). For the
-design, see [Overlays](../overlays.md).
+first step is step 1, or step 0 for a slide with a [step 0](#step-0).
+
+For the tasks, see [Animate elements in a slide](../how-to/animate-elements.md). For the
+model, see [How the steps of a slide work](../explanation/how-steps-work.md).
 
 ## Forms of a step specification
 
@@ -21,6 +23,20 @@ design, see [Overlays](../overlays.md).
 Each slide has a counter that starts at 1. `:next` takes the current value of the counter,
 and then it adds 1 to the counter. `pause()` also adds 1 to the counter. No form can name
 step 0, and `at 0` is an error. An element with no `at` option shows at step 0.
+
+### Counter inside an element
+
+The `at` option of an element reads the counter first, then each `on` entity, then each
+child. An element with `at from: :next` and `on :next, state: :alert` thus gets the
+outline at the step after its first step.
+
+An element with step numbers in `at`, such as `at from: 3`, gives its children a counter
+of their own. That counter starts at the first step of the element, and the counter of the
+slide does not change. A `list` with `reveal true` and `at from: 3` shows its first item
+at step 3.
+
+An element with `reveal` and one step only, such as `at 3`, has no step for a second
+child. The second child takes step 4, and the compiler gives an error. Write `at from: 3`.
 
 ## `at`
 
@@ -113,6 +129,8 @@ These rules apply:
   element with no text fades.
 - A screen reader reads the whole text at once. A reader who asks for reduced motion sees
   the whole text at once. A page of the handout view and paper show the whole text.
+- The cursor is at the right of its character, which is the wrong side in a text from
+  right to left.
 - The custom property `--type-char` gives the time of one character, and
   `--type-cursor-width` and `--type-cursor-color` change the cursor. See
   [The css option](css-option.md).
@@ -131,19 +149,75 @@ step specification.
 | --- | --- |
 | `state: :alert` | The theme draws an outline around the element. A line or an arrow of the `shape` element gets a stroke that is 4px wider, and no outline. |
 | `state: :dim` | Each color of text in the element changes to the dimmed color of its role. An image, an SVG file, an embed and a video show at the dim opacity of the theme. |
-| `state: :highlight` | The theme draws a bar in the accent color at the left of the element. See "Bar of the state `highlight`" below. |
+| `state: :highlight` | The theme draws a bar in the accent color at the left of the element. See [Bar of the state `highlight`](#bar-of-the-state-highlight). |
 | `set: [x: "-300px", y: "0px"]` | The element moves by that distance. A length in pixels becomes smaller with the slide in a small window. See [The size of a slide](slide-size.md). |
 | `set: [scale: 1.5]` | The element changes its size by that factor. |
 | `set: [rotate: "-8deg"]` | The element turns by that angle. |
 | `set: [opacity: 0.3]` | The element shows at that opacity, from 0 to 1. |
 | `set: [color: "#c92a2a"]` | The text of the element changes to that color. |
-| `copy_to: ["hole1", "hole2"]` | A copy of a part goes to each element of the SVG file, or to each part of the formula. Each copy shows from the first step of the entity. See "Copy a part to other places" below. |
-| `move_to: "station"` | A part of a diagram moves to the center of the element with the id `"station"` in the same SVG file. A part of a formula moves to the center of the part `"station"` in the same formula. See "Move a part to another part" below. |
+| `copy_to: ["hole1", "hole2"]` | A copy of a part goes to each element of the SVG file, or to each part of the formula. Each copy shows from the first step of the entity. See [Copy a part to other places](#copy-a-part-to-other-places). |
+| `move_to: "station"` | A part of a diagram moves to the center of the element with the id `"station"` in the same SVG file. A part of a formula moves to the center of the part `"station"` in the same formula. See [Move a part to another part](#move-a-part-to-another-part). |
 
 An `on` entity can be in each element, in an item of a list and in a row of a table. It can
 also be in a part of a diagram or of a formula. In a diagram, `x` and `y` are in the units of
 the SVG file. A part inside a `text` element of the file, such as a `tspan`, can fade, dim and
 change its color. It cannot move or get an outline.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-alert-dark.gif">
+  <img alt="The alert state at step 2" src="https://raw.githubusercontent.com/rellen/expresso/media/overlay-alert.gif">
+</picture>
+
+### Keys of `set`
+
+The theme reads the custom properties that `set` writes. The compiler gives a warning for a
+key that the theme does not use. The theme of this project uses `x`, `y`, `scale`,
+`rotate`, `opacity` and `color`.
+
+The theme registers `x`, `y`, `scale`, `rotate` and `opacity` with a type. The browser
+ignores a value of a different type, and the element does not change. The compiler gives a
+warning for such a value:
+
+| Key | Type | Correct value | Value with a warning |
+| --- | --- | --- | --- |
+| `x`, `y` | A length | `"400px"`, `"2rem"`, `0` | `400`, `"50%"` |
+| `rotate` | An angle | `"45deg"`, `"0.5turn"` | `45`, `0` |
+| `scale`, `opacity` | A number | `1.5`, `"0.3"` | `"150%"` |
+
+A value with a CSS function, such as `"calc(100% - 2rem)"`, gets no warning.
+
+A state cannot take the name of a property that the theme registers. `state: :scale` and
+`state: :x` are examples. The compiler gives an error for such a state.
+
+Two `on` entities can apply at the same step, and each writes its own keys. The element
+then moves, changes its size and turns together. Code keeps the colors of its syntax, and
+`color` changes only the text without a syntax color. The theme writes the dimmed color of
+each role, such as `--text-dim`, and a deck can replace one in its `css` option.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-move-dark.gif">
+  <img alt="The move of a box at step 2" src="https://raw.githubusercontent.com/rellen/expresso/media/overlay-move.gif">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-scale-dark.gif">
+  <img alt="A box that grows at step 2 and turns at step 3" src="https://raw.githubusercontent.com/rellen/expresso/media/overlay-scale.gif">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-color-dark.gif">
+  <img alt="Text that turns red at step 2, and a box that fades to 30% at step 3" src="https://raw.githubusercontent.com/rellen/expresso/media/overlay-color.gif">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-row-dark.gif">
+  <img alt="A table row with an outline at step 2, and a row that moves at step 3" src="https://raw.githubusercontent.com/rellen/expresso/media/overlay-row.gif">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-diagram-dark.gif">
+  <img alt="A diagram box that moves up with its arrow at step 2, and a new box and arrow at step 3" src="https://raw.githubusercontent.com/rellen/expresso/media/overlay-diagram.gif">
+</picture>
 
 ### Bar of the state `highlight`
 
@@ -173,56 +247,10 @@ slide "the steps" do
 end
 ```
 
-## A part of a text
+## Parts of a diagram or of a formula
 
-A tag in the text of a `text_area` or of an `item` takes the attribute `at`. The part of
-the text in the tag then shows at those steps. With the attribute `state`, the part shows
-at each step, and it has the state at those steps.
-
-```elixir
-text_area(text: ~s(The answer is <span at="2-">42</span>. It is <em at="3" state="alert">not</em> 41.))
-```
-
-| Attribute | Effect |
-| --- | --- |
-| `at="2-"` | The part shows at step 2 and at each step after it. |
-| `at="3" state="alert"` | The part shows at each step. At step 3, its color changes to the accent color of the theme. |
-| `at="3" state="dim"` | The part shows at each step. At step 3, its color changes to the dimmed color of the text. |
-
-The value of `at` is a step specification in text:
-
-| Text | Steps | The form of the `at` option |
-| --- | --- | --- |
-| `2` | Step 2 only. | `2` |
-| `2-4` | Step 2 to step 4. | `2..4` |
-| `2-` | Step 2 and each step after it. | `[from: 2]` |
-| `+` | The current value of the slide's counter. | `:next` |
-| `+-` | The current value of the counter, and each step after it. | `[from: :next]` |
-| `2,5-` | Step 2, and step 5 and each step after it. | `[2, from: 5]` |
-
-These rules apply:
-
-- Each tag takes the attributes, such as `span`, `b`, `em`, `code` and `a`. The tag keeps
-  its other attributes.
-- A part with steps fades in and out. A hidden part keeps its space in the line, so the
-  text around it does not move. The `effect` option does not change a part, with one
-  exception: a part of a text with `effect :type` types.
-- The counter of the slide goes through the element first, then through its parts in the
-  order of the text, then through the next element. Thus `+` in a part is the step after
-  the step of its element.
-- A part shows only at the steps of its element.
-- A step that the slide does not have is an error, as for an element.
-- A part of a later step is hidden from a screen reader until its step, as an element is.
-- To give a part steps and a state, put a tag with `state` in a tag with steps.
-
-The theme reads the custom property `--text-part-alert-color` for the color of the state
-`alert`. The default is `--accent`.
-
-The compiler gives an error for:
-
-- a value of `at` that is not one of the forms,
-- a state that is not `alert` or `dim`,
-- a tag with `state` and no `at`.
+An `on` entity of a `part` also takes `move_to` and `copy_to`, and a `part` also holds
+`copy` entities.
 
 ### Move a part to another part
 
@@ -315,61 +343,58 @@ from step 3 to the last step of the slide. The `on` entity can also take `state`
 for the part. `copy_to` needs step numbers, so the compiler gives an error for `:next` in
 its entity. A `copy` entity takes `at: :next`.
 
-`docs/part-copies.md` gives the design.
+For the design, see [Copies of a part](https://github.com/rellen/expresso/blob/main/docs/part-copies.md).
 
-The theme reads the custom properties that `set` writes. The compiler gives a warning for a
-key that the theme does not use. The theme of this project uses `x`, `y`, `scale`,
-`rotate`, `opacity` and `color`.
+## A part of a text
 
-The theme registers `x`, `y`, `scale`, `rotate` and `opacity` with a type. The browser
-ignores a value of a different type, and the element does not change. The compiler gives a
-warning for such a value:
+A tag in the text of a `text_area` or of an `item` takes the attribute `at`. The part of
+the text in the tag then shows at those steps. With the attribute `state`, the part shows
+at each step, and it has the state at those steps.
 
-| Key | Type | Correct value | Value with a warning |
-| --- | --- | --- | --- |
-| `x`, `y` | A length | `"400px"`, `"2rem"`, `0` | `400`, `"50%"` |
-| `rotate` | An angle | `"45deg"`, `"0.5turn"` | `45`, `0` |
-| `scale`, `opacity` | A number | `1.5`, `"0.3"` | `"150%"` |
+```elixir
+text_area(text: ~s(The answer is <span at="2-">42</span>. It is <em at="3" state="alert">not</em> 41.))
+```
 
-A value with a CSS function, such as `"calc(100% - 2rem)"`, gets no warning.
+| Attribute | Effect |
+| --- | --- |
+| `at="2-"` | The part shows at step 2 and at each step after it. |
+| `at="3" state="alert"` | The part shows at each step. At step 3, its color changes to the accent color of the theme. |
+| `at="3" state="dim"` | The part shows at each step. At step 3, its color changes to the dimmed color of the text. |
 
-A state cannot take the name of a property that the theme registers. `state: :scale` and
-`state: :x` are examples. The compiler gives an error for such a state.
+The value of `at` is a step specification in text:
 
-Two `on` entities can apply at the same step, and each writes its own keys. The element
-then moves, changes its size and turns together. Code keeps the colors of its syntax, and
-`color` changes only the text without a syntax color. The theme writes the dimmed color of
-each role, such as `--text-dim`, and a deck can replace one in its `css` option.
+| Text | Steps | The form of the `at` option |
+| --- | --- | --- |
+| `2` | Step 2 only. | `2` |
+| `2-4` | Step 2 to step 4. | `2..4` |
+| `2-` | Step 2 and each step after it. | `[from: 2]` |
+| `+` | The current value of the slide's counter. | `:next` |
+| `+-` | The current value of the counter, and each step after it. | `[from: :next]` |
+| `2,5-` | Step 2, and step 5 and each step after it. | `[2, from: 5]` |
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-alert-dark.gif">
-  <img alt="The alert state at step 2" src="https://raw.githubusercontent.com/rellen/expresso/media/overlay-alert.gif">
-</picture>
+These rules apply:
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-move-dark.gif">
-  <img alt="The move of a box at step 2" src="https://raw.githubusercontent.com/rellen/expresso/media/overlay-move.gif">
-</picture>
+- Each tag takes the attributes, such as `span`, `b`, `em`, `code` and `a`. The tag keeps
+  its other attributes.
+- A part with steps fades in and out. A hidden part keeps its space in the line, so the
+  text around it does not move. The `effect` option does not change a part, with one
+  exception: a part of a text with `effect :type` types.
+- The counter of the slide goes through the element first, then through its parts in the
+  order of the text, then through the next element. Thus `+` in a part is the step after
+  the step of its element.
+- A part shows only at the steps of its element.
+- A step that the slide does not have is an error, as for an element.
+- A part of a later step is hidden from a screen reader until its step, as an element is.
+- To give a part steps and a state, put a tag with `state` in a tag with steps.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-scale-dark.gif">
-  <img alt="A box that grows at step 2 and turns at step 3" src="https://raw.githubusercontent.com/rellen/expresso/media/overlay-scale.gif">
-</picture>
+The theme reads the custom property `--text-part-alert-color` for the color of the state
+`alert`. The default is `--accent`.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-color-dark.gif">
-  <img alt="Text that turns red at step 2, and a box that fades to 30% at step 3" src="https://raw.githubusercontent.com/rellen/expresso/media/overlay-color.gif">
-</picture>
+The compiler gives an error for:
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-row-dark.gif">
-  <img alt="A table row with an outline at step 2, and a row that moves at step 3" src="https://raw.githubusercontent.com/rellen/expresso/media/overlay-row.gif">
-</picture>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-diagram-dark.gif">
-  <img alt="A diagram box that moves up with its arrow at step 2, and a new box and arrow at step 3" src="https://raw.githubusercontent.com/rellen/expresso/media/overlay-diagram.gif">
-</picture>
+- a value of `at` that is not one of the forms,
+- a state that is not `alert` or `dim`,
+- a tag with `state` and no `at`.
 
 ## `reveal`
 
@@ -381,21 +406,7 @@ each role, such as `--text-dim`, and a deck can replace one in its `css` option.
 | `chart` | `true` | Each series shows at its own step. A pie, a treemap and a sunburst take no `reveal`. See [the chart element](chart-element.md). |
 | `toc` | `true` | Each entry shows at its own step. See [the toc element](toc-element.md). |
 
-A slide opens with no child of `reveal` on it. Such a slide has a **step 0** in front of
-step 1. At step 0, each element with no steps shows, such as the heading, the header of a
-table and the axes of a chart. The first child shows at step 1, after one press of the key
-for the next step. No step number changes: the items of a list with `reveal true` show at
-steps 1, 2 and 3.
-
-- A `pause()` in front of the first child gives that child step 2, so the slide has no
-  step 0.
-- A slide with no `reveal` and no `auto_reveal` has no step 0.
-- An `at` option that the author wrote gives no step 0. An element with `at 1` shows
-  together with the first child, and not at step 0.
-- The groups of the `highlight` option and the frames of a chart or of a tree give no
-  step 0.
-- The option `reveal_with_slide true` removes step 0. See
-  [The `reveal_with_slide` option](reveal-with-slide-option.md).
+A slide can open with no child of `reveal` on it. See [Step 0](#step-0).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-list-dark.gif">
@@ -406,6 +417,26 @@ steps 1, 2 and 3.
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rellen/expresso/media/overlay-code-dark.gif">
   <img alt="Two groups of lines of code" src="https://raw.githubusercontent.com/rellen/expresso/media/overlay-code.gif">
 </picture>
+
+## Step 0
+
+A slide has a **step 0** in front of step 1 when a child of `reveal`, or an element that
+gets its step from `auto_reveal`, takes step 1. The slide then opens at step 0. Each
+element with no steps shows, such as the heading, the header of a table and the axes of a
+chart. The first child shows at step 1, after one press of the key for the next step.
+Step 0 changes no step number: the items of a list with `reveal true` show at steps 1, 2
+and 3.
+
+- A `pause()` in front of the first child gives that child step 2, so the slide has no
+  step 0.
+- A slide with no `reveal` and no `auto_reveal` has no step 0.
+- An `at` option that the author wrote gives no step 0. An element with `at 1` shows
+  together with the first child, and not at step 0.
+- The groups of the `highlight` option and the frames of a chart or of a tree give no
+  step 0.
+- The handout view, a print and the exports have no page for step 0.
+- The option `reveal_with_slide true` removes step 0. See
+  [The `reveal_with_slide` option](reveal-with-slide-option.md).
 
 ## `dim`
 
@@ -455,6 +486,18 @@ to open such a slide with no item.
 
 `pause label: "The restart"` also gives a name to the step after the pause. The speaker
 view shows it. See [Step labels](step-labels.md).
+
+## `steps` option of a slide
+
+`steps 4` in a slide gives the maximum step number of that slide. Without the option, the
+maximum is the largest step number in the slide, or 1. A step 0 does not count: a slide
+with `steps 4` and a step 0 has the steps 0 to 4.
+
+| Use of the option | Example |
+| --- | --- |
+| A step after the last change | With `steps 3`, an element with `on 2, state: :alert` shows without its outline at step 3. |
+| An error for a mistake in a step number | With `steps 4`, `at 40` is an error. Without the option, the slide gets 40 steps. |
+| A slide of more than 50 steps | The option removes [the warning](#errors-and-warnings). |
 
 ## `speed`
 
@@ -543,3 +586,26 @@ deck([
 maximum step of a slide raises a `Spark.Error.DslError`, with the same message as the
 compiler of the DSL.
 
+## Errors and warnings
+
+The compiler gives an error for:
+
+- a step number that is more than the maximum step of the slide, which
+  [the `steps` option](#steps-option-of-a-slide) gives,
+- a step number that is less than 1, such as `at 0`,
+- a child with a step at which its parent does not show,
+- an `on` entity with a step at which its element does not show,
+- a group of the `highlight` option with a step at which its element does not show,
+- a frame of a chart or of a tree that starts at a step at which the chart or the tree
+  does not show,
+- a `pause()` inside an element.
+
+An element with no `at` option has no steps of its own. The nearest parent with an `at`
+option then gives the limit for its children and for its `on` entities.
+
+The compiler gives a warning for a slide that has more than 50 steps and no `steps`
+option. Such a number usually comes from a mistake, such as `at 100` for `at 10`. The
+document holds one page of the handout view for each step, so it becomes very large.
+
+For the errors of `state`, of `set`, of a part and of a tag in a text, see the section of
+each one.

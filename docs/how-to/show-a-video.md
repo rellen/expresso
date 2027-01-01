@@ -128,6 +128,9 @@ key goes to the presenter again. With only a keyboard, press `Tab` to go to the 
 and then press `Space` to play or pause the video. See
 [Controls](../reference/video-element.md#controls).
 
+To show the words of the video as text, see
+[Add captions to a video](make-a-deck-accessible.md#add-captions-to-a-video).
+
 ## Keep a long video next to the document
 
 The document holds each video file, so a long recording makes a large document, and each
@@ -169,5 +172,5 @@ the video before the whole file arrives. The poster stays in the document, so th
 and the handout view show it with no file.
 
 An `audio` element takes the same option. For each rule, see
-[A file next to the document](../reference/video-element.md#a-file-next-to-the-document).
+[The external option](../reference/external-option.md).
 For the settings of the web host, see [Put a deck on a web host](put-a-deck-on-a-web-host.md).

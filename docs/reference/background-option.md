@@ -130,5 +130,7 @@ the dim of the background option must be a number from 0 to 1, such as 0.4, and 
 
 The render stops with the path of an image file that it cannot read.
 
-For the steps, see [Put a picture behind a slide](../how-to/put-a-picture-behind-a-slide.md).
-`docs/slide-backgrounds.md` gives the reasons for the design.
+For the steps, see
+[Put a picture or a color behind a slide](../how-to/put-a-picture-behind-a-slide.md).
+For the design, see
+[Slide backgrounds](https://github.com/rellen/expresso/blob/main/docs/slide-backgrounds.md).

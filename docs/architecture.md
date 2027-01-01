@@ -1031,10 +1031,13 @@ An element is the content of a slide. These are the elements at this time:
 - `Expresso.Element.Footnote`
 - `Expresso.Element.Shape`
 - `Expresso.Element.Chart`, with `Expresso.Element.Series`
+- `Expresso.Element.Hierarchy`, the element `tree`, with `Expresso.Element.Node` and
+  `Expresso.Element.Frame`
 - `Expresso.Element.Callout`
 - `Expresso.Element.Toc`, with `Expresso.Element.TocEntry`
 - `Expresso.Element.Stat`
 - `Expresso.Element.Icon`
+- `Expresso.Element.Note`, which shows nothing on the slide, so it has no render function
 
 ### Parts of an element module
 
@@ -1069,8 +1072,8 @@ defstruct [:class, :src, :alt, :width, :goto, __spark_metadata__: nil] ++
 The overlay fields are `at`, `steps`, `el`, `effect`, `speed`, `morph`, `easing`,
 `signature` and `on`.
 The overlay code reads each field by name with `Map.get/2`, so a struct without a field
-fails only at run time. Therefore one list gives the fields, and 29 structs take them from
-it: the 27 targets of the element entities, and `Expresso.Element.Lines` and
+fails only at run time. Therefore one list gives the fields. The target of each element
+entity takes them from it, and so do `Expresso.Element.Lines` and
 `Expresso.Element.TocEntry`, which no entity makes. `Expresso.Overlay` depends on no
 module of Expresso, so the call at compile time adds no cycle.
 
@@ -2412,7 +2415,7 @@ block, is lost before the check, with no error.
 options `at`, `effect`, `speed`, `easing` and `morph`, and it gives each one an `on` child.
 The extension is data that Spark and `Expresso.Builder` read, so it has no macro for this.
 `test/expresso/overlay_fields_test.exs` reads `Expresso.Extension.sections/0`, and it makes
-sure that each of the 27 element entities has these options and the `on` child, and that
+sure that each element entity has these options and the `on` child, and that
 its struct has the fields of `Expresso.Overlay.fields/0`.
 
 To add an overlay option, do these steps:

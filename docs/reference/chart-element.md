@@ -79,6 +79,31 @@ The chart also takes the overlay options, such as `at`, `effect` and the `on` en
 A series also takes the overlay options, so a series can show at its own step without
 `reveal`.
 
+## Kinds
+
+The link of each kind goes to the guide with its steps:
+
+| Kind | The series | The labels |
+| --- | --- | --- |
+| [`:bar`](../how-to/show-data-in-a-chart.md) | One or more. Each category has a group of bars, one for each series. | The value of each bar, and the categories under the axis. |
+| [`:line`](../how-to/show-data-in-a-chart.md) | One or more. Each series is a line with a dot for each value. | The name and the last value at the end of each line. |
+| [`:pie`](../how-to/show-data-in-a-chart.md) | Exactly one. Each category is a slice, from the top and clockwise. | The name and the part in percent of each slice, in a legend at the right. |
+| [`:treemap`](../how-to/show-parts-of-a-whole-in-a-treemap-or-a-sunburst.md) | Exactly one. Each category is a box, and a group holds its parts. | The name and the value of each part, and the name of each group in a strip at its top. |
+| [`:sunburst`](../how-to/show-parts-of-a-whole-in-a-treemap-or-a-sunburst.md) | Exactly one. Each level of the groups is a ring, and each category is an arc of the outer rings. | The name of each arc, and the part in percent of each group at the top level, in a legend at the right. |
+| [`:voronoi`](../how-to/show-parts-of-a-whole-in-a-treemap-or-a-sunburst.md) | Exactly one. Each category is a cell of a convex shape, and a group is the cell that holds its parts. | The name and the value of each part in its cell. The part in percent of each group at the top level, in a legend at the right. See [a Voronoi treemap](#a-voronoi-treemap). |
+| [`:sankey`](../how-to/show-flows-between-nodes-in-a-chart.md) | Exactly one. Each category is a path of nodes, and its value goes along each link of the path. | The name and the value of each node. See [the labels](#labels). |
+| [`:alluvial`](../how-to/show-flows-between-nodes-in-a-chart.md) | Exactly one. Each category is a path with one name for each column. | As a sankey, and a title over each column. See [an alluvial chart](#an-alluvial-chart). |
+| [`:parallel_sets`](../how-to/show-flows-between-nodes-in-a-chart.md) | Exactly one. Each category is a path with one name for each column, and it is one ribbon through the columns. | As an alluvial chart. See [a parallel sets chart](#a-parallel-sets-chart). |
+| [`:chord`](../how-to/show-flows-between-nodes-in-a-chart.md) | Exactly one. Each category is a path of nodes, as in a sankey, and each link is a chord between two arcs of a ring. | The name and the total of each node, outside its arc. See [a chord chart](#a-chord-chart). |
+| [`:scatter`](../how-to/show-points-in-a-scatter-plot.md) | None. Each `point` entity is one mark, at its x value and its y value. | The ticks of the two axes, and a legend at the right. See [a scatter plot](#a-scatter-plot). |
+| [`:bubble`](../how-to/show-points-in-a-scatter-plot.md) | None. A scatter plot with a `size` for each point. | As a scatter plot. |
+| [`:waterfall`](../how-to/show-how-a-total-changes-in-a-waterfall-chart.md) | Exactly one. The first value is the start, each other number is a change, and `:total` marks a total column. | The value of each total, and the change and the running total of each change. See [a waterfall chart](#a-waterfall-chart). |
+
+A bar chart and a line chart have one axis, which starts at zero and holds each value, with
+approximately five round ticks. The axis stays the same at each step, so it does not move
+when a series shows. A chart with two or more series has a legend above the plot, and each
+item of the legend shows and dims with its series.
+
 ## `highlight` option
 
 The `highlight` option puts one group of series or of categories in focus at each step.
@@ -197,6 +222,9 @@ end
 `Expresso.Builder` takes the frames in the `timeline` key, such as
 `chart(:bar, title: "Orders", categories: ["North"], timeline: [frame("2024", elements: [series("Orders", [120])])])`.
 
+For the steps, see
+[Show a change over time in a chart](../how-to/show-a-change-over-time-in-a-chart.md).
+
 These rules apply to the frames:
 
 - The first frame shows at each step of the chart until the second frame. Each later frame
@@ -243,29 +271,6 @@ first frame. The numbers with `count true` need the script of the presenter.
 A label of a value or of the axis has each digit of its number and no exponent, such as
 `0.00025`. The axis of very small values, such as `0.0000001`, has round ticks, and each
 tick has a label in the same form.
-
-## Kinds
-
-| Kind | The series | The labels |
-| --- | --- | --- |
-| `:bar` | One or more. Each category has a group of bars, one for each series. | The value of each bar, and the categories under the axis. |
-| `:line` | One or more. Each series is a line with a dot for each value. | The name and the last value at the end of each line. |
-| `:pie` | Exactly one. Each category is a slice, from the top and clockwise. | The name and the part in percent of each slice, in a legend at the right. |
-| `:treemap` | Exactly one. Each category is a box, and a group holds its parts. | The name and the value of each part, and the name of each group in a strip at its top. |
-| `:sunburst` | Exactly one. Each level of the groups is a ring, and each category is an arc of the outer rings. | The name of each arc, and the part in percent of each group at the top level, in a legend at the right. |
-| `:voronoi` | Exactly one. Each category is a cell of a convex shape, and a group is the cell that holds its parts. | The name and the value of each part in its cell. The part in percent of each group at the top level, in a legend at the right. See [a Voronoi treemap](#a-voronoi-treemap). |
-| `:sankey` | Exactly one. Each category is a path of nodes, and its value goes along each link of the path. | The name and the value of each node. See [the labels](#labels). |
-| `:alluvial` | Exactly one. Each category is a path with one name for each column. | As a sankey, and a title over each column. See [an alluvial chart](#an-alluvial-chart). |
-| `:parallel_sets` | Exactly one. Each category is a path with one name for each column, and it is one ribbon through the columns. | As an alluvial chart. See [a parallel sets chart](#a-parallel-sets-chart). |
-| `:chord` | Exactly one. Each category is a path of nodes, as in a sankey, and each link is a chord between two arcs of a ring. | The name and the total of each node, outside its arc. See [a chord chart](#a-chord-chart). |
-| `:scatter` | None. Each `point` entity is one mark, at its x value and its y value. | The ticks of the two axes, and a legend at the right. See [a scatter plot](#a-scatter-plot). |
-| `:bubble` | None. A scatter plot with a `size` for each point. | As a scatter plot. |
-| `:waterfall` | Exactly one. The first value is the start, each other number is a change, and `:total` marks a total column. | The value of each total, and the change and the running total of each change. See [a waterfall chart](#a-waterfall-chart). |
-
-A bar chart and a line chart have one axis, which starts at zero and holds each value, with
-approximately five round ticks. The axis stays the same at each step, so it does not move
-when a series shows. A chart with two or more series has a legend above the plot, and each
-item of the legend shows and dims with its series.
 
 ## Groups of a treemap and a sunburst
 
@@ -1113,117 +1118,6 @@ year,month,Web,Shop
 
 The watch mode renders the deck again after a change to the file.
 
-## Errors
-
-The compiler gives an error for these:
-
-- a series with a different number of values than the categories;
-- a chart with no categories and no `src`, or with both;
-- a chart with no series, or with more than 8 series;
-- a pie with more than one series, with more than 8 categories, with a negative value, or
-  with `reveal`;
-- a treemap, a sunburst or a Voronoi treemap with more than one series, with a negative
-  value or with `reveal`;
-- a treemap, a sunburst or a Voronoi treemap with more than 8 groups at the top level;
-- a Voronoi treemap with frames, with `count` or with the effect `:grow`, on the chart or
-  on its series;
-- a `shape` on a chart that is not a Voronoi treemap;
-- a `shape` that is a concave polygon, a polygon that crosses itself or a polygon with fewer
-  than 3 points;
-- a `shape` with a point outside the unit box;
-- a category with a level with no name, a category that shows two times, and a category
-  that is also a group;
-- a list of levels or the `levels` option on a bar chart, a line chart or a pie, `levels`
-  without `src`, and an empty `separator`;
-- a chart with frames and a `series` of its own;
-- a frame with series that are not the series of the first frame, in the same order;
-- a series of a later frame with an overlay option, such as `at`, `effect`, `speed`,
-  `easing`, `morph` or an `on` entity, or with a `class`;
-- `sort` on a line chart or a pie, `count` on a chart without frames, and `frames` without
-  `src`;
-- `delimiter` without `src`, and a `delimiter` that is not one character, or that is a
-  quote or a line break;
-- a `thumbnail` with the number of a frame that the chart does not have. A chart without
-  frames has one frame, so it takes only `1`, `:first` and `:last`;
-- `frame_label: :top_left` on a pie or a sunburst;
-- a `flow` in a chart that is not a chart of flows, also in a frame;
-- a chart of flows with flows and also `categories`, a `series` or `src`;
-- a frame with flows and also a series;
-- a chart of flows with more than one series, with the effect `:grow` or with `count`;
-- a chart of flows with frames and `reveal`;
-- a category with one node, a node with no name, a flow from a node to the same node, and a
-  negative value;
-- a chart of flows with `levels` that names one column;
-- an alluvial chart or a parallel sets chart with `levels` that does not give one title for
-  each column;
-- a category of a parallel sets chart that names a different number of columns from the
-  first category;
-- a `node` in a chart that is not a chart of flows;
-- two `node` entities for one node, and a `node` with a name that no flow has;
-- a `node` with `column` in a chart of flows that is not a sankey;
-- `highlight` with `reveal`, with `dim`, with frames, or with a series that has an overlay
-  option;
-- an empty `highlight`, an empty group, a name of a series and of a category, and a group of
-  series and categories;
-- a name in `highlight` that is not the name of a series or of a category. For a treemap or
-  a sunburst, the message gives each part and each group, and for a chart of flows, each
-  node;
-- `whole_first` without `highlight`;
-- a group of `highlight` at a step at which the chart does not show;
-- a `point` in a chart that is not a scatter plot, and `x_label`, `y_label`, `x_range`,
-  `y_range`, `x_scale` or `y_scale` on such a chart;
-- a scatter plot with no point, with two points of one name, or with an
-  option of the other kinds, such as `categories` or `sort`;
-- a point without `x` or `y`;
-- a range with its low end at or above its high end, and a value outside its range;
-- a value or a range of zero or less on a logarithmic axis;
-- a name in `labels` that no point has;
-- a scatter plot with frames and points of its own, or with `highlight`;
-- a later frame of a scatter plot without the points of the first frame, or with a point of
-  a different symbol, color or series;
-- a later frame of a scatter plot with an overlay option or a class;
-- a name in `highlight` that is not a point, a category or a series;
-- `highlight` with a point or a series that has an overlay option;
-- a scatter plot with `src` and points, and a column option such as `x` without `src`;
-- a column that the file does not have, and a cell of `x`, `y` or `size` that is not a
-  number;
-- a scatter plot with points and series, a series with values or with no point, more than
-  8 series, and two series of one name;
-- a point of a series with a category, and a `symbol` or a `color` on a series of the other
-  kinds;
-- a number as the color of some points and not of the others;
-- `color_scale` or `color_mid` without a number as a color, and `color_mid` without
-  `color_scale :diverging`;
-- a size of zero or less, and a point without a size in a chart with sizes or in a bubble
-  chart;
-- more than 6 categories of the symbol, and more than 8 categories of the color;
-- an `opacity` outside 0 to 1, and a `jitter` outside 0 to 0.2;
-- a waterfall chart with no series or with more than one series, and a series without one
-  value for each category;
-- a first value of a waterfall chart that is not a number, and a value that is not a number,
-  `:total` or `{:total, value}`;
-- a total with a value that does not agree with the sum before it;
-- a cell in the file of a waterfall chart that is not a number, `total`, or `total` and a
-  number;
-- `totals :complete` without `reveal`;
-- a series of a waterfall chart with `reveal` and an `at` option or an `on` entity;
-- `totals`, `spans` or `direction` on the other kinds;
-- `value_range` with its low end at or above its high end, and a column that goes past an
-  end of `value_range`;
-- `value_range` or `:total` on the other kinds;
-- a later frame of a waterfall chart with a total at a category that is not a total in the
-  first frame.
-
-The compiler also gives an error for these:
-
-- a file that it cannot read or that is not UTF-8;
-- a quote with no closing quote;
-- text after a closing quote;
-- a row with a cell that is not a number.
-
-The message names the file, and the line of a row. `Expresso.Builder.deck/2` raises a
-`Spark.Error.DslError` with the same message.
-
 ## Colors
 
 The theme gives the colors of the series as `--chart-1` to `--chart-8`, in a fixed order:
@@ -1241,11 +1135,12 @@ the other elements leave in the slide. Thus a chart fits in a small window.
 ## HTML
 
 The document writes a `figure` element with the classes `chart` and `chart-bar`,
-`chart-line`, `chart-pie`, `chart-treemap`, `chart-sunburst`, `chart-sankey`,
-`chart-alluvial`, `chart-parallel-sets`, `chart-chord`, `chart-scatter`, `chart-bubble` or
-`chart-waterfall`. It holds an `svg` element with `role="img"` and the `title` as its
-`aria-label`. It also holds a `table` with the class `chart-table` that holds each value. The
-style sheet hides the table from the eye and not from a screen reader.
+`chart-line`, `chart-pie`, `chart-treemap`, `chart-sunburst`, `chart-voronoi`,
+`chart-sankey`, `chart-alluvial`, `chart-parallel-sets`, `chart-chord`, `chart-scatter`,
+`chart-bubble` or `chart-waterfall`. It holds an `svg` element with `role="img"` and the
+`title` as its `aria-label`. It also holds a `table` with the class `chart-table` that
+holds each value. The style sheet hides the table from the eye and not from a screen
+reader.
 
 The table has a column header for each series and a row header for each category. Its top
 left corner is a `td` cell, because it names nothing. Each series is a `g` element with the
@@ -1308,3 +1203,127 @@ A box of a treemap is a `rect` with the class `chart-tile` for a part or `chart-
 group. An arc of a sunburst is a `circle` with the class `chart-ring` and `chart-depth-1`,
 `chart-depth-2` or `chart-depth-3` for its level. A group of the top level is a `g` element
 with the class of its color, such as `chart-c1`.
+
+## Errors
+
+The compiler gives an error for each problem in these lists. `Expresso.Builder.deck/2`
+raises a `Spark.Error.DslError` with the same message.
+
+### Each chart
+
+- a series with a different number of values than the categories;
+- a chart with no categories and no `src`, or with both;
+- a chart with no series, or with more than 8 series;
+- a list of levels or the `levels` option on a bar chart, a line chart or a pie, `levels`
+  without `src`, and an empty `separator`;
+- a chart with frames and a `series` of its own;
+- a frame with series that are not the series of the first frame, in the same order;
+- a series of a later frame with an overlay option, such as `at`, `effect`, `speed`,
+  `easing`, `morph` or an `on` entity, or with a `class`;
+- `sort` on a line chart or a pie, `count` on a chart without frames, and `frames` without
+  `src`;
+- `delimiter` without `src`, and a `delimiter` that is not one character, or that is a
+  quote or a line break;
+- a `thumbnail` with the number of a frame that the chart does not have. A chart without
+  frames has one frame, so it takes only `1`, `:first` and `:last`;
+- `highlight` with `reveal`, with `dim`, with frames, or with a series that has an overlay
+  option;
+- an empty `highlight`, an empty group, a name of a series and of a category, and a group of
+  series and categories;
+- a name in `highlight` that is not the name of a series or of a category. For a treemap or
+  a sunburst, the message gives each part and each group, and for a chart of flows, each
+  node;
+- `whole_first` without `highlight`;
+- a group of `highlight` at a step at which the chart does not show.
+
+These errors are about the file of `src`. The message names the file, and the line of a
+row:
+
+- a file that it cannot read or that is not UTF-8;
+- a quote with no closing quote;
+- text after a closing quote;
+- a row with a cell that is not a number.
+
+### Pie, treemap, sunburst and Voronoi treemap
+
+- a pie with more than one series, with more than 8 categories, with a negative value, or
+  with `reveal`;
+- a treemap, a sunburst or a Voronoi treemap with more than one series, with a negative
+  value or with `reveal`;
+- a treemap, a sunburst or a Voronoi treemap with more than 8 groups at the top level;
+- a Voronoi treemap with frames, with `count` or with the effect `:grow`, on the chart or
+  on its series;
+- a `shape` on a chart that is not a Voronoi treemap;
+- a `shape` that is a concave polygon, a polygon that crosses itself or a polygon with fewer
+  than 3 points;
+- a `shape` with a point outside the unit box;
+- a category with a level with no name, a category that shows two times, and a category
+  that is also a group;
+- `frame_label: :top_left` on a pie or a sunburst.
+
+### Flows
+
+- a `flow` in a chart that is not a chart of flows, also in a frame;
+- a chart of flows with flows and also `categories`, a `series` or `src`;
+- a frame with flows and also a series;
+- a chart of flows with more than one series, with the effect `:grow` or with `count`;
+- a chart of flows with frames and `reveal`;
+- a category with one node, a node with no name, a flow from a node to the same node, and a
+  negative value;
+- a chart of flows with `levels` that names one column;
+- an alluvial chart or a parallel sets chart with `levels` that does not give one title for
+  each column;
+- a category of a parallel sets chart that names a different number of columns from the
+  first category;
+- a `node` in a chart that is not a chart of flows;
+- two `node` entities for one node, and a `node` with a name that no flow has;
+- a `node` with `column` in a chart of flows that is not a sankey.
+
+### Scatter plot
+
+- a `point` in a chart that is not a scatter plot, and `x_label`, `y_label`, `x_range`,
+  `y_range`, `x_scale` or `y_scale` on such a chart;
+- a scatter plot with no point, with two points of one name, or with an
+  option of the other kinds, such as `categories` or `sort`;
+- a point without `x` or `y`;
+- a range with its low end at or above its high end, and a value outside its range;
+- a value or a range of zero or less on a logarithmic axis;
+- a name in `labels` that no point has;
+- a scatter plot with frames and points of its own, or with `highlight`;
+- a later frame of a scatter plot without the points of the first frame, or with a point of
+  a different symbol, color or series;
+- a later frame of a scatter plot with an overlay option or a class;
+- a name in `highlight` that is not a point, a category or a series;
+- `highlight` with a point or a series that has an overlay option;
+- a scatter plot with `src` and points, and a column option such as `x` without `src`;
+- a column that the file does not have, and a cell of `x`, `y` or `size` that is not a
+  number;
+- a scatter plot with points and series, a series with values or with no point, more than
+  8 series, and two series of one name;
+- a point of a series with a category, and a `symbol` or a `color` on a series of the other
+  kinds;
+- a number as the color of some points and not of the others;
+- `color_scale` or `color_mid` without a number as a color, and `color_mid` without
+  `color_scale :diverging`;
+- a size of zero or less, and a point without a size in a chart with sizes or in a bubble
+  chart;
+- more than 6 categories of the symbol, and more than 8 categories of the color;
+- an `opacity` outside 0 to 1, and a `jitter` outside 0 to 0.2.
+
+### Waterfall chart
+
+- a waterfall chart with no series or with more than one series, and a series without one
+  value for each category;
+- a first value of a waterfall chart that is not a number, and a value that is not a number,
+  `:total` or `{:total, value}`;
+- a total with a value that does not agree with the sum before it;
+- a cell in the file of a waterfall chart that is not a number, `total`, or `total` and a
+  number;
+- `totals :complete` without `reveal`;
+- a series of a waterfall chart with `reveal` and an `at` option or an `on` entity;
+- `totals`, `spans` or `direction` on the other kinds;
+- `value_range` with its low end at or above its high end, and a column that goes past an
+  end of `value_range`;
+- `value_range` or `:total` on the other kinds;
+- a later frame of a waterfall chart with a total at a category that is not a total in the
+  first frame.

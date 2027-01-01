@@ -25,6 +25,9 @@ end
 `Expresso.Builder` takes the same options, such as
 `table(caption: "Keys", header: true, elements: [row(["Key", "Action"])])`.
 
+For the steps, see
+[Animate a row of a table](../how-to/animate-elements.md#animate-a-row-of-a-table).
+
 ## Options of the table
 
 | Option | Value | Effect |

@@ -28,130 +28,173 @@ defmodule Expresso.MixProject do
   end
 
   # The groups of the pages come from Diataxis. See https://diataxis.fr. The
-  # site contains only user documentation. `CONTRIBUTING.md` lists contributor
-  # documents. The GIFs of the guides come from `mix expresso.gifs`, and the
-  # workflow publishes them to the branch `media`. See
+  # site contains only user documentation. `docs/development.md` lists the
+  # contributor documents. The GIFs of the guides come from `mix expresso.gifs`,
+  # and the workflow publishes them to the branch `media`. See
   # `docs/development/gifs.md`.
   defp docs do
     [
       main: "readme",
       source_url: "https://github.com/rellen/expresso",
       homepage_url: "https://rellen.github.io/expresso/",
-      # `docs/architecture.md` names these two. The function of Mix has no
-      # documentation, and the compiler is in this file, so it has no page in
-      # the site. This option tells ExDoc to write each name with no link.
-      skip_code_autolink_to: ["Mix.Tasks.Help.run/1", "Mix.Tasks.Compile.Presenter"],
-      extras: [
-        "README.md",
-        "docs/tutorials/make-your-first-deck.md",
-        "docs/how-to/present-a-deck.md",
-        "docs/how-to/add-transitions.md",
-        "docs/how-to/animate-elements.md",
+      extras: ["README.md" | Enum.flat_map(doc_groups(), &elem(&1, 1))],
+      groups_for_extras: doc_groups(),
+      groups_for_modules: [
+        "For a deck": [
+          Expresso,
+          Expresso.Builder,
+          Expresso.Template,
+          Expresso.Template.Deck,
+          Expresso.Template.Slide,
+          Expresso.Palette,
+          Expresso.Palette.Builtin,
+          Expresso.Highlight,
+          Expresso.Check.Tools
+        ],
+        # ExDoc puts a module with no group before the groups. The Mix tasks
+        # have a tab of their own, so they get no group.
+        "Internal modules": ~r/^Expresso/
+      ]
+    ]
+  end
+
+  # The sidebar shows the groups and their pages in this sequence.
+  defp doc_groups do
+    [
+      Tutorials: [
+        "docs/tutorials/make-your-first-deck.md"
+      ],
+      "How-to: start a deck": [
+        "docs/how-to/render-a-deck-in-your-project.md",
         "docs/how-to/make-a-deck-from-data.md",
+        "docs/how-to/show-the-plan-of-a-talk.md",
+        "docs/how-to/keep-backup-slides.md"
+      ],
+      "How-to: content of a slide": [
+        "docs/how-to/show-code.md",
+        "docs/how-to/show-a-key-number.md",
+        "docs/how-to/add-icons-to-a-slide.md",
+        "docs/how-to/draw-attention-with-a-callout.md",
+        "docs/how-to/cite-your-sources.md",
+        "docs/how-to/show-a-video.md",
+        "docs/how-to/play-a-sound.md",
+        "docs/how-to/show-a-web-page.md",
+        "docs/how-to/share-the-slides-with-a-qr-code.md"
+      ],
+      "How-to: charts": [
         "docs/how-to/show-data-in-a-chart.md",
         "docs/how-to/show-a-change-over-time-in-a-chart.md",
         "docs/how-to/show-parts-of-a-whole-in-a-treemap-or-a-sunburst.md",
-        "docs/how-to/show-flows-between-nodes-in-a-chart.md",
         "docs/how-to/show-points-in-a-scatter-plot.md",
         "docs/how-to/show-how-a-total-changes-in-a-waterfall-chart.md",
-        "docs/how-to/show-a-hierarchy-as-a-tree.md",
-        "docs/how-to/animate-a-supervision-tree.md",
-        "docs/how-to/draw-a-graph-from-graphviz-or-d2.md",
+        "docs/how-to/show-flows-between-nodes-in-a-chart.md"
+      ],
+      "How-to: diagrams and trees": [
         "docs/how-to/draw-a-diagram-from-mermaid.md",
-        "docs/how-to/show-code.md",
-        "docs/how-to/check-the-layout.md",
-        "docs/how-to/check-a-deck.md",
-        "docs/how-to/export-a-deck.md",
-        "docs/how-to/style-one-slide.md",
+        "docs/how-to/draw-a-graph-from-graphviz-or-d2.md",
         "docs/how-to/move-a-diagram-part.md",
+        "docs/how-to/show-a-hierarchy-as-a-tree.md",
+        "docs/how-to/animate-a-supervision-tree.md"
+      ],
+      "How-to: steps and motion": [
+        "docs/how-to/animate-elements.md",
+        "docs/how-to/explain-code-step-by-step.md",
         "docs/how-to/explain-a-formula-step-by-step.md",
         "docs/how-to/show-the-steps-of-a-proof.md",
         "docs/how-to/point-at-a-part-of-a-slide.md",
-        "docs/how-to/show-a-web-page.md",
-        "docs/how-to/show-a-video.md",
-        "docs/how-to/play-a-sound.md",
-        "docs/how-to/share-the-slides-with-a-qr-code.md",
-        "docs/how-to/put-a-deck-on-a-web-host.md",
-        "docs/how-to/cite-your-sources.md",
-        "docs/how-to/draw-attention-with-a-callout.md",
-        "docs/how-to/show-the-plan-of-a-talk.md",
-        "docs/how-to/show-a-key-number.md",
-        "docs/how-to/add-icons-to-a-slide.md",
-        "docs/how-to/move-elements-between-slides.md",
-        "docs/how-to/keep-backup-slides.md",
-        "docs/how-to/run-a-deck-by-time.md",
-        "docs/how-to/rehearse-a-talk.md",
-        "docs/how-to/write-notes-for-the-speaker.md",
-        "docs/how-to/make-a-deck-accessible.md",
-        "docs/how-to/make-templates.md",
+        "docs/how-to/add-transitions.md",
+        "docs/how-to/move-elements-between-slides.md"
+      ],
+      "How-to: colors and style": [
         "docs/how-to/use-colors-of-your-own.md",
-        "docs/how-to/render-a-deck-in-your-project.md",
-        "docs/how-to/put-files-into-the-css.md",
-        "docs/how-to/put-a-picture-behind-a-slide.md",
         "docs/how-to/give-a-deck-two-variants.md",
+        "docs/how-to/style-one-slide.md",
+        "docs/how-to/put-a-picture-behind-a-slide.md",
+        "docs/how-to/put-files-into-the-css.md",
+        "docs/how-to/make-templates.md"
+      ],
+      "How-to: check and publish": [
+        "docs/how-to/check-a-deck.md",
+        "docs/how-to/check-the-layout.md",
+        "docs/how-to/make-a-deck-accessible.md",
+        "docs/how-to/export-a-deck.md",
+        "docs/how-to/put-a-deck-on-a-web-host.md"
+      ],
+      "How-to: give the talk": [
+        "docs/how-to/write-notes-for-the-speaker.md",
+        "docs/how-to/rehearse-a-talk.md",
+        "docs/how-to/present-a-deck.md",
+        "docs/how-to/run-a-deck-by-time.md"
+      ],
+      "Reference: deck and slides": [
         "docs/reference/deck-options.md",
-        "docs/reference/presenter.md",
-        "docs/reference/transition-option.md",
-        "docs/reference/placement.md",
-        "docs/reference/accessibility.md",
-        "docs/reference/lang-option.md",
-        "docs/reference/dim-contrast-option.md",
-        "docs/reference/dim-graphic-opacity-option.md",
-        "docs/reference/external-option.md",
-        "docs/reference/description-option.md",
-        "docs/reference/link-preview-options.md",
-        "docs/reference/slide-size.md",
-        "docs/reference/scale-option.md",
-        "docs/reference/morph-option.md",
-        "docs/reference/overlay-options.md",
-        "docs/reference/step-labels.md",
-        "docs/reference/css-option.md",
-        "docs/reference/background-option.md",
-        "docs/reference/goto-option.md",
+        "docs/reference/slide-options.md",
         "docs/reference/hidden-option.md",
-        "docs/reference/reveal-with-slide-option.md",
-        "docs/reference/advance-option.md",
-        "docs/reference/time-option.md",
+        "docs/reference/root-option.md",
+        "docs/reference/external-option.md",
+        "docs/reference/lang-option.md",
+        "docs/reference/description-option.md",
+        "docs/reference/link-preview-options.md"
+      ],
+      "Reference: elements": [
+        "docs/reference/placement.md",
         "docs/reference/text-box-element.md",
         "docs/reference/text-area-element.md",
-        "docs/reference/image-element.md",
         "docs/reference/list-element.md",
+        "docs/reference/columns-element.md",
+        "docs/reference/spacer-element.md",
         "docs/reference/table-element.md",
         "docs/reference/quotation-element.md",
-        "docs/reference/spacer-element.md",
-        "docs/reference/columns-element.md",
-        "docs/reference/math-element.md",
-        "docs/reference/diagram-element.md",
-        "docs/reference/qr-code-element.md",
-        "docs/reference/footnote-element.md",
-        "docs/reference/note-element.md",
         "docs/reference/callout-element.md",
+        "docs/reference/footnote-element.md",
         "docs/reference/toc-element.md",
         "docs/reference/stat-element.md",
         "docs/reference/icon-element.md",
-        "docs/reference/shape-element.md",
-        "docs/reference/chart-element.md",
-        "docs/reference/tree-element.md",
-        "docs/reference/code-element.md",
-        "docs/reference/window-option.md",
-        "docs/reference/layout-check.md",
-        "docs/reference/check-option.md",
-        "docs/reference/export-options.md",
-        "docs/reference/class-option.md",
-        "docs/reference/embed-element.md",
+        "docs/reference/image-element.md",
         "docs/reference/video-element.md",
         "docs/reference/audio-element.md",
-        "docs/reference/template-option.md",
-        "docs/reference/root-option.md",
-        "docs/reference/theme-option.md",
-        "docs/overlays.md",
-        "docs/architecture.md"
+        "docs/reference/embed-element.md",
+        "docs/reference/qr-code-element.md",
+        "docs/reference/code-element.md",
+        "docs/reference/math-element.md",
+        "docs/reference/diagram-element.md",
+        "docs/reference/mermaid-part-names.md",
+        "docs/reference/tree-element.md",
+        "docs/reference/chart-element.md",
+        "docs/reference/shape-element.md",
+        "docs/reference/note-element.md"
       ],
-      groups_for_extras: [
-        Tutorials: ~r"docs/tutorials/",
-        "How-to guides": ~r"docs/how-to/",
-        Reference: ~r"docs/reference/",
-        Explanation: ["docs/overlays.md", "docs/architecture.md"]
+      "Reference: steps and motion": [
+        "docs/reference/overlay-options.md",
+        "docs/reference/step-labels.md",
+        "docs/reference/reveal-with-slide-option.md",
+        "docs/reference/advance-option.md",
+        "docs/reference/time-option.md",
+        "docs/reference/goto-option.md",
+        "docs/reference/transition-option.md",
+        "docs/reference/morph-option.md"
+      ],
+      "Reference: colors and style": [
+        "docs/reference/theme-option.md",
+        "docs/reference/dim-contrast-option.md",
+        "docs/reference/dim-graphic-opacity-option.md",
+        "docs/reference/css-option.md",
+        "docs/reference/class-option.md",
+        "docs/reference/background-option.md",
+        "docs/reference/window-option.md",
+        "docs/reference/template-option.md",
+        "docs/reference/slide-size.md",
+        "docs/reference/scale-option.md"
+      ],
+      "Reference: presenter and command": [
+        "docs/reference/presenter.md",
+        "docs/reference/accessibility.md",
+        "docs/reference/check-option.md",
+        "docs/reference/layout-check.md",
+        "docs/reference/export-options.md"
+      ],
+      Explanation: [
+        "docs/explanation/how-steps-work.md"
       ]
     ]
   end

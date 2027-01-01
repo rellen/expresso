@@ -37,10 +37,8 @@ in the list.
 
 ## A file next to the document
 
-With `external true`, the document does not hold the image file. The render writes a copy
-of the file into a directory next to the output file, such as `talk_files/` for
-`talk.html`. Each `img` element holds the relative address of the copy, such as
-`talk_files/team-3f2a1c9e.jpg`.
+With `external true`, the document does not hold the image file. Each `img` element holds
+the relative address of the copy, such as `talk_files/team-3f2a1c9e.jpg`:
 
 ```elixir
 slide "the team" do
@@ -51,18 +49,11 @@ slide "the team" do
 end
 ```
 
-- The document is smaller. A photograph of 500 KB adds approximately 670 KB to a document
-  as a data URI, and 60 bytes as an address.
-- A web host can keep the copy in its cache. A change to the text of the deck then does
-  not send the image again.
-- The `img` element has `loading="lazy"`. See "When the browser gets the file".
-- Two elements with the same file share one copy.
-- The output must be a file. With `-`, the standard output, the renderer raises an
-  `ArgumentError` that names the image and the option.
-- Send the directory with the document. A document with no copy shows the `alt` text.
+The document is then smaller. A photograph of 500 KB adds approximately 670 KB to a
+document as a data URI, and 60 bytes as an address.
 
-[The external option](external-option.md) gives the option of the deck, the directory and
-the error.
+[The external option](external-option.md) gives the option of the deck, the directory of
+the copies, their rules and the error.
 
 ### When the browser gets the file
 

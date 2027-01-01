@@ -144,5 +144,5 @@ end
   `./priv/templates/slides/` before a render. A module in one of these files is available
   as a template.
 - The watch mode renders again after a change to a file in `./priv/templates/`.
-- For the design of the templates, see "Templates" in
-  [the architecture](../architecture.md).
+- For the design of the templates, see
+  [Templates](https://github.com/rellen/expresso/blob/main/docs/architecture.md#templates).

@@ -22,6 +22,8 @@ end
 `Expresso.Builder` takes the same options, such as `toc(reveal: true, dim: true)` and
 `slide("why", section: "Why a release")`.
 
+For the steps, see [Show the plan of a talk](../how-to/show-the-plan-of-a-talk.md).
+
 ## `section` option of a slide
 
 | Option | Value | Effect |

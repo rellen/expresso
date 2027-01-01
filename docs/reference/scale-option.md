@@ -73,4 +73,5 @@ A page of `--pdf` has the same layout as the picture of `--png` with the same `-
 Each page of the handout keeps the text size of paper. See
 [The export options](export-options.md).
 
-`docs/small-windows.md` in the repository gives the reasons for the design.
+For the design, see
+[A slide in a small window](https://github.com/rellen/expresso/blob/main/docs/small-windows.md).

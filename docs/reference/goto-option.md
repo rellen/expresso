@@ -1,7 +1,8 @@
 # `goto` option
 
 The `goto` option makes an element a link to a slide and a step of the deck. A click on
-the link in the present view goes to that step.
+the link in the present view goes to that step. For a link to a backup slide, see
+[Keep backup slides for the questions](../how-to/keep-backup-slides.md).
 
 ## Where you write it
 

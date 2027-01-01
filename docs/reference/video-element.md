@@ -52,31 +52,11 @@ and `controls true` lets the presenter turn the sound on.
 ## Controls
 
 With `controls true`, a click on the video goes to the controls, and not to the presenter.
-The next key depends on how you went to the controls:
+The next key goes to the presenter or to the controls, as for a sound. See
+[Controls of the audio element](audio-element.md#controls).
 
-| You used | The next key |
-| --- | --- |
-| A mouse, a pen or a finger | Each key goes to the presenter, so `Space` shows the next step. |
-| `Tab` | `Space`, `Enter` and the arrow keys go to the controls. Each other key goes to the presenter, so `j` shows the next step. |
-
-After a click on the button for full screen, each key also goes to the presenter: `j` shows
-the next step in full screen, and `f` or `Esc` ends the full screen. The controls of a sound
-have the same rules, and [Controls](audio-element.md#controls) in the reference of the
-`audio` element gives the details.
-
-## Controls in forced colors
-
-Chromium does not show the controls of a video in forced colors, such as the high contrast
-mode of Windows. It draws the controls on a white panel under the picture. With a dark color
-scheme, the time and the track of the controls are white or cyan on that panel, so they do
-not show. This is a defect of the browser, and not of Expresso. A page with no style sheet
-gives the same panel, and the style sheet of the deck cannot change it.
-
-A video without controls has no panel. For an audience that can use forced colors, do
-these steps:
-
-1. Remove `controls true` from the video, or give `controls false`. The default is `false`.
-2. Play and pause the video with the keys of the deck.
+After a click on the button for full screen, each key goes to the presenter: `j` shows the
+next step in full screen, and `f` or `Esc` ends the full screen.
 
 These keys of the present view and of the speaker view control a video without controls:
 
@@ -87,9 +67,14 @@ These keys of the present view and of the speaker view control a video without c
 | `o` or `m` | The video pauses behind the overview or the menu. When the overview or the menu closes with no move, the video goes on from the same time. |
 | A key that goes to another slide | The video pauses. A move back starts it again from the start. |
 
-A video without controls has no sound, because a browser starts a video with sound only
-after a click. A click on the video goes to the next step. The captions show, and the
-presenter cannot turn them off.
+A video without controls has no sound. A click on the video goes to the next step. The
+captions show, and the presenter cannot turn them off.
+
+## Controls in forced colors
+
+In forced colors, such as the high contrast mode of Windows, Chromium does not show the
+controls of a video. See
+[A video in forced colors](accessibility.md#a-video-in-forced-colors).
 
 ## Document
 
@@ -102,38 +87,17 @@ element of the present view its source the first time that it plays.
 
 ## A file next to the document
 
-With `external true`, the document does not hold the video file. The render writes a copy of the
-file into a directory next to the output file. The element `expresso-videos` holds the relative
-address of the copy:
+With `external true`, the document does not hold the video file. The element
+`expresso-videos` holds the relative address of the copy, such as
+`talk_files/run-3f2a1c9e.webm`.
 
-| Output file | Directory of the copies | Address in the document |
-| --- | --- | --- |
-| `talk.html` | `talk_files/` | `talk_files/run-3f2a1c9e.webm` |
-| `out/my talk.html` | `out/my talk_files/` | `my%20talk_files/run-3f2a1c9e.webm` |
-
-These rules apply:
-
-- The name of a copy holds the name of the file and eight digits from the SHA-256 of its
-  content. A changed file gets a new name, so a web host can keep a copy in its cache for
-  a long time.
-- Two elements with the same file and `external true` share one copy.
 - The browser asks for the file only when the video plays first, so the first slide does
   not wait for it. The browser can go to a time of the video before the whole file
   arrives.
 - The poster and the captions stay in the document, as data URIs.
-- The output must be a file. With `-`, the standard output, the document has no directory for
-  the copy. The renderer then raises an `ArgumentError` that names the video and the option.
-- Send the directory with the document. A document with no copy shows the poster.
-- The render does not remove an old copy from the directory.
 
-Each tool writes the copies next to its document:
-
-| Tool | Where the copies go |
-| --- | --- |
-| `mix expresso talk.exs talk.html` | `talk_files/`, next to `talk.html`. |
-| `--watch` | The watch server sends them, and a video can go to a time. With an output file, they also go next to that file. With no output file, the address starts with the name of the input file, such as `talk_files/` for `talk.exs`. |
-| `--check` | Next to the private document of a browser level, and next to the output file when the command has one. |
-| `--pdf` and `--png` | Next to the private documents of the export, and next to the output file when the command has one. |
+[The external option](external-option.md) gives the directory of the copies and their
+rules.
 
 ## Captions
 
@@ -168,13 +132,7 @@ The renderer raises an `ArgumentError` for a captions file that it cannot read.
 The renderer raises an `ArgumentError` for a video file or a poster that it cannot read.
 
 The renderer raises an `ArgumentError` for a video with `external true` when the output is
-the standard output:
-
-```text
-the video "demo/demo.webm" has external true, so the render must write a copy of the file
-next to the document. This render has no output file, so it has no directory for the copy.
-Give an output file, or remove the external option.
-```
+the standard output. See [the error of the external option](external-option.md#error).
 
 For the steps, see [Show a video](../how-to/show-a-video.md). For the settings of a web
 host, see [Put a deck on a web host](../how-to/put-a-deck-on-a-web-host.md).

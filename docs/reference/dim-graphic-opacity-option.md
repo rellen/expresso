@@ -3,6 +3,8 @@
 The `dim_graphic_opacity` option of a deck gives the opacity of a dimmed graphic: an image,
 an SVG file, an embed and a video. Without the option, a graphic dims with the opacity that
 keeps each role of text at [the dim_contrast option](dim-contrast-option.md).
+For the steps, see
+[Keep dimmed text readable](../how-to/make-a-deck-accessible.md#keep-dimmed-text-readable).
 
 ```elixir
 defmodule MyDeck do
@@ -60,4 +62,5 @@ the dim_graphic_opacity option must be a number that is more than 0 and not more
 
 With the option, the warning for a theme that does not dim names only the roles of text.
 
-`docs/dim-state.md` gives the reasons for the design.
+For the design, see
+[A dim state with a color for each role](https://github.com/rellen/expresso/blob/main/docs/dim-state.md).

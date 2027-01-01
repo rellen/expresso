@@ -47,6 +47,8 @@ light room. The next key shows the slide again.
 
 For a talk with a fixed time for each slide, see [Run a deck by time](run-a-deck-by-time.md).
 The deck then goes to each next step by itself, and the key `a` stops and starts its clock.
+To measure the time that each slide needs, see
+[Rehearse a talk and record the time of each slide](rehearse-a-talk.md).
 
 ## Go to a slide
 
@@ -102,6 +104,15 @@ On a touch screen, or when the window system uses a click with the Alt key, pres
 first. Each click or tap then zooms, and it does not change the step. Press `z` again to
 turn this off.
 
+## Show dimmed code and charts during a question
+
+1. Press `d` in the present view or in the speaker view. Each dimmed line of code and each
+   dimmed part of a chart then shows in full color, in the two windows.
+2. Answer the question.
+3. Press `j` to continue. The next step dims the code and the charts again.
+
+For each rule, see [the key d](../reference/code-element.md#key-d).
+
 ## Find a key
 
 1. Press `?` or `/` to open the list of keys.
@@ -124,13 +135,6 @@ When you open the list the next time, it shows each row again.
 2. To print each step, press `a`. The handout view has no page for step 0.
 3. Print the page from the browser, or save it as a PDF.
 
-A browser with no window can make the PDF with no key. `?all` at the end of the address
-gives each step:
-
-```sh
-chromium --headless --print-to-pdf=deck.pdf "file:///path/to/deck.html?all"
-```
-
-The name of the command can be `google-chrome` or `chrome`. Without `?all`, the PDF gets
-the pages that the `handout` options select. See
+To write the PDF from the command line, see
+[Write a PDF for paper](export-a-deck.md#write-a-pdf-for-paper). For the `handout` options, see
 [The handout view](../reference/presenter.md#handout-view).
