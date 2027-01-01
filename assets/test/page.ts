@@ -216,6 +216,8 @@ export type FakePage = {
   // Give one key to `main.ts`. The result tells if `main.ts` stopped the
   // default operation of the browser.
   press: (key: string | Key) => boolean;
+  // Close a dialog, as the browser does at `Escape`.
+  close: (dialog: "help" | "times") => void;
   // Release the key `Tab` on the element that then has the focus.
   tab: (target: unknown) => void;
   // Give the focus to an element, as the browser does in a press on it.
@@ -710,6 +712,7 @@ export function fakePage(
       });
       return stopped;
     },
+    close: (dialog) => (dialog === "help" ? help : times).close(),
     tab: (target) => call("document", "keyup", { key: "Tab", target }),
     focus: (target) => call("document", "focusin", { target }),
     click: (click) => {

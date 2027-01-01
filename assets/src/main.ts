@@ -943,14 +943,12 @@ function handle(input: Event, event?: UIEvent): void {
 }
 
 // A key with Control, Alt or Meta goes to the browser, and so does a key in a
-// field of text, such as the search of the list of keys. A key on an element
-// inside the list of keys also goes to the browser, so `Tab` moves the focus
-// to a section, and `Enter` or the space bar opens it. `Escape` in the list
-// closes the dialog, and the browser then sends `close`. A key in the table
-// of the times goes to the browser too, so the step does not change under
-// the table, and `Escape` closes it. A modifier key or a lock key alone, and
-// a key while an input method composes a character, also go to the browser.
-// Thus Shift between two digits keeps the digits.
+// field of text. While the list of keys or the table of the times is open,
+// each key goes to the browser: `Tab` moves the focus, and `Escape` closes the
+// dialog. The target of the key does not tell this, because `Tab` also moves
+// the focus from the dialog to the `body`. A modifier key or a lock key alone,
+// and a key while an input method composes a character, also go to the
+// browser. Thus Shift between two digits keeps the digits.
 const ALONE = new Set([
   "Shift",
   "CapsLock",
@@ -972,7 +970,7 @@ document.addEventListener("keydown", (event: KeyboardEvent) => {
   }
   const target = event.target as Element | null;
   const inside = (selector: string) => target?.closest?.(selector) != null;
-  if (inside(EDITABLE) || inside("#help") || inside("#times")) {
+  if (inside(EDITABLE) || overlayOpen()) {
     return;
   }
   // `Enter` and the space bar on the button of the menu press the button.

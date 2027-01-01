@@ -66,21 +66,16 @@ test("e before the first change of the step shows a table with no time", () => {
   ]);
 });
 
-test("a second e closes the table", () => {
-  page.press("e");
+// `Tab` moves the focus from the table to the `body`, so the key has no
+// target in the table.
+test("a key goes to the browser while the table is open, and the step stays", () => {
+  for (const key of ["j", "ArrowRight", "Tab", "Escape", "e"]) {
+    assert.equal(page.press(key), false);
+  }
 
-  assert.equal(open(), false);
-});
-
-test("a key on an element in the table goes to the browser, and the step stays", () => {
-  page.press("e");
-  const cell = {
-    closest: (selector: string) => (selector === "#times" ? cell : null),
-  };
-
-  assert.equal(page.press({ key: "j", target: cell }), false);
+  assert.equal(open(), true);
   assert.equal(page.location.hash, "#1.1");
-  page.press("e");
+  page.close("times");
 });
 
 test("a swipe in the table scrolls its lines, and the step stays", () => {
@@ -89,7 +84,7 @@ test("a swipe in the table scrolls its lines, and the step stays", () => {
 
   assert.equal(open(), true);
   assert.equal(page.location.hash, "#1.1");
-  page.press("e");
+  page.close("times");
 });
 
 test("the record counts the time of each step from the first change of the step", () => {
@@ -120,7 +115,7 @@ test("the record counts the time of each step from the first change of the step"
       "",
     ].join("\n"),
   );
-  page.press("e");
+  page.close("times");
 });
 
 test("a step that shows again adds to its time", () => {
@@ -137,7 +132,7 @@ test("a step that shows again adds to its time", () => {
     ['slide "slide 2"', "1", "1:15"],
   ]);
   assert.ok(shown("times-code")?.includes("advance [3_000, 20_000]"));
-  page.press("e");
+  page.close("times");
 });
 
 test("the clock of the steps does not run in a rehearsal", () => {
@@ -153,7 +148,7 @@ test("r starts a new record", () => {
     shown("times-total"),
     "No time yet. The timer starts at the first change of the step.",
   );
-  page.press("e");
+  page.close("times");
 
   page.press("j");
   pass(4000);
@@ -162,7 +157,7 @@ test("r starts a new record", () => {
     ['slide "slide 1"', "2", "0:04"],
     ['slide "slide 2"', "1", "No time"],
   ]);
-  page.press("e");
+  page.close("times");
 });
 
 test("the list of keys shows the key of the times", () => {

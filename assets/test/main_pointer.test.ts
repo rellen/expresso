@@ -186,12 +186,12 @@ test("f does nothing when the browser refuses full screen", () => {
   page.refuses = false;
 });
 
-test("f on the list of keys closes the list, and it does nothing more", () => {
+test("f on the list of keys does nothing", () => {
   page.press("?");
   page.press("f");
 
-  assert.equal(body.dataset.help, undefined);
   assert.equal(page.fullscreen, false);
+  page.close("help");
 });
 
 test("the handout view ignores clicks, swipes and f", () => {

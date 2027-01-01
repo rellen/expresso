@@ -45,9 +45,9 @@ Each decision is settled.
    not always the last step, because a deck can end with backup slides.
 6. **The table is a dialog of the document.** The renderer writes it with an empty table,
    as it writes the list of keys. `showModal` makes the slide inert, and `Escape` or a
-   click outside the dialog closes it. A key in the dialog goes to the browser, so the
-   step does not change under the table. The title takes the focus, so a dialog that is
-   taller than the window opens at its top.
+   click outside the dialog closes it. While the dialog is open, each key goes to the
+   browser, so the step does not change under the table, and a second `e` has no effect.
+   The title takes the focus, so a dialog that is taller than the window opens at its top.
 7. **The time of a step, and not only of a slide.** The clock of the steps counts each
    step. The table shows the sum for each slide, and the lines give a time for each step
    of a slide when its steps have different times.

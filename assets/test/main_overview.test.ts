@@ -111,7 +111,7 @@ test("a click or a swipe between the slides of the overview does nothing", () =>
   assert.equal(page.location.hash, "#2.1");
 });
 
-test("? lists the keys of the overview, and the next key closes only the list", () => {
+test("? lists the keys of the overview, and a key on the list does not close the overview", () => {
   page.press("?");
   const texts = page.keys().map((row) => row.text);
   assert.ok(texts.includes("Select the next slide"));
@@ -119,6 +119,7 @@ test("? lists the keys of the overview, and the next key closes only the list", 
   assert.ok(!texts.includes("Handout view"));
 
   page.press("Enter");
+  page.close("help");
   assert.equal(body.dataset.help, undefined);
   assert.equal(body.dataset.overview, "true");
   assert.equal(page.location.hash, "#2.1");
