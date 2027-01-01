@@ -956,41 +956,6 @@ html[data-transition="zoom"][data-direction="back"]::view-transition-new(
   font-size: 0.9em;
   color: var(--muted);
 }
-/*
- * Paper and the handout view show each frame of a tree as a small tree in a
- * grid, and not the tree that moves, as for the frames of a chart. Each small
- * tree has the size of the largest frame, so the trees compare.
- */
-.tree-frames {
-  display: none;
-  width: var(--tree-width, calc(80 * var(--vw)));
-  max-width: 100%;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-  gap: 0.5rem 1rem;
-}
-.tree-copy {
-  margin: 0;
-  text-align: center;
-  font-size: 0.6em;
-}
-.tree .tree-copy svg {
-  width: 100%;
-  max-height: none;
-}
-body[data-view="handout"] .tree:has(.tree-frames) > svg {
-  display: none;
-}
-body[data-view="handout"] .tree-frames {
-  display: grid;
-}
-@media print {
-  :root:not([data-print="slides"]) .tree:has(.tree-frames) > svg {
-    display: none;
-  }
-  :root:not([data-print="slides"]) .tree-frames {
-    display: grid;
-  }
-}
 .chart-c1 {
   --series: var(--chart-1);
 }
@@ -1533,39 +1498,97 @@ body[data-view="handout"] .tree-frames {
   transition: --chart-u var(--dur) var(--ease);
 }
 /*
- * Paper and the handout view show each frame of a chart as a small chart in a
- * grid, and not the chart that moves. Each small chart has the axis of the
- * whole chart, so the charts compare. The present view, the speaker view and
- * the overview show the chart that moves.
+ * The frames of a chart or of a tree on paper and in the handout view. The
+ * copies keep one scale, so they compare. The element is a size container, so
+ * `100cqh` is the height that is left in the slide. Its content gives it no
+ * size, so it needs a width and a height of its own. `--copy-width` is the
+ * width of a copy in the grid of one to six columns with the largest copies.
+ * `--grid-h` and `--label-h` are heights multiplied by `--frame-ratio`.
  */
-.chart-frames {
+.chart-frames,
+.tree-frames {
+  --grid-w: calc(min(var(--frames-width), 100cqw) + 1rem);
+  --grid-h: calc((100cqh + 0.5rem) * var(--frame-ratio));
+  --label-h: calc(1.25rem * var(--frame-ratio));
+  /* prettier-ignore */
+  --copy-width: max(
+    min(var(--grid-w) / 1 - 1rem, var(--grid-h) / round(up, var(--frames) / 1, 1) - var(--label-h)),
+    min(var(--grid-w) / 2 - 1rem, var(--grid-h) / round(up, var(--frames) / 2, 1) - var(--label-h)),
+    min(var(--grid-w) / 3 - 1rem, var(--grid-h) / round(up, var(--frames) / 3, 1) - var(--label-h)),
+    min(var(--grid-w) / 4 - 1rem, var(--grid-h) / round(up, var(--frames) / 4, 1) - var(--label-h)),
+    min(var(--grid-w) / 5 - 1rem, var(--grid-h) / round(up, var(--frames) / 5, 1) - var(--label-h)),
+    min(var(--grid-w) / 6 - 1rem, var(--grid-h) / round(up, var(--frames) / 6, 1) - var(--label-h))
+  );
   display: none;
-  width: var(--chart-width, calc(80 * var(--vw)));
+  width: var(--frames-width);
   max-width: 100%;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  max-height: 100cqh;
+  grid-template-columns: repeat(auto-fit, minmax(var(--copy-width), 1fr));
+  grid-auto-rows: minmax(0, 1fr) auto;
   gap: 0.5rem 1rem;
 }
-.chart-copy {
+.chart-frames {
+  --frames-width: var(--chart-width, calc(80 * var(--vw)));
+}
+.tree-frames {
+  --frames-width: var(--tree-width, calc(80 * var(--vw)));
+}
+.chart-copy,
+.tree-copy {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  row-gap: 0;
   margin: 0;
   text-align: center;
   font-size: 0.6em;
+  line-height: 1.25;
 }
-.chart .chart-copy svg {
+:is(.chart, .tree) :is(.chart-copy, .tree-copy) svg {
   width: 100%;
-  max-height: none;
+  max-height: 100%;
 }
-body[data-view="handout"] .chart:has(.chart-frames) > svg {
+body[data-view="handout"] :is(.chart, .tree):has(.chart-frames, .tree-frames) {
+  container-type: size;
+  contain-intrinsic-width: calc(80 * var(--vw));
+  height: calc(72 * var(--vh));
+}
+body[data-view="handout"]
+  :is(.chart, .tree):has(.chart-frames, .tree-frames)
+  > svg {
   display: none;
 }
-body[data-view="handout"] .chart-frames {
+body[data-view="handout"] :is(.chart-frames, .tree-frames) {
   display: grid;
 }
+body[data-view="handout"]
+  :is(.columns, .text-box, .callout, .callout-body):has(
+    .chart-frames,
+    .tree-frames
+  ) {
+  min-height: 0;
+}
 @media print {
-  :root:not([data-print="slides"]) .chart:has(.chart-frames) > svg {
+  :root:not([data-print="slides"])
+    :is(.chart, .tree):has(.chart-frames, .tree-frames) {
+    container-type: size;
+    contain-intrinsic-width: calc(80 * var(--vw));
+    height: calc(72 * var(--vh));
+  }
+  :root:not([data-print="slides"])
+    :is(.chart, .tree):has(.chart-frames, .tree-frames)
+    > svg {
     display: none;
   }
-  :root:not([data-print="slides"]) .chart-frames {
+  :root:not([data-print="slides"]) :is(.chart-frames, .tree-frames) {
     display: grid;
+  }
+  :root:not([data-print="slides"])
+    :is(.columns, .text-box, .callout, .callout-body):has(
+      .chart-frames,
+      .tree-frames
+    ) {
+    min-height: 0;
   }
 }
 /*

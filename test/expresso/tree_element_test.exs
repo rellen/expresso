@@ -1359,6 +1359,14 @@ defmodule Expresso.TreeElementTest do
       assert count(figure, ".tree-frames figure.tree-copy") == 2
       assert count(figure, ".tree-copy [data-on]") == 0
 
+      [view_box, view_box] =
+        figure |> LazyHTML.query(".tree-copy svg") |> LazyHTML.attribute("viewBox")
+
+      [0, 0, width, height] = view_box |> String.split() |> Enum.map(&String.to_integer/1)
+
+      assert figure |> LazyHTML.query(".tree-frames") |> LazyHTML.attribute("style") ==
+               ["--frames: 2; --frame-ratio: #{width / height}"]
+
       assert figure |> LazyHTML.query("ul.tree-list") |> LazyHTML.attribute("aria-label") ==
                ["T, Before", "T, After"]
     end

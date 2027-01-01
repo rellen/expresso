@@ -373,6 +373,10 @@ defmodule Expresso.ChartFramesTest do
       assert Enum.map(copies, &(&1 |> LazyHTML.query("figcaption") |> LazyHTML.text())) ==
                ~w(2023 2024 2025)
 
+      # The style sheet selects the number of columns from these two values.
+      assert figure |> LazyHTML.query(".chart-frames") |> LazyHTML.attribute("style") ==
+               ["--frames: 3; --frame-ratio: #{800 / 450}"]
+
       first = Enum.at(copies, 0)
 
       assert count(first, "path.chart-bar") == 2

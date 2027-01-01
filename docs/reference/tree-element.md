@@ -401,7 +401,8 @@ The frames give the steps of the tree. Thus a tree with frames takes no `reveal`
 `on` entity. The tree itself can take `at` and the `on` entity.
 
 Paper and the handout view do not show the tree that moves. They show each frame as a small
-tree in a grid, with its label under it.
+tree in a grid, with its label under it. The size of the grid follows the same rules as
+[the grid of a chart with frames](chart-element.md#frames).
 
 ## Box
 
