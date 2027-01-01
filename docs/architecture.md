@@ -2462,9 +2462,9 @@ footnote is. `Expresso.Overlay.Expand.slide/1` gives it its step numbers, and it
 step to the slide.
 
 The text of a note is Markdown. `Expresso.Notes.html/1` makes its HTML with MDEx, with a
-line break for each line break of the text, and with the HTML of the text as text. MDEx is
-a dependency with `runtime: false`, so a release does not hold it.
-Without MDEx, the function returns the text in one paragraph.
+line break for each line break of the text, and with the HTML of the text as text. MDEx and
+its parser `mdex_native` are dependencies with `runtime: false`, so a release does not hold
+them. Without them, the function returns the text in one paragraph.
 
 The handout view shows the notes in an `aside` element under each page of the slide, and
 the present view does not show them. `Expresso.Notes.of_page/3` gives the notes of the page

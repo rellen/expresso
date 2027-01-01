@@ -29,17 +29,17 @@ PowerPoint take formatting in the notes, and reveal.js and Slidev take Markdown.
 1. **Markdown, from MDEx.** The maintainer made this decision. MDEx reads CommonMark and
    the extensions of GitHub, and it needs no parser of this project. The notes use the
    extensions for an address as a link and for text with a line through it.
-2. **MDEx is not in a release, and the binary shows plain text.** MDEx is a NIF in Rust.
-   RustlerPrecompiled gets its library from a release of MDEx on GitHub, for the computer
-   that compiles. The ERTS of a Burrito binary for Linux uses musl, and the library for
-   glibc and the library for musl both need `libgcc_s.so.1`. On a computer with glibc,
-   the loader of musl then stops with `_dl_find_object: symbol not found`. A binary for
-   macOS from a computer with Linux gets the library of Linux. The dependency therefore
-   has `runtime: false`, so a release does not hold it, and `Expresso.Notes` calls MDEx
-   only when it is available. Without MDEx, a note shows its text as you wrote it. Expresso
-   had a binary of Burrito when the decision was made. The binary is gone, so the question
-   for the maintainer is closed. A release with no MDEx still shows each note as plain
-   text.
+2. **MDEx is not in a release, and the binary shows plain text.** The parser of MDEx,
+   `mdex_native`, is a NIF in Rust. RustlerPrecompiled gets its library from a release of
+   `mdex_native` on GitHub, for the computer that compiles. The ERTS of a Burrito binary
+   for Linux uses musl, and the library for glibc and the library for musl both need
+   `libgcc_s.so.1`. On a computer with glibc, the loader of musl then stops with
+   `_dl_find_object: symbol not found`. A binary for macOS from a computer with Linux gets
+   the library of Linux. The two dependencies therefore have `runtime: false`, so a
+   release does not hold them, and `Expresso.Notes` calls MDEx only when MDEx and a parser
+   are available. Without them, a note shows its text as you wrote it. Expresso had a
+   binary of Burrito when the decision was made. The binary is gone, so the question for
+   the maintainer is closed. A release with no MDEx still shows each note as plain text.
 3. **A line break stays, and HTML shows as text.** The notes were plain text with each
    line break. With the option `hardbreaks` of MDEx, a note that was correct before keeps
    its lines. With the option `escape`, a note with `<Enter>` keeps that text. A note

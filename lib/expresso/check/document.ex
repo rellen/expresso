@@ -48,8 +48,9 @@ defmodule Expresso.Check.Document do
   Return a note for a deck whose notes of the speaker show with no Markdown
 
   The notes of a slide are Markdown, and MDEx makes their HTML.
-  `Expresso.Notes.markdown?/0` tells if MDEx is available. A release with no
-  MDEx shows the notes as plain text. A deck with no notes gets no note.
+  `Expresso.Notes.markdown?/0` tells if MDEx and its parser are available. A
+  release without them shows the notes as plain text. A deck with no notes gets
+  no note.
   """
   @spec notes(Expresso.Deck.t()) :: result()
   def notes(deck) do
@@ -58,8 +59,8 @@ defmodule Expresso.Check.Document do
     notes =
       if noted? and not Expresso.Notes.markdown?() do
         [
-          "The notes of the speaker show as plain text, because MDEx is not available. " <>
-            "See docs/reference/note-element.md."
+          "The notes of the speaker show as plain text, because MDEx or its parser is " <>
+            "not available. See docs/reference/note-element.md."
         ]
       else
         []

@@ -10,10 +10,10 @@ defmodule Expresso.Notes do
 
   The text of a note is Markdown. `html/1` makes its HTML with MDEx.
 
-  MDEx is a NIF, and it is a dependency with `runtime: false`. A release does
-  not hold MDEx. The precompiled library of MDEx did not load in the ERTS of
-  the Burrito binary that Expresso made before, and it can fail in the ERTS of
-  another release too.
+  MDEx and its parser `mdex_native` are dependencies with `runtime: false`, so
+  a release does not hold them. The parser is a NIF. Its precompiled library did
+  not load in the ERTS of the Burrito binary that Expresso made before, and it
+  can fail in the ERTS of another release too.
 
   With `config :expresso, notes_markdown: false` in the application
   environment, the notes also have no Markdown. `docs/speaker-notes.md` gives
@@ -44,7 +44,7 @@ defmodule Expresso.Notes do
   @type entry :: %{html: String.t(), label: String.t() | nil}
 
   @doc """
-  Tell if MDEx is available, so a note shows its Markdown
+  Tell if MDEx and a parser are available, so a note shows its Markdown
 
       iex> Expresso.Notes.markdown?()
       true
@@ -65,9 +65,9 @@ defmodule Expresso.Notes do
   | `[text](https://example.com)` and an address | `a` |
   | a line break | `br` |
 
-  HTML in a note shows as text, so a note can hold `<Enter>`. Without MDEx,
-  the function returns the text of the note as it is, in one paragraph with
-  the class `note-plain`.
+  HTML in a note shows as text, so a note can hold `<Enter>`. Without MDEx or
+  a parser, the function returns the text of the note as it is, in one
+  paragraph with the class `note-plain`.
 
       iex> Expresso.Notes.html("Ask the **room**.")
       "<p>Ask the <strong>room</strong>.</p>"
@@ -86,11 +86,19 @@ defmodule Expresso.Notes do
   defp convert(text) do
     with true <- Application.get_env(:expresso, :notes_markdown, true),
          true <- Code.ensure_loaded?(MDEx),
+         true <- parser?(),
          {:ok, html} <- MDEx.to_html(text, @options) do
       {:ok, html}
     else
       _no_markdown -> :error
     end
+  end
+
+  # MDEx raises an exception when it finds no parser. `MDEx.Parser` tells how
+  # MDEx chooses one.
+  defp parser? do
+    parsers = List.wrap(Application.get_env(:mdex, :parser) || [MDExNative, MDExPure])
+    Enum.any?(parsers, &Code.ensure_loaded?/1)
   end
 
   @doc """

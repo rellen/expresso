@@ -39,7 +39,9 @@ defmodule Expresso.NotesPlainTest do
 
   test "the check gives a note for a deck with notes" do
     assert %{problems: [], notes: [note]} = Document.notes(deck(notes: "Say hello."))
-    assert note =~ "The notes of the speaker show as plain text, because MDEx is not available."
+
+    assert note =~
+             "The notes of the speaker show as plain text, because MDEx or its parser is not available."
   end
 
   test "the check gives no note for a deck with no notes" do
@@ -52,5 +54,33 @@ defmodule Expresso.NotesPlainTest do
     Application.delete_env(:expresso, :notes_markdown)
 
     assert Document.notes(deck(notes: "Say hello.")) == %{problems: [], notes: []}
+  end
+
+  # A release can hold MDEx and not `mdex_native`.
+  describe "with MDEx and no parser" do
+    setup do
+      Application.delete_env(:expresso, :notes_markdown)
+      path = Application.app_dir(:mdex_native, "ebin")
+      true = Code.delete_path(path)
+      :code.purge(MDExNative)
+      :code.delete(MDExNative)
+      on_exit(fn -> Code.append_path(path) end)
+    end
+
+    test "a note shows its text as it is" do
+      assert Expresso.Notes.html("Say **hello**.") == ~s(<p class="note-plain">Say **hello**.</p>)
+    end
+
+    test "the check gives a note" do
+      assert %{problems: [], notes: [_note]} = Document.notes(deck(notes: "Say hello."))
+    end
+  end
+
+  test "a note shows its text as it is when the parser of the setting is absent" do
+    Application.delete_env(:expresso, :notes_markdown)
+    Application.put_env(:mdex, :parser, AbsentParser)
+    on_exit(fn -> Application.delete_env(:mdex, :parser) end)
+
+    assert Expresso.Notes.html("Say **hello**.") == ~s(<p class="note-plain">Say **hello**.</p>)
   end
 end
