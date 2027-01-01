@@ -137,8 +137,10 @@ The code follows the plan, with five changes:
 
    An icon, the icon of a callout and a line of the `shape` element draw with
    `currentColor`. They take the dimmed color of their role, and the opacity rule does
-   not apply to them, so they do not dim two times. The rule has no specificity, so the
-   filter of an element with an `on` entity replaces it on the root of an element.
+   not apply to them, so they do not dim two times. A tree has dimmed colors too, so its
+   SVG, its boxes and its lines do not take the opacity. An image in a box takes it. The
+   rule has no specificity, so the filter of an element with an `on` entity replaces it on
+   the root of an element.
 
 5. **`--dim-graphic-opacity` replaces `--dim-opacity` for a graphic.** The renderer writes
    the `dim_graphic_opacity` option as one `:root` rule after the rules of the theme. The

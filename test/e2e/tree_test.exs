@@ -535,7 +535,7 @@ defmodule Expresso.E2E.TreeTest do
       })()
       """)
 
-    assert legend == [
+    assert Enum.map(legend, fn [value, color, shown] -> [value, rgb(color), shown] end) == [
              ["Berlin", property(page, "--chart-1"), true],
              ["Lyon", property(page, "--chart-2"), true]
            ]

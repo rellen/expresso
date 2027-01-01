@@ -936,7 +936,11 @@ html[data-transition="zoom"][data-direction="back"]::view-transition-new(
   overflow: hidden;
   list-style: none;
   font-size: 0.8em;
-  color: var(--text);
+  color: color-mix(
+    in srgb,
+    var(--text-dim) calc(var(--dimmed) * 100%),
+    var(--text)
+  );
 }
 .tree-legend li {
   display: flex;
@@ -947,7 +951,11 @@ html[data-transition="zoom"][data-direction="back"]::view-transition-new(
   width: 0.9em;
   height: 0.9em;
   border-radius: 2px;
-  background: var(--tree-color);
+  background: color-mix(
+    in srgb,
+    var(--background) calc(var(--dimmed) * 60%),
+    var(--tree-color)
+  );
 }
 /*
  * The frames of a tree. A box with a different content in two frames holds
@@ -973,7 +981,11 @@ html[data-transition="zoom"][data-direction="back"]::view-transition-new(
   grid-area: 1 / 1;
   margin: 0;
   font-size: 0.9em;
-  color: var(--muted);
+  color: color-mix(
+    in srgb,
+    var(--muted-dim) calc(var(--dimmed) * 100%),
+    var(--muted)
+  );
 }
 /*
  * Paper and the handout view show each frame of a tree as a small tree in a
@@ -2814,20 +2826,16 @@ math.math-copy:not([data-placed]) {
  * and on a copy of a slide in the menu, so the presenter keeps its own icons.
  *
  * An icon, the icon of a callout and a line of a shape draw with
- * `currentColor`, and they dim with the color of their role. Therefore the
- * rule does not apply to them. The rule has no specificity, so the filter of
- * an element with an `on` entity replaces it on the root of an element.
+ * `currentColor`, and they dim with the color of their role. The SVG of a
+ * tree has dimmed colors too. Therefore the rule does not apply to them. It
+ * applies to an image in a box of a tree. The rule has no specificity, so the
+ * filter of an element with an `on` entity replaces it on the root of an
+ * element.
  */
 :where(.slide, .handout-page, .menu-thumb)
   :where(
     img,
-    svg:not(
-      .icon-svg,
-      .icon-inline,
-      .callout-icon,
-      .shape-line,
-      .tree-icon-svg
-    ),
+    svg:not(.icon-svg, .icon-inline, .callout-icon, .shape-line, .tree svg),
     iframe,
     video
   ) {
@@ -2856,6 +2864,15 @@ svg [data-el] {
           )
       )
     );
+}
+/*
+ * A box and a line of a tree have dimmed colors, so they do not take the
+ * opacity of a dimmed part.
+ */
+.tree-node[data-el],
+.tree-line[data-el] {
+  filter: blur(calc((1 - var(--shown)) * var(--enter-blur)))
+    opacity(var(--opacity));
 }
 /*
  * An element with an overlay keeps `visible` until the end of its fade out,
