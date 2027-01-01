@@ -30,6 +30,19 @@ defmodule Expresso.E2E.RehearsalTest do
     end
   end
 
+  # More slides than the table can show in the window of a test.
+  defmodule LongDeck do
+    use Expresso
+
+    name "long rehearsal deck"
+
+    for n <- 1..16 do
+      slide "slide #{n}" do
+        text_area(text: "Slide #{n}")
+      end
+    end
+  end
+
   # The clock of each page at the start of a test, in milliseconds.
   @start 1_767_258_000_000
 
@@ -144,6 +157,35 @@ defmodule Expresso.E2E.RehearsalTest do
     # The keys move again after the table.
     speaker |> press("j")
     wait_for_position(speaker, "2.1")
+  end
+
+  test "a table that is taller than the window opens at its top, and the keys scroll it", %{
+    page: page,
+    tmp_dir: tmp_dir
+  } do
+    speaker = open(page, render(LongDeck, tmp_dir) <> "?speaker")
+    speaker |> press("j") |> press("e")
+    wait_for(speaker, @open)
+
+    top = "document.getElementById('times').scrollTop"
+
+    assert js(speaker, "document.querySelector('#times pre').getBoundingClientRect().bottom") >
+             js(speaker, "innerHeight")
+
+    assert js(speaker, top) == 0
+    assert js(speaker, "document.activeElement.id") == "times-title"
+    assert js(speaker, "getComputedStyle(document.activeElement).outlineStyle") == "none"
+
+    for key <- ["ArrowDown", "PageDown", "Space"] do
+      before = js(speaker, top)
+      speaker |> press_focused(key) |> wait_for("#{top} > #{before}")
+    end
+
+    assert position(speaker) == "2.1"
+
+    # The lines keep their place in the sequence of the Tab key.
+    speaker |> press_focused("Tab")
+    assert js(speaker, "document.activeElement.matches('#times pre')")
   end
 
   test "a click outside the table closes it, and the step stays", context do

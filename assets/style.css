@@ -4009,9 +4009,12 @@ body[data-view="handout"][data-print-notes="false"] .notes {
   border: 2px solid var(--text);
   border-radius: calc(0.15 * var(--ui));
 }
+/* The title takes the focus when the dialog opens. It is not a control, so it
+ * has no outline. */
 #times h2 {
   margin: 0 0 calc(0.1 * var(--ui));
   font-size: 1.2em;
+  outline: none;
 }
 #times p {
   margin: calc(0.1 * var(--ui)) 0;
