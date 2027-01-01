@@ -2,6 +2,7 @@ defmodule Expresso.Overlay.ExpandTest do
   use ExUnit.Case, async: true
   use ExUnitProperties
 
+  alias Expresso.Builder
   alias Expresso.Element.{Item, On, Pause, TextArea, TextBox}
   alias Expresso.Overlay
   alias Expresso.Test.Overlay, as: Gen
@@ -116,6 +117,63 @@ defmodule Expresso.Overlay.ExpandTest do
       assert slide.metadata.max_step == 5
     end
 
+    test "a pause after a reveal element names the first step of the next element" do
+      for {name, element} <- reveal_elements(), with_slide <- [false, true], count <- [1, 2] do
+        boxes = List.duplicate(%TextBox{}, count)
+
+        slide =
+          expand([element, %Pause{label: "x"} | boxes],
+            auto_reveal: true,
+            reveal_with_slide: with_slide
+          )
+
+        [_element, %TextBox{steps: [step | _]} | _rest] = slide.elements
+
+        assert {name, slide.metadata.labels} == {name, %{step => "x"}}
+      end
+    end
+
+    test "each of two pauses after a reveal element names its own step" do
+      elements = [
+        revealed(3),
+        %Pause{label: "a"},
+        %TextBox{},
+        %Pause{label: "b"},
+        %TextBox{}
+      ]
+
+      slide = expand(elements, auto_reveal: true)
+      assert slide.metadata.labels == %{5 => "a", 7 => "b"}
+      assert steps_of(slide.elements) == [[1, 2, 3, 4, 5, 6, 7], [5, 6, 7], [7]]
+
+      slide = expand(elements, auto_reveal: true, reveal_with_slide: true)
+      assert slide.metadata.labels == %{6 => "a", 8 => "b"}
+      assert steps_of(slide.elements) == [[1, 2, 3, 4, 5, 6, 7, 8], [6, 7, 8], [8]]
+    end
+
+    test "a pause after a reveal element at the end of a slide names the step after it" do
+      slide = %Slide{elements: [revealed(3), %Pause{label: "x"}], auto_reveal: true}
+
+      assert {:error, "step 5 has a label, and the slide has 3 steps"} = Expand.slide(slide)
+      assert {:ok, slide} = Expand.slide(%Slide{slide | steps: 5})
+      assert slide.metadata.labels == %{5 => "x"}
+    end
+
+    defp reveal_elements do
+      series = for name <- ["S", "T"], do: Builder.series(name, [1, 2])
+
+      [
+        list: revealed(3),
+        empty_list: revealed(0),
+        table:
+          struct!(Expresso.Element.Table, reveal: true, header: true, elements: plain_items(3)),
+        code: Builder.code(text: "a\nb\n", reveal: [1, 2]),
+        chart:
+          Builder.chart(:bar, title: "T", categories: ["a", "b"], reveal: true, elements: series),
+        tree: tree(reveal: :levels)
+      ]
+    end
+
     test "the labels option names each step from step 1, and nil gives a step no name" do
       slide = expand([%TextBox{at: spec(1..3)}], labels: ["Question", nil, "Answer"])
 
@@ -213,8 +271,6 @@ defmodule Expresso.Overlay.ExpandTest do
   end
 
   describe "step 0" do
-    alias Expresso.Builder
-
     defp plain_items(count),
       do: for(n <- 1..count//1, do: %Item{text: "i#{n}"})
 

@@ -113,8 +113,7 @@ defmodule Expresso.Overlay.Expand do
 
   defp expand_slide(%Slide{} = slide, elements, with_slide) do
     elements = auto_reveal(elements, slide.auto_reveal, mark(with_slide))
-    paused = pause_labels(elements, 1)
-    {elements, _counter} = resolve(elements, 1, not with_slide)
+    {elements, _counter, paused} = resolve(elements, 1, not with_slide)
     first = if not with_slide and implicit_first?(elements), do: 0
     elements = Enum.map(elements, &clear/1)
     max = slide.steps || max_step(elements) || 1
@@ -170,20 +169,6 @@ defmodule Expresso.Overlay.Expand do
       else: element
   end
 
-  # The step that each pause with a label starts. The walk gives the counter
-  # as `resolve/2` does, and it keeps only the labels.
-  defp pause_labels([], _counter), do: []
-
-  defp pause_labels([%Pause{label: label} | rest], counter) do
-    named = if label, do: [{counter + 1, label}], else: []
-    named ++ pause_labels(rest, counter + 1)
-  end
-
-  defp pause_labels([element | rest], counter) do
-    {_element, counter} = resolve_element(element, counter, false)
-    pause_labels(rest, counter)
-  end
-
   # The names of the steps: the labels option of the slide from step 1, and
   # the label of each pause.
   defp labels(list, paused, max) do
@@ -236,16 +221,21 @@ defmodule Expresso.Overlay.Expand do
 
   defp auto_reveal(elements, _auto_reveal, _spec), do: elements
 
-  # The counter walk at the level of the slide
+  # The counter walk at the level of the slide. The third value holds the
+  # label of each pause, with the step that the pause starts.
 
-  defp resolve([], counter, _rule4), do: {[], counter}
+  defp resolve([], counter, _rule4), do: {[], counter, []}
 
-  defp resolve([%Pause{} | rest], counter, rule4), do: resolve(rest, counter + 1, rule4)
+  defp resolve([%Pause{label: label} | rest], counter, rule4) do
+    start = counter + 1
+    {rest, counter, labels} = resolve(rest, start, rule4)
+    {rest, counter, if(label, do: [{start, label} | labels], else: labels)}
+  end
 
   defp resolve([element | rest], counter, rule4) do
     {element, counter} = resolve_element(element, counter, rule4)
-    {rest, counter} = resolve(rest, counter, rule4)
-    {[element | rest], counter}
+    {rest, counter, labels} = resolve(rest, counter, rule4)
+    {[element | rest], counter, labels}
   end
 
   # The counter walk inside an element
