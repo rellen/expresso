@@ -67,7 +67,7 @@ defmodule Expresso.Overlay.Check do
     with :ok <- check_positive(steps, name(element)),
          :ok <- check_inside(steps, limit, "the #{name(element)}"),
          :ok <- check_on(Map.get(element, :on) || [], element, inner),
-         :ok <- check_frames(Map.get(element, :timeline) || [], inner),
+         :ok <- check_frames(Map.get(element, :timeline) || [], element, inner),
          :ok <- check_all(Map.get(element, :focus) || [], element, inner),
          do: check_all(Expresso.Element.Tree.children(element), element, inner)
   end
@@ -86,11 +86,11 @@ defmodule Expresso.Overlay.Check do
 
   # A frame shows from its first step to the step before the next frame, or
   # to the last step of the slide. Only the first step must be a step of the
-  # chart, because the last frame can show after the chart.
-  defp check_frames(frames, limit) do
+  # chart or the tree, because the last frame can show after it.
+  defp check_frames(frames, element, limit) do
     frames
     |> Stream.map(fn
-      %{steps: [first | _]} -> check_inside([first], limit, "a frame of the chart")
+      %{steps: [first | _]} -> check_inside([first], limit, "a frame of the #{name(element)}")
       _frame -> :ok
     end)
     |> Result.collect()
