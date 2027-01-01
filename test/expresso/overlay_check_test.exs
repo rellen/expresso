@@ -1,7 +1,7 @@
 defmodule Expresso.Overlay.CheckTest do
   use ExUnit.Case, async: true
 
-  alias Expresso.Element.{Chart, Frame, Item, On, Pause, TextArea, TextBox}
+  alias Expresso.Element.{Chart, Frame, Hierarchy, Item, On, Pause, TextArea, TextBox}
   alias Expresso.Overlay.Check
   alias Expresso.Slide
 
@@ -90,5 +90,11 @@ defmodule Expresso.Overlay.CheckTest do
               "a frame of the chart has the step 4, and the chart does not show at that step"}
 
     assert check([%Chart{steps: [2, 3, 4], timeline: frames}]) == :ok
+  end
+
+  test "names the tree in the message for a frame of a tree" do
+    assert check([%Hierarchy{steps: [1], timeline: [%Frame{}, %Frame{steps: [2]}]}]) ==
+             {:error,
+              "a frame of the tree has the step 2, and the tree does not show at that step"}
   end
 end
