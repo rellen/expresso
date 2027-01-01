@@ -189,7 +189,7 @@ defmodule Expresso.MixProject do
       {:floki, "~> 0.38"},
       {:phoenix_html, "~> 4.3"},
       {:temple, "~> 0.14"},
-      {:mdex, "~> 0.14", runtime: false},
+      {:mdex, "~> 0.14 and < 0.16.0", runtime: false},
       {:esbuild, "~> 0.10", runtime: false},
       {:eqrcode, "~> 0.2"},
       {:makeup, "~> 1.2"},
