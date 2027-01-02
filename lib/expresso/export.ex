@@ -210,8 +210,8 @@ defmodule Expresso.Export do
         shot = {number, Render.max_step(slide), "card.png"}
 
         with :ok <- Expresso.MediaFiles.write(copies, page),
-             {:ok, window} <- Browser.window(browser, private_dir.path, @card_size),
-             {:ok, {file, _name}} <- picture(shot, page, browser, window, @card_size),
+             :ok <- exact_page(browser, private_dir.path, @card_size),
+             {:ok, {file, _name}} <- picture(shot, page, browser, @card_size),
              :ok <- write(path, File.read!(file), "card file") do
           {width, height} = @card_size
           {:ok, ["Wrote #{path}: slide #{number} at #{width} × #{height}."]}
@@ -356,8 +356,8 @@ defmodule Expresso.Export do
     page = Path.join(directory, "deck.html")
     File.write!(page, screen_document(html))
 
-    with {:ok, window} <- Browser.window(browser, directory, size),
-         {:ok, files} <- pictures(shots(deck, options.png_steps), page, browser, window, size),
+    with :ok <- exact_page(browser, directory, size),
+         {:ok, files} <- pictures(shots(deck, options.png_steps), page, browser, size),
          :ok <- make_directory(target),
          :ok <- copy(files, target) do
       {:ok, ["Wrote #{count(length(files), "PNG file")} to #{target}."]}
@@ -452,9 +452,9 @@ defmodule Expresso.Export do
   # that error does not wait for the browser of an earlier slide. After an error,
   # `Task.async_stream/3` stops the other tasks, and `Browser.command/4` stops the
   # browser of each stopped task.
-  defp pictures(shots, page, browser, window, size) do
+  defp pictures(shots, page, browser, size) do
     shots
-    |> Task.async_stream(&picture(&1, page, browser, window, size),
+    |> Task.async_stream(&picture(&1, page, browser, size),
       max_concurrency: System.schedulers_online(),
       ordered: false,
       timeout: :infinity
@@ -471,44 +471,87 @@ defmodule Expresso.Export do
   end
 
   # Take the picture of one step. An error names the slide and the step.
-  defp picture({slide, step, name}, page, browser, {width, height}, size) do
-    directory = Path.dirname(page)
-    file = Path.join(directory, name)
+  defp picture({slide, step, name}, page, browser, size) do
+    file = Path.join(Path.dirname(page), name)
+    address = "#{page}?paused&noembeds##{slide}.#{step}"
 
+    case screenshot(address, file, browser, size, "profile-#{slide}-#{step}") do
+      {:ok, _bytes} -> {:ok, {file, name}}
+      {:error, message} -> {:error, "Slide #{slide}, step #{step}: #{message}"}
+    end
+  end
+
+  # Take a picture of the page at the address, and return the bytes of the file.
+  defp screenshot(address, file, browser, {width, height} = size, profile) do
     args = [
       "--window-size=#{width},#{height}",
       "--force-prefers-reduced-motion",
       "--virtual-time-budget=#{@budget}",
       "--screenshot=#{file}",
-      "file://#{page}?paused&noembeds##{slide}.#{step}"
+      "file://#{address}"
     ]
 
-    opts = [timeout: @timeout, profile: "profile-#{slide}-#{step}"]
+    opts = [timeout: @timeout, profile: profile]
 
-    with {:ok, _output} <- Browser.command(browser, args, directory, opts),
+    with {:ok, _output} <- Browser.command(browser, args, Path.dirname(file), opts),
          {:ok, bytes} <- written(file, browser, "PNG"),
-         :ok <- same_size(bytes, size, browser) do
-      {:ok, {file, name}}
-    else
-      {:error, message} -> {:error, "Slide #{slide}, step #{step}: #{message}"}
+         :ok <- same_size(bytes, size, browser),
+         do: {:ok, bytes}
+  end
+
+  # Make sure that a page has the size of its picture. Chrome before version 148, and each
+  # Chrome for a width under 500 px, gives the size to the picture only. The small page is
+  # black at the size, and white at a different size.
+  # sobelow_skip ["Traversal"]
+  defp exact_page(browser, directory, {width, height} = size) do
+    page = Path.join(directory, "size.html")
+
+    File.write!(page, """
+    <!DOCTYPE html>
+    <style>
+      @media (width: #{width}px) and (height: #{height}px) { html { background: #000; } }
+    </style>
+    """)
+
+    with {:ok, bytes} <-
+           screenshot(page, Path.join(directory, "size.png"), browser, size, "profile") do
+      if first_pixel(bytes) == <<0, 0, 0>>,
+        do: :ok,
+        else:
+          {:error,
+           "The browser #{browser} made a picture of a page that is not #{width} × #{height}. " <>
+             Browser.size_advice(size)}
     end
   end
+
+  # The red, the green and the blue of the first pixel of a PNG file. Each filter of PNG
+  # keeps the value of this pixel.
+  defp first_pixel(<<_signature::binary-size(8), chunks::binary>>) do
+    stream = :zlib.open()
+    :ok = :zlib.inflateInit(stream)
+    {_state, output} = :zlib.safeInflate(stream, image_data(chunks))
+    :zlib.close(stream)
+    <<_filter, pixel::binary-size(3), _rest::binary>> = IO.iodata_to_binary(output)
+    pixel
+  end
+
+  defp image_data(<<size::32, "IDAT", data::binary-size(size), _rest::binary>>), do: data
+
+  defp image_data(<<size::32, _type::32, _data::binary-size(size), _crc::32, rest::binary>>),
+    do: image_data(rest)
 
   @doc """
   Make sure that a PNG file has the size of the export
 
-  A Chrome window is not narrower than 500 px, so Chrome can give a picture
-  that is larger than the size of `--size`. The headless shell gives each
-  size.
+  `Expresso.Check.Browser.size_advice/1` returns the end of the error.
 
       iex> header = <<137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, "IHDR", 1920::32, 1080::32>>
       iex> Expresso.Export.same_size(header, {1920, 1080}, "chrome")
       :ok
       iex> {:error, message} = Expresso.Export.same_size(header, {375, 667}, "chrome")
       iex> message
-      "The browser chrome made a picture of 1920 × 1080, and not of 375 × 667. Chrome cannot " <>
-        "make a page narrower than 500 px. Use the headless shell of Playwright in " <>
-        "EXPRESSO_CHROMIUM, or a larger --size."
+      "The browser chrome made a picture of 1920 × 1080, and not of 375 × 667. " <>
+        Expresso.Check.Browser.size_advice({375, 667})
   """
   @spec same_size(binary(), Expresso.Check.size(), Path.t()) :: :ok | {:error, String.t()}
   def same_size(
@@ -523,8 +566,7 @@ defmodule Expresso.Export do
 
       {:error,
        "The browser #{browser} made a picture of #{width} × #{height}, and not of " <>
-         "#{expected_width} × #{expected_height}. Chrome cannot make a page narrower than " <>
-         "500 px. Use the headless shell of Playwright in EXPRESSO_CHROMIUM, or a larger --size."}
+         "#{expected_width} × #{expected_height}. " <> Browser.size_advice(size)}
     end
   end
 

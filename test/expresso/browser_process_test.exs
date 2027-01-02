@@ -27,21 +27,22 @@ defmodule Expresso.BrowserProcessTest do
     %{pids: pids}
   end
 
-  # A browser that writes the size of the small page, and that hangs for each
+  # A browser that takes the picture of the small page, and that hangs for each
   # other page. It starts a child process, as Chrome does. Each of the two
   # processes makes a file with its process id as the name. `first` is a part
   # of the script that runs before the browser hangs.
   defp browser(dir, name \\ "chrome", first \\ "") do
     path = Path.join(dir, name)
+    File.write!(Path.join(dir, "black.png"), png({1920, 1080}, <<0, 0, 0>>))
 
     File.write!(path, """
     #!/bin/sh
     pids="#{dir}/pids"
     for arg; do
-      case "$arg" in --window-size=*) size=${arg#--window-size=} ;; esac
+      case "$arg" in --screenshot=*) file=${arg#--screenshot=} ;; esac
     done
     case "$arg" in
-      *size.html) echo "<body data-size=\\"${size%,*} ${size#*,}\\"></body>"; exit ;;
+      *size.html) cp "#{dir}/black.png" "$file"; exit ;;
     esac
     #{first}
     sleep 60 &
@@ -52,6 +53,14 @@ defmodule Expresso.BrowserProcessTest do
 
     File.chmod!(path, 0o755)
     path
+  end
+
+  # A PNG file with the data of one pixel only. Its header gives the size.
+  defp png({width, height}, pixel) do
+    data = :zlib.compress([0, pixel])
+
+    <<137, "PNG", 13, 10, 26, 10, 13::32, "IHDR", width::32, height::32, 8, 2, 0, 0, 0, 0::32,
+      byte_size(data)::32, "IDAT", data::binary, 0::32>>
   end
 
   # A part of the script for `browser/3`: the browser of the address fails when a
@@ -81,8 +90,8 @@ defmodule Expresso.BrowserProcessTest do
     ])
   end
 
-  defp export(dir, browser) do
-    options = %{Export.defaults() | png: Path.join(dir, "png")}
+  defp export(dir, browser, size \\ nil) do
+    options = %{Export.defaults() | png: Path.join(dir, "png"), size: size}
     env = %{"EXPRESSO_CHROMIUM" => browser}
     Export.export_deck(deck(), Path.join(dir, "deck.html"), options, env)
   end
@@ -171,16 +180,10 @@ defmodule Expresso.BrowserProcessTest do
   # The browser of slide 1 ends after the browser of slide 2. A directory has the name of
   # each PNG file, so the export cannot write a file, and its error names the first file.
   test "an export writes the PNG files in the order of the slides", %{tmp_dir: dir} do
-    picture = Path.join(dir, "picture")
-    File.write!(picture, <<0::128, 1920::32, 1080::32>>)
-
     for number <- 1..3, do: File.mkdir_p!(Path.join(dir, "png/slide-#{number}.png"))
 
     browser =
       browser(dir, "chrome", """
-      for arg; do
-        case "$arg" in --screenshot=*) file=${arg#--screenshot=} ;; esac
-      done
       case "$arg" in
         *"#1.2")
           tries=0
@@ -189,11 +192,61 @@ defmodule Expresso.BrowserProcessTest do
             tries=$((tries + 1))
           done ;;
       esac
-      cp "#{picture}" "$file"
+      cp "#{dir}/black.png" "$file"
       exit
       """)
 
     assert {:error, "Couldn't write PNG file slide-1.png: " <> _reason} = export(dir, browser)
+  end
+
+  describe "the size of the page of a picture" do
+    # The browser keeps 143 px of the height of its window for itself, as the full Chrome
+    # does. Each picture has the size of the window and the color of `pixel`.
+    defp window_browser(dir, pixel) do
+      for {width, height} = size <- [{1920, 1080}, {1920, 1223}, {375, 667}],
+          do: File.write!(Path.join(dir, "#{width},#{height}.png"), png(size, pixel))
+
+      path = Path.join(dir, "chrome")
+
+      File.write!(path, """
+      #!/bin/sh
+      for arg; do
+        case "$arg" in
+          --window-size=*) size=${arg#--window-size=} ;;
+          --screenshot=*) file=${arg#--screenshot=} ;;
+        esac
+      done
+      if [ -n "$file" ]; then
+        cp "#{dir}/$size.png" "$file"
+      else
+        echo "<body data-size=\\"${size%,*} $((${size#*,} - 143))\\"></body>"
+      fi
+      """)
+
+      File.chmod!(path, 0o755)
+      path
+    end
+
+    test "is the size that the browser gets for its window", %{tmp_dir: dir} do
+      browser = window_browser(dir, <<0, 0, 0>>)
+      assert {:ok, ["Wrote 3 PNG files to " <> _directory]} = export(dir, browser)
+    end
+
+    # The small page is white when it does not have the size.
+    test "gives an error when it is different", %{tmp_dir: dir} do
+      browser = window_browser(dir, <<255, 255, 255>>)
+
+      for size <- [{1920, 1080}, {375, 667}] do
+        {width, height} = size
+
+        assert export(dir, browser, size) ==
+                 {:error,
+                  "The browser #{browser} made a picture of a page that is not " <>
+                    "#{width} × #{height}. " <> Browser.size_advice(size)}
+      end
+
+      refute File.exists?(Path.join(dir, "png"))
+    end
   end
 
   describe "the error after the timeout" do

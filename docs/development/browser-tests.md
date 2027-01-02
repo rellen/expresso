@@ -39,8 +39,16 @@ not for a time:
   and the line segment test did so, and they failed on a slow computer.
 
 The variable `EXPRESSO_CHROMIUM` gives the path of a Chromium executable. A remote session
-has no browser at the path of Playwright, so the hook sets the variable to the Chromium
-of the container. Without the variable, Playwright uses its own browser:
+has no browser at the path of Playwright, so the hook sets the variable. It selects the
+first of these browsers that it finds:
+
+1. The headless shell of the container, in `/opt/pw-browsers`.
+2. The headless shell of the Playwright version in `package.json`. The hook installs it in
+   `/opt/headless-shell`.
+3. The Chromium of the container, with a warning. Before version 148, the tests of `--png`
+   and `--card` fail with it.
+
+Without the variable, Playwright uses its own browser:
 
 ```sh
 npx playwright install --only-shell chromium

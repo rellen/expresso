@@ -395,6 +395,7 @@ defmodule Expresso.Check.Browser do
   The browser opens a small page in `directory`, in a window of `size`. The
   page writes its own size, and the function returns the size of the window
   with the difference. `timeout` is the time in milliseconds for the browser.
+  The result is not for `--screenshot`, which changes the size of the window.
   """
   @spec window(Path.t(), Path.t(), {pos_integer(), pos_integer()}, pos_integer()) ::
           {:ok, {integer(), integer()}} | {:error, String.t()}
@@ -419,10 +420,8 @@ defmodule Expresso.Check.Browser do
   @doc """
   Return the result when the page has the requested size, or an error
 
-  A Chrome window is not narrower than 500 px, so Chrome can give a page that
-  is larger than the size of `--size`. The values of such a check come from
-  the wrong size, so the function returns an error. The headless shell gives
-  each size.
+  The values of a check at a different size are not the values of `--size`, so
+  the function returns an error. `size_advice/1` returns the end of the error.
 
       iex> page = %{width: 1920, height: 1080, layout: [], accessibility: nil}
       iex> Expresso.Check.Browser.same_size(page, {1920, 1080}, "chrome")
@@ -430,20 +429,41 @@ defmodule Expresso.Check.Browser do
       iex> page = %{width: 500, height: 667, layout: [], accessibility: nil}
       iex> {:error, message} = Expresso.Check.Browser.same_size(page, {375, 667}, "chrome")
       iex> message
-      "The browser chrome made a page of 500 × 667, and not of 375 × 667. Chrome cannot " <>
-        "make a page narrower than 500 px. Use the headless shell of Playwright in " <>
-        "EXPRESSO_CHROMIUM, or a larger --size."
+      "The browser chrome made a page of 500 × 667, and not of 375 × 667. " <>
+        Expresso.Check.Browser.size_advice({375, 667})
   """
   @spec same_size(result(), {pos_integer(), pos_integer()}, Path.t()) ::
           {:ok, result()} | {:error, String.t()}
   def same_size(%{width: width, height: height} = page, {width, height}, _browser),
     do: {:ok, page}
 
-  def same_size(page, {width, height}, browser) do
+  def same_size(page, {width, height} = size, browser) do
     {:error,
      "The browser #{browser} made a page of #{page.width} × #{page.height}, and not of " <>
-       "#{width} × #{height}. Chrome cannot make a page narrower than 500 px. Use the " <>
-       "headless shell of Playwright in EXPRESSO_CHROMIUM, or a larger --size."}
+       "#{width} × #{height}. " <> size_advice(size)}
+  end
+
+  @doc """
+  Return the cause and the advice for a page or a picture that does not have the size
+
+  A Chrome window is not narrower than 500 px. The headless shell gives each size.
+
+      iex> Expresso.Check.Browser.size_advice({375, 667})
+      "Chrome cannot make a page narrower than 500 px. Use the headless shell of " <>
+        "Playwright in EXPRESSO_CHROMIUM, or a larger --size."
+      iex> Expresso.Check.Browser.size_advice({1200, 630})
+      "This browser gives a different height. Use the headless shell of Playwright in " <>
+        "EXPRESSO_CHROMIUM."
+  """
+  @spec size_advice({pos_integer(), pos_integer()}) :: String.t()
+  def size_advice({width, _height}) when width < 500 do
+    "Chrome cannot make a page narrower than 500 px. Use the headless shell of " <>
+      "Playwright in EXPRESSO_CHROMIUM, or a larger --size."
+  end
+
+  def size_advice(_size) do
+    "This browser gives a different height. Use the headless shell of Playwright in " <>
+      "EXPRESSO_CHROMIUM."
   end
 
   defp browse(browser, url, directory, {width, height}, timeout) do

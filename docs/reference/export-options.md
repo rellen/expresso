@@ -121,7 +121,7 @@ picture of a later slide.
 | `EXPRESSO_CHROMIUM gives <path>, and that file does not exist.` | The variable gives a wrong path. |
 | `The browser <path> stopped with the exit status <number>.` | The browser failed. In a container, the cause can be the sandbox, as [Browser](#browser) tells. |
 | `The browser <path> did not end in 120 s. ...` | The browser did not write the file. Give a different browser, such as the headless shell of Playwright. The message leaves out this advice when the browser is a headless shell. |
-| `The browser <path> made a picture of 500 × 667, and not of 375 × 667. ...` | Chrome cannot make a window narrower than 500 pixels. Use the headless shell of Playwright, or a larger `--size`. |
+| `The browser <path> made a picture of a page that is not 375 × 667. ...` | Chrome cannot make a page narrower than 500 pixels. Before version 148, Chrome also makes each page too low. Use the headless shell of Playwright, or a larger `--size` for a narrow page. |
 | `--pdf-pages needs --pdf` | An option of the PDF with no `--pdf`. `--png-steps` needs `--png` in the same way. |
 | `--pdf-paper needs --pdf-pages handout` | The pages of the slides have the size of `--size`, and no paper. |
 | `--card-slide needs --card` | The command gives `--card-slide` with no `--card`. |

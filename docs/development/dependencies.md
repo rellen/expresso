@@ -146,7 +146,7 @@ Zigler, change the toolchain in its four places together.
 The workflow runs each check for a pull request of Dependabot, as for each pull request.
 Read the breaking changes of a major version before a merge. A new version of Playwright
 also needs a new browser. The workflow installs it. A session with `EXPRESSO_CHROMIUM` uses
-the Chromium of the container, and that Chromium can be older than the new version needs.
+the browser of the container, and that browser can be older than the new version needs.
 
 Thus a browser test can pass in a session and fail in the workflow. To use the browser of
 the workflow, install the headless shell of the new version in a different directory:
