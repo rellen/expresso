@@ -401,7 +401,8 @@ function nameOf(element: Element): Measured {
 // The share of the color of a text that shows: the product of the `opacity`
 // and of each `opacity()` term of the `filter` of the element and of each
 // ancestor below the slide. `checkVisibility` sees only an opacity of 0, and
-// the style sheet writes `set: [opacity: x]` as `filter: opacity()`.
+// the style sheet writes `set: [opacity: x]` as `filter: opacity()` outside an
+// SVG.
 function shown(element: Element, slide: Element): number {
   let product = 1;
   for (

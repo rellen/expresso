@@ -461,6 +461,15 @@ html[data-transition="zoom"][data-direction="back"]::view-transition-new(
   inherits: false;
   initial-value: 0;
 }
+/*
+ * The opacity that the reveal rule of a step gives an element. Only an element
+ * inside an SVG sets it, in the rule `svg [data-el]` below.
+ */
+@property --shown-opacity {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
 @property --enter-x {
   syntax: "<length>";
   inherits: false;
@@ -730,7 +739,8 @@ html[data-transition="zoom"][data-direction="back"]::view-transition-new(
 .tree-edge {
   --tree-fill: var(--tree-box, var(--background));
 }
-.tree-box {
+.tree-box,
+.tree-picture-box {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -870,6 +880,22 @@ html[data-transition="zoom"][data-direction="back"]::view-transition-new(
 }
 .tree-image {
   object-fit: cover;
+}
+/*
+ * The image of a box is in a `foreignObject` of its own, and a `g` dims it.
+ * `docs/tree.md` gives the reason. An empty `span` keeps the place of the image
+ * at the left of the text.
+ */
+span.tree-image {
+  visibility: hidden;
+}
+.tree-picture-box {
+  justify-content: flex-start;
+}
+.tree-picture {
+  opacity: calc(
+    1 - var(--dimmed) * (1 - var(--dim-graphic-opacity, var(--dim-opacity)))
+  );
 }
 .tree-icon {
   display: flex;
@@ -1106,8 +1132,7 @@ html[data-transition="zoom"][data-direction="back"]::view-transition-new(
 }
 .chart :is(.chart-series, .chart-labels)[data-el] {
   --chart-dim: var(--dim, 0);
-  filter: blur(calc((1 - var(--shown)) * var(--enter-blur)))
-    opacity(var(--opacity));
+  --svg-opacity: var(--opacity);
 }
 .chart
   :is(.chart-series, .chart-nodes)
@@ -2826,9 +2851,9 @@ math.math-copy:not([data-placed]) {
  * different element gets no filter and keeps the color of its parent.
  *
  * `--opacity` changes a filter, and not `opacity`. The reveal rule of a step
- * sets `opacity: 1`, so a change of `opacity` stays hidden. The filter
- * multiplies the two values, and the fade of `at` then works as before. The
- * blur of the effect `blur` is in the same filter.
+ * gives `opacity` the value 1, so a change of `opacity` stays hidden. The
+ * filter multiplies the two values, and the fade of `at` then works as before.
+ * The blur of the effect `blur` is in the same filter.
  *
  * The state `dim` does not change the filter. It sets `--dim` and `--dimmed`
  * on the element, and `--dimmed` inherits to each element inside it. The
@@ -2874,10 +2899,10 @@ math.math-copy:not([data-placed]) {
  *
  * An icon, the icon of a callout and a line of a shape draw with
  * `currentColor`, and they dim with the color of their role. The SVG of a
- * tree has dimmed colors too. Therefore the rule does not apply to them. It
- * applies to an image in a box of a tree. The rule has no specificity, so the
- * filter of an element with an `on` entity replaces it on the root of an
- * element.
+ * tree has dimmed colors too. Therefore the rule does not apply to them. HTML
+ * in a `foreignObject` dims with the SVG around it, and `.tree-picture` dims the
+ * image in a box of a tree. The rule has no specificity, so the filter of an
+ * element with an `on` entity replaces it on the root of an element.
  */
 :where(.slide, .handout-page, .menu-thumb)
   :where(
@@ -2885,7 +2910,7 @@ math.math-copy:not([data-placed]) {
     svg:not(.icon-svg, .icon-inline, .callout-icon, .shape-line, .tree svg),
     iframe,
     video
-  ) {
+  ):where(:not(foreignObject *)) {
   filter: opacity(
     calc(
       1 - var(--dimmed) * (1 - var(--dim-graphic-opacity, var(--dim-opacity)))
@@ -2898,19 +2923,30 @@ math.math-copy:not([data-placed]) {
  * `--dim-opacity`, when it has the state `dim` itself. A part inside a
  * dimmed diagram does not dim again, because the SVG dims. The
  * color of the part changes only with `set: [color: ...]`.
+ *
+ * WebKit ignores a `filter` inside an SVG. Thus each element there takes its
+ * opacity from `opacity`: the reveal rule of a step reads `--shown-opacity`.
  */
 svg [data-el] {
+  --svg-opacity: calc(
+    var(--opacity) *
+      (1 - var(--dim, 0) * (1 - var(--dim-graphic-opacity, var(--dim-opacity))))
+  );
+  --shown-opacity: var(--svg-opacity);
   color: var(--color, currentColor);
-  filter: blur(calc((1 - var(--shown)) * var(--enter-blur)))
-    opacity(
-      calc(
-        var(--opacity) *
-          (
-            1 - var(--dim, 0) *
-              (1 - var(--dim-graphic-opacity, var(--dim-opacity)))
-          )
-      )
-    );
+  filter: blur(calc((1 - var(--shown)) * var(--enter-blur)));
+}
+svg [data-el]:not([data-on]) {
+  opacity: var(--shown-opacity);
+}
+/*
+ * axe-core multiplies the color of a text by each `opacity` around it, and it
+ * does not read a `filter`. During `?check=a11y`, which writes `data-axe`, the
+ * opacity is thus in the filter, as for an element outside an SVG.
+ */
+:root[data-axe] svg [data-el] {
+  --shown-opacity: 1;
+  filter: opacity(var(--svg-opacity));
 }
 /*
  * A box and a line of a tree have dimmed colors, so they do not take the
@@ -2918,8 +2954,7 @@ svg [data-el] {
  */
 .tree-node[data-el],
 .tree-line[data-el] {
-  filter: blur(calc((1 - var(--shown)) * var(--enter-blur)))
-    opacity(var(--opacity));
+  --svg-opacity: var(--opacity);
 }
 /*
  * An element with an overlay keeps `visible` until the end of its fade out,
@@ -4570,14 +4605,18 @@ body[data-view="handout"][data-print-notes="false"] .notes {
     background-color: var(--background);
     outline: 0.25rem solid var(--background);
   }
-  [data-el]:not(:is(.chart, .diagram, .math:has(.math-part)) *) {
+  [data-el]:not(:is(.chart, .diagram, .math:has(.math-part)) *, svg *) {
     filter: blur(calc((1 - var(--shown)) * var(--enter-blur)))
       opacity(calc(var(--opacity) * (1 - var(--dim, 0) * 0.4)));
+  }
+  :is(.tree-node, .tree-line)[data-el] {
+    --svg-opacity: calc(var(--opacity) * (1 - var(--dim, 0) * 0.4));
   }
   .tree {
     --tree-outer-dim: var(--dimmed);
   }
   .tree-node:not([data-el]) > :is(.tree-edge, .tree-bars):not([data-on]),
+  .tree-node:not([data-el]) > .tree-picture > g:not([data-on]),
   .tree-node:not([data-el]) > foreignObject > .tree-box {
     opacity: calc(1 - max(0, var(--dimmed) - var(--tree-outer-dim, 0)) * 0.4);
   }

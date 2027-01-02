@@ -45,13 +45,13 @@ defmodule Expresso.E2E.DimTest do
     with_io(:stderr, fn -> Builder.deck([slide], [dim_contrast: 4.5] ++ opts) end)
   end
 
-  # The filters of the picture in the image, of the wrapper of the part and of
-  # the SVG.
-  defp filters(page) do
+  # The opacity of the picture in the image, of the wrapper of the part and of
+  # the SVG. The part is inside an SVG, where WebKit ignores a filter.
+  defp opacities(page) do
     js(page, """
     [
       getComputedStyle(document.querySelector(".screen .image img")).filter,
-      getComputedStyle(document.querySelector(".screen .diagram-part")).filter,
+      getComputedStyle(document.querySelector(".screen .diagram-part")).opacity,
       getComputedStyle(document.querySelector(".screen .diagram svg")).filter
     ]
     """)
@@ -62,13 +62,13 @@ defmodule Expresso.E2E.DimTest do
     %{dim_opacity: opacity} = Expresso.Palette.Builtin.fetch!(:dracula)
     page = open(page, render(Deck, tmp_dir))
 
-    assert filters(page) == ["opacity(1)", "blur(0px) opacity(1)", "opacity(1)"]
+    assert opacities(page) == ["opacity(1)", "1", "opacity(1)"]
 
     press(page, "j")
 
-    assert filters(page) == [
+    assert opacities(page) == [
              "opacity(#{opacity})",
-             "blur(0px) opacity(#{opacity})",
+             "#{opacity}",
              "opacity(1)"
            ]
   end
@@ -81,7 +81,7 @@ defmodule Expresso.E2E.DimTest do
     page = open(page, render(deck, tmp_dir))
     press(page, "j")
 
-    assert filters(page) == ["opacity(1)", "blur(0px) opacity(1)", "opacity(1)"]
+    assert opacities(page) == ["opacity(1)", "1", "opacity(1)"]
   end
 
   test "the dim_graphic_opacity option dims the graphics of a light theme at a dim contrast of 4.5",
@@ -92,11 +92,11 @@ defmodule Expresso.E2E.DimTest do
 
     page = open(page, render(deck, tmp_dir))
 
-    assert filters(page) == ["opacity(1)", "blur(0px) opacity(1)", "opacity(1)"]
+    assert opacities(page) == ["opacity(1)", "1", "opacity(1)"]
 
     press(page, "j")
 
-    assert filters(page) == ["opacity(0.5)", "blur(0px) opacity(0.5)", "opacity(1)"]
+    assert opacities(page) == ["opacity(0.5)", "0.5", "opacity(1)"]
   end
 
   # A tree with an image, an icon, a legend and an outline. At step 2, it dims
@@ -193,7 +193,7 @@ defmodule Expresso.E2E.DimTest do
     assert parts(page, 4, [[label, "color"]]) == %{label => tree[".tree-detail"]}
   end
 
-  test "a box of a tree keeps the blur and the opacity of its filter",
+  test "a box of a tree keeps the blur of an effect, and its opacity",
        %{page: page, tmp_dir: tmp_dir} do
     on = [Builder.on(2, state: :dim, set: [opacity: 0.5])]
     boxes = [Builder.node("Ben", at: 2, effect: :blur, on: on)]
@@ -201,18 +201,90 @@ defmodule Expresso.E2E.DimTest do
     deck = Builder.deck([Builder.slide("tree", elements: [tree])], name: "effects")
     page = open(page, render(deck, tmp_dir))
 
-    filters = fn ->
+    styles = fn ->
       js(page, """
       [...document.querySelectorAll("#slide-1 .tree [data-el]")]
-        .map((element) => getComputedStyle(element).filter)
+        .map((element) => getComputedStyle(element))
+        .map((style) => [style.filter, style.opacity])
       """)
     end
 
-    assert [hidden, hidden] = filters.()
-    assert [_, blur] = Regex.run(~r/^blur\(([\d.]+)px\) opacity\(1\)$/, hidden)
+    assert [[hidden, "0"], [hidden, "0"]] = styles.()
+    assert [_, blur] = Regex.run(~r/^blur\(([\d.]+)px\)$/, hidden)
     assert String.to_float(blur) > 0
 
     press(page, "j")
-    assert filters.() == List.duplicate("blur(0px) opacity(0.5)", 2)
+    assert styles.() == List.duplicate(["blur(0px)", "0.5"], 2)
+  end
+
+  # Issue #890: WebKit ignores a `filter` on an element inside an SVG, and it
+  # draws HTML with a filter or an opacity in an SVG at a wrong place.
+  test "an element inside an SVG dims with `opacity`, and HTML in an SVG has no filter",
+       %{page: page, tmp_dir: tmp_dir} do
+    on = [Builder.on(2, state: :dim), Builder.on(3, set: [opacity: 0.3])]
+    child = Builder.node("Ben", at: [from: 2], image: "test/fixtures/dot.png", on: on)
+    root = Builder.node("Ana", image: "test/fixtures/dot.png", elements: [child])
+
+    points = [Builder.point("a", x: 1, y: 2, on: on), Builder.point("b", x: 2, y: 1)]
+
+    deck =
+      Builder.deck(
+        [
+          Builder.slide("part",
+            elements: [
+              Builder.diagram("test/fixtures/flow.svg",
+                elements: [Builder.part("input", on: on)]
+              )
+            ]
+          ),
+          Builder.slide("point",
+            elements: [Builder.chart(:scatter, title: "P", elements: points)]
+          ),
+          Builder.slide("node", elements: [Builder.tree(title: "T", elements: [root])])
+        ],
+        name: "svg deck",
+        theme: :dracula,
+        dim_graphic_opacity: 0.5
+      )
+
+    page = open(page, render(deck, tmp_dir))
+
+    opacities = fn selector ->
+      for step <- 1..3 do
+        if step > 1, do: press(page, "j")
+
+        js(page, """
+        (() => {
+          const style = getComputedStyle(document.querySelector("#{selector}"));
+          return [style.opacity, style.filter];
+        })()
+        """)
+      end
+    end
+
+    filter = "blur(0px)"
+
+    assert opacities.("#slide-1 .diagram-part[data-el]") ==
+             [["1", filter], ["0.5", filter], ["0.3", filter]]
+
+    page |> press("j") |> wait_for_position("2.1")
+
+    assert opacities.("#slide-2 .chart-point-group[data-el]") ==
+             [["1", filter], ["0.5", filter], ["0.3", filter]]
+
+    # The text of a box has dimmed colors, so only the image of the box dims.
+    page |> press("j") |> wait_for_position("3.1")
+
+    assert opacities.("#slide-3 .tree-node[data-el]") ==
+             [["0", filter], ["1", filter], ["0.3", filter]]
+
+    images =
+      js(page, """
+      [...document.querySelectorAll(".tree-image")]
+        .map((image) => getComputedStyle(image))
+        .map((style) => [style.filter, style.opacity])
+      """)
+
+    assert Enum.uniq(images) == [["none", "1"]]
   end
 end

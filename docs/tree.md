@@ -413,6 +413,10 @@ SVG:
   this result. WebKit does not draw the text with `isolation: isolate`.
 - **No position in a `foreignObject`.** WebKit draws an HTML element with a `position` in a
   `foreignObject` at a wrong place. The content of a box now has no such element.
+- **The image in a second `foreignObject`.** WebKit also draws an image with an opacity or a
+  filter in a `foreignObject` at a wrong place, and it cuts a `foreignObject` with an
+  opacity. Thus the image of a box has its own `foreignObject` in a `g`, and the `g` dims the
+  image. The text keeps its dimmed colors.
 - **The other solutions.** An `outline` has the same limit as a `border`. Firefox does not
   draw a `box-shadow` with `inset` at a small `zoom`. A `rect` in the HTML of the box, for
   the three views only, did not touch the lines of the tree.

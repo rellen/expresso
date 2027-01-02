@@ -521,6 +521,49 @@ defmodule Expresso.E2E.BackgroundCheckTest do
              background_problems(output)
   end
 
+  # The text of the diagram is black on a white slide. It has a contrast over
+  # 4.5:1 at 0.7, and under 4.5:1 at 0.3 or when the 0.7 counts two times.
+  # axe-core examines the text of the tree, and it does not read the opacity.
+  @svg """
+  defmodule BackgroundSvgDeck do
+    use Expresso
+
+    name "background svg deck"
+    css ":root { --background: #ffffff; --text: #000000; }"
+
+    slide "diagram" do
+      background color: :background
+      sr_heading false
+
+      diagram "test/fixtures/flow.svg" do
+        part "label" do
+          on 2, set: [opacity: 0.7]
+          on 3, set: [opacity: 0.3]
+        end
+      end
+    end
+
+    slide "tree" do
+      sr_heading false
+
+      tree do
+        title "Tree"
+
+        node "Ana" do
+          on 2, set: [opacity: 0.3]
+        end
+      end
+    end
+  end
+  """
+
+  test "--check=a11y counts the opacity of an element inside an SVG one time", %{tmp_dir: dir} do
+    {_status, output} = check(dir, @svg, :a11y)
+
+    assert [{"Slide 1 “diagram”, step 3", _}] = background_problems(output)
+    refute output =~ "color-contrast"
+  end
+
   # The color of each slide is dark, and so is the background. The texts that
   # the eye sees have a light color or a light box, except in the slides "low",
   # "beside" and "frames". The list of a tree, the text of a stat, a hidden

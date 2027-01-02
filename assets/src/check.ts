@@ -153,7 +153,7 @@ export function detach(): () => void {
 // rules of the whole document run one time for it. `name` names the element
 // of a selector. The animations take no
 // time during the check, because a color in the middle of a transition can
-// fail a rule of contrast.
+// fail a rule of contrast. The style sheet tells the use of `data-axe`.
 //
 // During the steps, the parts of `ASIDE` are out of the document. A step
 // shows only its slide, so the parts change nothing for its run.
@@ -171,7 +171,8 @@ export async function accessibility(
   name: (selector: string) => Failed = describe,
   background: (slide: Element) => readonly Measured[] = () => [],
 ): Promise<Finding[]> {
-  const root = document.documentElement.style;
+  const { dataset, style: root } = document.documentElement;
+  dataset.axe = "";
   root.setProperty("--dur", "0s");
   root.setProperty("--motion", "0");
   const findings: Found[] = [];
@@ -218,6 +219,7 @@ export async function accessibility(
   } finally {
     root.removeProperty("--dur");
     root.removeProperty("--motion");
+    delete dataset.axe;
   }
   return first(findings);
 }

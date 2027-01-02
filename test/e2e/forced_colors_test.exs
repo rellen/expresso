@@ -486,7 +486,7 @@ defmodule Expresso.E2E.ForcedColorsTest do
           .map((node) => [
             node.textContent.trim(),
             getComputedStyle(node.querySelector(".tree-box")).opacity,
-            getComputedStyle(node).filter
+            getComputedStyle(node).opacity
           ])
           .toArray()
         """)
@@ -498,8 +498,7 @@ defmodule Expresso.E2E.ForcedColorsTest do
       # elements, and not two times.
       # Slide 2 opens at step 0, with no box.
       page |> keys(["j", "j", "j"]) |> wait_for_position("2.2")
-      assert [["Ana", "1", filter], ["Ben", "1", _], ["Eve", "1", _]] = boxes.()
-      assert filter =~ "opacity(0.6)"
+      assert [["Ana", "1", "0.6"], ["Ben", "1", _], ["Eve", "1", _]] = boxes.()
     end
 
     # The border of a box is a `stroke`, and the browser does not change the

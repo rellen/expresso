@@ -132,7 +132,7 @@ The code follows the plan, with five changes:
    colors that the palette does not know. Also, an SVG draws with `fill` and not with
    `color`. Such a graphic inside a dimmed element dims with `filter: opacity(...)` and
    `--dim-opacity`, as before. The rule applies on a slide, on a page of the handout view
-   and on a copy of a slide in the menu. A part of a diagram dims in the same way with its
+   and on a copy of a slide in the menu. A part of a diagram dims to the same opacity with its
    own state. Thus decision 3 changes, and `--dim-opacity` stays.
 
    An icon, the icon of a callout and a line of the `shape` element draw with
