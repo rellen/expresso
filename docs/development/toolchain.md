@@ -58,6 +58,7 @@ The hook does these steps:
    A failure gives a warning, and the hook continues. Without Zig, `mix compile` fails.
 5. Write `PATH`, `ELIXIR_ERL_OPTIONS` and `LANG` into `$CLAUDE_ENV_FILE`.
 6. `mix local.hex`, `mix local.rebar`, `mix deps.get`, `mix compile` and `npm install`.
+7. Select the browser of the tests, as `browser-tests.md` tells.
 
 The hook takes a version from an archive and not from an apt package, because the apt
 packages are older. The apt package of Erlang gives OTP 25, the apt package of Elixir gives

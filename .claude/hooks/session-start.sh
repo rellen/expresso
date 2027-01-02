@@ -151,16 +151,6 @@ if [ -n "${CLAUDE_ENV_FILE:-}" ]; then
   } >> "${CLAUDE_ENV_FILE}"
 fi
 
-# The browser tests of `mix test --only e2e` use the Chromium of the container.
-# Playwright does not find it at its own path, so the tests read the path from
-# EXPRESSO_CHROMIUM. `docs/development/browser-tests.md` gives the details.
-if [ -x /opt/pw-browsers/chromium ]; then
-  export EXPRESSO_CHROMIUM="/opt/pw-browsers/chromium"
-  if [ -n "${CLAUDE_ENV_FILE:-}" ]; then
-    echo 'export EXPRESSO_CHROMIUM="/opt/pw-browsers/chromium"' >> "${CLAUDE_ENV_FILE}"
-  fi
-fi
-
 # The check and the export start Chrome with its sandbox. The container runs as
 # root, where the sandbox of Chrome cannot start, so the session opts out.
 # `docs/reference/check-option.md` gives the details.
@@ -181,5 +171,34 @@ mix compile
 # The tools for the presenter script. `mix compile` does not need them, and the
 # type check and the tests do. package.json pins each version.
 npm install --no-audit --no-fund
+
+# The headless shell of Playwright, for `mix test --only e2e`. The container can
+# have one. Without it, the hook installs the one of the version in package.json.
+# A failed install gives a warning, and the session uses the Chromium of the
+# container. `docs/development/browser-tests.md` gives the details.
+CONTAINER_BROWSERS="/opt/pw-browsers"
+SHELL_DIR="/opt/headless-shell"
+
+# The headless shell with the largest revision in a directory, or nothing.
+headless_shell() {
+  find "$1/" -type f \( -name chrome-headless-shell -o -name headless_shell \) 2>/dev/null |
+    sort -V | tail -1 || true
+}
+
+browser="$(headless_shell "${CONTAINER_BROWSERS}")"
+if [ -z "${browser}" ]; then
+  PLAYWRIGHT_BROWSERS_PATH="${SHELL_DIR}" npx playwright install --only-shell chromium \
+    >/dev/null 2>&1 || true
+  browser="$(headless_shell "${SHELL_DIR}")"
+fi
+if [ -z "${browser}" ]; then
+  echo "The hook did not get the headless shell of Playwright. mix test --only e2e needs it." >&2
+  if [ -x "${CONTAINER_BROWSERS}/chromium" ]; then
+    browser="${CONTAINER_BROWSERS}/chromium"
+  fi
+fi
+if [ -n "${browser}" ] && [ -n "${CLAUDE_ENV_FILE:-}" ]; then
+  echo "export EXPRESSO_CHROMIUM=\"${browser}\"" >> "${CLAUDE_ENV_FILE}"
+fi
 
 echo "Expresso: $(elixir --version | tail -1), $(node --version), Zig $(zig version 2>/dev/null || echo "missing") is ready."

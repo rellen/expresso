@@ -164,6 +164,11 @@ slide 1. The export now reads each result when its browser ends:
 The card and the PDF come before the pictures, one after the other. Thus an error of the
 card or of the PDF does not wait for a picture.
 
+A later fix, for issue #883, gives a picture its size with the full Chrome. The export does
+not use `window/4` now, because Chrome gives the page of `--screenshot` the size of
+`--window-size` itself. The larger window of `window/4` made each picture too high. The
+export first takes a picture of a small page, which shows if the page gets the size.
+
 ## Limits
 
 - A deck with a light and a dark variant of its theme gives the light variant.

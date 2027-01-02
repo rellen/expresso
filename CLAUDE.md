@@ -208,7 +208,7 @@ dependencies. `docs/development/dependencies.md` gives the details.
 
 `mix test --only e2e` runs the browser tests of `test/e2e/`. They need Node, the Playwright
 driver of `package.json` and Chromium. `mix test` excludes them. In a remote session, the
-hook sets `EXPRESSO_CHROMIUM` to the Chromium of the container.
+hook sets `EXPRESSO_CHROMIUM` to a headless shell of Playwright.
 `docs/development/browser-tests.md` gives the details.
 
 `mix test --only graphviz --only d2 --only mermaid --only temml` runs the tests that run a
