@@ -7,6 +7,8 @@ defmodule Expresso.OverlayDslTest do
   alias Expresso.Element.{On, TextArea, TextBox}
   alias Expresso.Overlay
 
+  doctest On
+
   defmodule OverlayDeck do
     use Expresso
 
@@ -620,6 +622,34 @@ defmodule Expresso.OverlayDslTest do
       assert Exception.message(error) =~
                "invalid value for :at option: 0 is not valid in an overlay specification: " <>
                  "step numbers start at 1. To show an element or a note from the start"
+    end
+
+    # Spark keeps its state in the process after an error, so each element has
+    # its own test.
+    for {name, element} <- [
+          text_area: ~s|text_area(text: "a", on: [on(1, state: :alert)])|,
+          text_area_without_list: ~s|text_area(text: "a", on: on(1, state: :alert))|,
+          item: ~s|list do item "a", on: [on(1, state: :alert), on(2, state: :dim)] end|,
+          part: ~s|diagram "a.svg" do part "a", on: [on(1, state: :alert)] end|
+        ] do
+      test "tells that an on entity in the options of an element needs a do block: #{name}" do
+        source = """
+        defmodule Expresso.OverlayDslTest.OnInOptions do
+          use Expresso
+
+          slide "one" do
+            #{unquote(element)}
+          end
+        end
+        """
+
+        error = assert_raise Spark.Error.DslError, fn -> Code.compile_string(source) end
+
+        assert Exception.message(error) =~
+                 "invalid value for :at option: an on entity needs a do block in the DSL. " <>
+                   "Put it into the do block of the element, such as on 1, state: :alert, " <>
+                   "and not into the options"
+      end
     end
   end
 end

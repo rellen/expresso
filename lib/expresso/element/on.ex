@@ -21,9 +21,11 @@ defmodule Expresso.Element.On do
   the part for each target, from the first step of the entity.
   """
 
+  alias Expresso.Overlay
+
   @typedoc "The struct of an on entity"
   @type t :: %__MODULE__{
-          at: Expresso.Overlay.t() | nil,
+          at: Overlay.t() | nil,
           state: atom() | nil,
           set: keyword() | nil,
           move_to: String.t() | nil,
@@ -32,4 +34,33 @@ defmodule Expresso.Element.On do
         }
 
   defstruct [:at, :state, :set, :move_to, :copy_to, :steps, __spark_metadata__: nil]
+
+  @doc """
+  Make the specification of the first argument of an `on` entity
+
+  This function is the custom type of the argument. Spark also calls it with
+  the value of the key `on` in the options of an element. In the DSL, an `on`
+  entity in that value becomes a list with a module of the DSL, and the error
+  then tells where the entity goes.
+
+      iex> {:ok, spec} = Expresso.Element.On.at(from: 3)
+      iex> spec.pairs
+      [{3, :max}]
+  """
+  @spec at(term()) :: {:ok, Overlay.t()} | {:error, String.t()}
+  def at(term) do
+    with {:error, message} <- Overlay.new(term) do
+      if entity?(term),
+        do:
+          {:error,
+           "an on entity needs a do block in the DSL. Put it into the do block of the " <>
+             "element, such as on 1, state: :alert, and not into the options"},
+        else: {:error, message}
+    end
+  end
+
+  defp entity?(terms) when is_list(terms), do: Enum.any?(terms, &entity?/1)
+
+  defp entity?(term),
+    do: is_atom(term) and String.starts_with?(Atom.to_string(term), "Elixir.Expresso.Extension.")
 end

@@ -90,7 +90,7 @@ defmodule Expresso.Extension do
     args: [:at],
     schema: [
       at: [
-        type: {:custom, Expresso.Overlay, :new, []},
+        type: {:custom, Expresso.Element.On, :at, []},
         required: true,
         doc: "The steps that give the state."
       ],
@@ -927,7 +927,7 @@ defmodule Expresso.Extension do
               "Dim each group of lines when a later group shows. See docs/reference/overlay-options.md."
           ],
           highlight: [
-            type: {:custom, Expresso.Element.Code, :reveal, []},
+            type: {:custom, Expresso.Element.Code, :reveal, [:highlight]},
             doc:
               "Groups of lines in the form of reveal, one group in focus at each step. Each line shows at each step, and the lines that are not in focus dim. A group can also be [each: \"count\"], each token with the text count. See docs/reference/code-element.md."
           ],

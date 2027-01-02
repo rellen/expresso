@@ -110,6 +110,14 @@ defmodule Expresso.Element.CodeTest do
       assert {:error, _} = Code.reveal([])
       assert {:error, _} = Code.reveal("1..3")
     end
+
+    test "names the option that is wrong" do
+      for option <- [:reveal, :highlight] do
+        assert_raise ArgumentError,
+                     ~r/^code: invalid value for :#{option} option: the #{option} option takes line numbers/,
+                     fn -> Builder.code([{:text, "a"}, {option, nil}]) end
+      end
+    end
   end
 
   describe "the DSL entity" do

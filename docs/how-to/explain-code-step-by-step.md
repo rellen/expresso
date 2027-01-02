@@ -184,6 +184,13 @@ Examples.CodeWholeFirst
   <img alt="The whole function shows at step 1, then line 13 and line 14 are in focus" src="https://raw.githubusercontent.com/rellen/expresso/media/code-whole-first.gif">
 </picture>
 
+## Change the code with the items of a list
+
+A list with `reveal true` in front of the code takes its steps first, so the groups of
+`highlight` come into focus after the last item. Write `at from: 1` in the code element to give
+it [a counter of its own](../reference/overlay-options.md#counter-inside-an-element). The code
+then shows from step 1, and its first group is in focus with the first item.
+
 ## Show each line during a question
 
 A question from the audience can be about a line that dims. The key `d` shows each dimmed line

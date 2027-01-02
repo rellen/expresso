@@ -61,6 +61,9 @@ slide "checks" do
 end
 ```
 
+`:icon:name:` also becomes the icon inside a `<code>` tag. To show these characters in place of
+the icon, write `&#58;` for the first colon, such as `&#58;icon:check:`.
+
 ## `icons` option of the deck
 
 The `icons` option gives names of your own, each with the path of an SVG file:

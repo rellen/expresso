@@ -76,7 +76,7 @@ A data URI holds a file inside the page, such as an image in
 | `interactive` | A click on the page | A key |
 | --- | --- | --- |
 | `false` | Goes to the presenter, as a click on the slide does. | Goes to the presenter. The key Tab does not go into the page. |
-| `true` | Goes to the page. | Goes to the page after a click on it. Click the slide outside the page to give the keys to the presenter again. |
+| `true` | Goes to the page. | Goes to the page after a click on it. Click the slide outside the page to give the keys to the presenter again. That click also goes to the next step, or to the previous step in the left third of the window. |
 
 ## Forced colors
 
