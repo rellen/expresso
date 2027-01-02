@@ -139,7 +139,7 @@ defmodule Expresso.E2E.TypewriterTest do
     end
 
     test "a text shows one character at a time, with a cursor on the newest one", %{moving: page} do
-      page |> press("j")
+      page |> hold_animations() |> press("j")
       # Ten characters take 400 ms. At 210 ms, the sixth character shows.
       pause_animations(page, ".screen .text-area", 210)
 
@@ -157,7 +157,7 @@ defmodule Expresso.E2E.TypewriterTest do
     end
 
     test "the speed option gives the time of the text", %{moving: page} do
-      page |> press("j")
+      page |> hold_animations() |> press("j")
       assert typing(page)
       assert times(page) == [400]
 
@@ -169,7 +169,7 @@ defmodule Expresso.E2E.TypewriterTest do
     end
 
     test "a text hides at once", %{moving: page} do
-      page |> press("j")
+      page |> hold_animations() |> press("j")
       finish_animations(page, ".screen .text-area")
       page |> press("j")
 
@@ -177,7 +177,7 @@ defmodule Expresso.E2E.TypewriterTest do
     end
 
     test "a text shows at once after a step back", %{moving: page} do
-      page |> press("j")
+      page |> hold_animations() |> press("j")
       finish_animations(page, ".screen .text-area")
       page |> press("j")
       finish_animations(page, ".screen .text-area")
@@ -211,7 +211,7 @@ defmodule Expresso.E2E.TypewriterTest do
       wait_for(page, "document.getAnimations().length === 0")
       assert shown(page) == ["", "", ""]
 
-      page |> press("j")
+      page |> hold_animations() |> press("j")
       # The group has six characters, which take 240 ms. At 130 ms, the first
       # line is complete and the second line has one character.
       pause_animations(page, ".screen .code", 130)

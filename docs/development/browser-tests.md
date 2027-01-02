@@ -32,6 +32,8 @@ not for a time:
 - To read a change before its end, give each change a long duration with `slow_motion/2`.
   Then pause the change at a known time with `pause_animations/3`, read the page, and move
   the change to its end with `finish_animations/2`.
+- When the test reads the duration of a change, do not use `slow_motion/2`. Call
+  `hold_animations/1` before the key, and the change then stays at its start.
 - Pause a change at a time that is not its middle. At the middle, a symmetric easing, such
   as `ease-in-out`, gives the same value as `linear`. The test then cannot find an easing
   that is not correct.

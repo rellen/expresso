@@ -215,7 +215,7 @@ defmodule Expresso.E2E.StatTest do
 
       press(page, "j")
       wait_for_position(page, "2.1")
-      press(page, "k")
+      page |> hold_animations() |> press("k")
       wait_for_position(page, "1.2")
 
       assert animations(page, "#slide-1 figure:nth-of-type(2) .stat-count") == 0
