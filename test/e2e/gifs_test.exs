@@ -31,6 +31,25 @@ defmodule Expresso.E2E.GifsTest do
     assert <<0x23, 0x21, 0x36, _rest::binary>> = hd(dark.frames).rgb
   end
 
+  test "mix expresso.gifs removes its directory, also after an error", %{tmp_dir: tmp_dir} do
+    old = System.get_env("TMPDIR")
+    on_exit(fn -> System.put_env([{"TMPDIR", old}]) end)
+    System.put_env("TMPDIR", tmp_dir)
+
+    output = Path.join(tmp_dir, "output")
+    run = fn -> capture_io(fn -> Mix.Tasks.Expresso.Gifs.run([output, "check-deck"]) end) end
+
+    run.()
+    assert [still | _] = File.ls!(output)
+    assert Path.wildcard(Path.join(tmp_dir, "expresso-gifs-*")) == []
+
+    # The task cannot write a still in the place of a directory.
+    File.rm_rf!(output)
+    File.mkdir_p!(Path.join(output, still))
+    assert_raise File.Error, run
+    assert Path.wildcard(Path.join(tmp_dir, "expresso-gifs-*")) == []
+  end
+
   test "mix expresso.gifs refuses a name that is not an example", %{tmp_dir: tmp_dir} do
     assert_raise Mix.Error, ~r/unknown example: no-such-example/, fn ->
       Mix.Tasks.Expresso.Gifs.run([tmp_dir, "no-such-example"])
