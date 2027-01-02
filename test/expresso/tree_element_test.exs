@@ -343,12 +343,21 @@ defmodule Expresso.TreeElementTest do
     end
 
     test "an image shows in a circle at the left, with the data of the file" do
-      box = box_of(one(image: "examples/logo.png"), "B")
+      tree = one(image: "examples/logo.png", class: "lead")
+      box = box_of(tree, "B")
 
-      assert LazyHTML.attribute(box, "class") == ["tree-box tree-media"]
-      assert [src] = box |> LazyHTML.query("img.tree-image") |> LazyHTML.attribute("src")
+      assert LazyHTML.attribute(box, "class") == ["tree-box tree-media lead"]
+      assert count(box, "span.tree-image:empty") == 1
+
+      # The image is in a `foreignObject` of its own, which dims it.
+      picture = tree |> figure() |> LazyHTML.query("g.tree-node > g.tree-picture")
+      image = LazyHTML.query(picture, "g > foreignObject > div > img.tree-image")
+
+      assert count(picture, "div") == 1
+      assert count(picture, "div.tree-picture-box.tree-media.lead") == 1
+      assert [src] = LazyHTML.attribute(image, "src")
       assert String.starts_with?(src, "data:image/png;base64,")
-      assert box |> LazyHTML.query("img.tree-image") |> LazyHTML.attribute("alt") == [""]
+      assert LazyHTML.attribute(image, "alt") == [""]
     end
 
     test "an icon shows the SVG of its name" do
@@ -1342,6 +1351,20 @@ defmodule Expresso.TreeElementTest do
 
       assert texts(stack, ".tree-detail") == ["Quality", "Quality and paint"]
       assert count(figure, "figure.tree > svg > g > foreignObject > .tree-stack") == 1
+    end
+
+    test "the image of each card shows at the steps of its frames" do
+      frames =
+        for {label, image} <- [{"1", "logo.png"}, {"2", nil}, {"3", "tour/first.png"}] do
+          opts = if image, do: [image: "examples/#{image}"], else: []
+          Builder.frame(label, elements: [Builder.node("Ana", opts)])
+        end
+
+      figure = figure(Builder.tree(title: "T", timeline: frames))
+
+      assert figure
+             |> LazyHTML.query("figure.tree > svg g.tree-picture > g")
+             |> LazyHTML.attribute("data-on") == ["0 1", "3"]
     end
 
     test "each frame has its own copy of the lines and its label" do

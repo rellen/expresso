@@ -75,6 +75,9 @@ with `:grow` then gets smaller, and an element with `:fly_up` moves down. An ele
 `:type` hides at once. An element without an `at` option shows at each step, so its effect
 has no result.
 
+In Safari, `:blur` only fades an element inside an SVG, such as a part of a diagram or a node
+of a tree.
+
 The `css` option of the deck can give more effects. See [The css option](css-option.md).
 
 <picture>

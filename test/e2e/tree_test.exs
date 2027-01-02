@@ -525,14 +525,17 @@ defmodule Expresso.E2E.TreeTest do
        %{page: page, tmp_dir: tmp_dir} do
     page = open(page, render(ColorDeck, tmp_dir))
 
-    [[width, height, radius, loaded], icon] =
+    [offset, [width, height, radius, loaded], icon] =
       js(page, """
       (() => {
         const image = document.querySelector(".screen .tree-image");
         const style = getComputedStyle(image);
         const box = image.getBoundingClientRect();
+        const place = document.querySelector(".screen .tree-box .tree-image");
+        const { left, top } = place.getBoundingClientRect();
         const icon = document.querySelector(".screen .tree-icon");
         return [
+          [box.left - left, box.top - top],
           [box.width, box.height, style.borderRadius, image.naturalWidth > 0],
           getComputedStyle(icon).color
         ];
@@ -541,6 +544,8 @@ defmodule Expresso.E2E.TreeTest do
 
     assert width > 0 and abs(width - height) < 1
     assert radius == "50%"
+    # The image is at the place that the box keeps for it.
+    assert offset == [0, 0]
     assert loaded
     assert rgb(icon) == rgb(property(page, "--chart-1"))
   end

@@ -11,14 +11,16 @@ import {
 import type { Axe, Failed, Found } from "../src/check.ts";
 import { HELP } from "../src/background.ts";
 
-// A stub of the parts of the document that the check reads: the style of the
-// root, the slides by id, and the `body` for the result.
+// A stub of the parts of the document that the check reads: the style and the
+// dataset of the root, the slides by id, and the `body` for the result.
 function stubDocument(): {
   properties: Map<string, string>;
+  root: Record<string, string>;
   appended: { type: string; id: string; textContent: string }[];
   body: { dataset: Record<string, string> };
 } {
   const properties = new Map<string, string>();
+  const root: Record<string, string> = {};
   const appended: { type: string; id: string; textContent: string }[] = [];
   const body = {
     dataset: {} as Record<string, string>,
@@ -27,6 +29,7 @@ function stubDocument(): {
   };
   (globalThis as { document?: unknown }).document = {
     documentElement: {
+      dataset: root,
       style: {
         setProperty: (name: string, value: string) =>
           properties.set(name, value),
@@ -38,7 +41,7 @@ function stubDocument(): {
     createElement: () => ({ type: "", id: "", textContent: "" }),
     body,
   };
-  return { properties, appended, body };
+  return { properties, root, appended, body };
 }
 
 const found = (where: string, rule: string, ...elements: Failed[]): Found => ({
@@ -247,13 +250,14 @@ test("engine returns undefined for a page without axe-core", () => {
 });
 
 test("accessibility reads the slide of each step, then the document in each view", async () => {
-  const { properties } = stubDocument();
+  const { properties, root } = stubDocument();
   const contexts: unknown[] = [];
   const shown: string[] = [];
   const axe: Axe = {
     run: (context) => {
       contexts.push(context);
       assert.equal(properties.get("--dur"), "0s");
+      assert.equal(root.axe, "");
       const id = (context as { id?: string }).id;
       return Promise.resolve({
         violations:
@@ -298,6 +302,7 @@ test("accessibility reads the slide of each step, then the document in each view
     },
   ]);
   assert.equal(properties.has("--dur"), false);
+  assert.equal("axe" in root, false);
 });
 
 test("accessibility gives a finding for each step with a text that fails on the background of its slide", async () => {

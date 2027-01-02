@@ -1105,6 +1105,7 @@ defmodule Expresso.Element.Hierarchy do
           for card <- cards do
             c(&edge/1, box: box, card: card)
             c(&bars/1, box: box, card: card)
+            c(&picture/1, box: box, card: card)
           end
 
           if state?(box.node, :alert) do
@@ -1158,6 +1159,30 @@ defmodule Expresso.Element.Hierarchy do
     end
   end
 
+  # The image of one card, in a `foreignObject` of its own. `docs/tree.md` gives
+  # the reason. A card without an image gets no HTML.
+  defp picture(%{box: box, card: {%Node{image: image} = node, color, _values, steps}})
+       when is_binary(image) do
+    assigns =
+      node
+      |> card_attributes("tree-picture-box", color)
+      |> Map.merge(%{attributes: steps, box: box, src: Expresso.Image.data_uri!(image)})
+
+    temple do
+      g class: "tree-picture" do
+        g rest!: @attributes do
+          foreignObject x: @box.x, y: @box.y, width: @box.width, height: @box.height do
+            div class: @classes, style: @style, xmlns: "http://www.w3.org/1999/xhtml" do
+              img class: "tree-image", src: @src, alt: ""
+            end
+          end
+        end
+      end
+    end
+  end
+
+  defp picture(_assigns), do: ""
+
   defp state?(%Node{on: on}, state), do: Enum.any?(on || [], &(&1.state == state))
 
   # The place of a box without a number of units on each side. A negative
@@ -1185,8 +1210,8 @@ defmodule Expresso.Element.Hierarchy do
     end
   end
 
-  # The HTML of one box: the image or the icon, then the label, the detail
-  # and the fields.
+  # The HTML of one box: the place of the image or the icon, then the label, the
+  # detail and the fields.
   defp card(assigns) do
     assigns =
       assigns
@@ -1253,12 +1278,10 @@ defmodule Expresso.Element.Hierarchy do
     }
   end
 
-  # The image or the icon of a box, or nothing.
-  defp media(%{node: %Node{image: image}} = assigns) when is_binary(image) do
-    assigns = Map.put(assigns, :src, Expresso.Image.data_uri!(image))
-
+  # The place of the image, which `picture/1` draws, the icon, or nothing.
+  defp media(%{node: %Node{image: image}}) when is_binary(image) do
     temple do
-      img class: "tree-image", src: @src, alt: ""
+      span class: "tree-image"
     end
   end
 

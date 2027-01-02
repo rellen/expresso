@@ -253,7 +253,7 @@ defmodule Expresso.Overlay.Render do
 
     for step <- first..max//1 do
       "section[data-step=\"#{step}\"] [data-on~=\"#{step}\"] " <>
-        "{ opacity: 1; visibility: visible; transition-delay: 0s; --shown: 1; " <>
+        "{ opacity: var(--shown-opacity); visibility: visible; transition-delay: 0s; --shown: 1; " <>
         "animation-name: var(--enter-animation); }"
     end
   end

@@ -649,7 +649,7 @@ A rule for step 3 looks like this:
 
 ```css
 section[data-step="3"] [data-on~="3"] {
-  opacity: 1;
+  opacity: var(--shown-opacity);
   visibility: visible;
   transition-delay: 0s;
   --shown: 1;
@@ -783,9 +783,16 @@ entity has this rule and this transition. A child with its own transition of an 
 property starts a new transition at each frame of its parent, and it arrives late.
 
 `--opacity` changes `filter: opacity(...)`, and not `opacity`. The
-reveal rule of a step sets `opacity: 1`, and that rule has a higher specificity than the
-rule of the theme. The filter multiplies the two values, so the fade of `at` works as
-before. The state `dim` changes the colors of the text, and not the filter:
+reveal rule of a step gives `opacity` the value 1, and that rule has a higher specificity than
+the rule of the theme. The filter multiplies the two values, so the fade of `at` works as
+before.
+
+WebKit ignores a `filter` on an element inside an SVG. Thus a part of a diagram, a series and
+a point of a chart, and a box and a line of a tree use `opacity`. The theme registers
+`--shown-opacity` with the value 1, and the reveal rule reads it. The rule `svg [data-el]`
+sets it from `--opacity` and the state `dim`.
+
+The state `dim` changes the colors of the text, and not the filter:
 `docs/dim-state.md` gives the design. An image, an SVG file, an embed and a video still
 dim with `filter: opacity(...)` and `--dim-opacity`, because the theme does not know their
 colors. A series of a chart fades its marks to `--chart-dim-opacity`, and its texts take

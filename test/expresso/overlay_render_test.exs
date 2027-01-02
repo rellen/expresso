@@ -155,7 +155,7 @@ defmodule Expresso.Overlay.RenderTest do
                [{"1", "1"}, {"2", "2"}, {"3", "3"}, {"4", "4"}]
 
       assert style =~
-               ~s([data-on~="1"] { opacity: 1; visibility: visible; transition-delay: 0s; --shown: 1; ) <>
+               ~s|[data-on~="1"] { opacity: var(--shown-opacity); visibility: visible; transition-delay: 0s; --shown: 1; | <>
                  ~s|animation-name: var(--enter-animation); }|
     end
 
