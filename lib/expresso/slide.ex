@@ -71,8 +71,10 @@ defmodule Expresso.Slide do
     %__MODULE__{name: name, metadata: metadata, elements: elements} = slide
 
     metadata =
-      with %{subheading: text} when is_binary(text) <- metadata,
-           do: %{metadata | subheading: Expresso.SvgCopy.copy_each(text)}
+      with %{subheading: text} when is_binary(text) <- metadata do
+        text = text |> Expresso.SvgCopy.copy_each() |> Expresso.Element.keep_spaces()
+        %{metadata | subheading: text}
+      end
 
     %{name: name, metadata: metadata, elements: elements}
   end
