@@ -26,7 +26,7 @@ The jobs run in parallel on Linux, so the slowest of them gives their time:
   from `gifs (1/4)` to `gifs (4/4)`. Each job records one quarter of the examples with
   `--partition I/4`. The artifacts `gifs-1` to `gifs-4` hold them.
 
-Together they run each tool of `mix check`, with the five npm commands, the browser tests
+Together they run each tool of `mix check`, with the six npm commands, the browser tests
 and the tests of the graph tools.
 
 The jobs do not run `mix check`, because that command runs the tools one after the other
@@ -93,7 +93,7 @@ GitHub does not make a job necessary by itself. Add a branch protection rule for
 with the last job, or a pull request with a failure can still merge. A rule with that name
 from the earlier workflow still covers each check.
 
-The workflow holds each version in one `env` block, because no action reads
+The workflow holds each version in one `env` block, and it does not read
 `.tool-versions`. Keep the workflow and `.tool-versions` in agreement.
 
 `.github/actions/setup-elixir` gives `setup-beam` the option `version-type: strict`, so
@@ -106,8 +106,8 @@ The workflow keeps `deps` and `_build` in a cache. The key holds the name of the
 the job, `mix.lock`, the two versions and the commit. Therefore each run saves the build
 of its commit, and the next run compiles only the files that changed after it. A run with
 no cache of its commit reads the latest cache of the same `mix.lock`, and then the latest
-cache of the same name. Each job has a cache of its own name, except the jobs of `test`
-and `e2e`, which share the cache `test`. A job that compiles nothing, such as `format`,
+cache of the same name. Each job has a cache of its own name, except the jobs of `test`,
+`e2e` and `graph`, which share the cache `test`. A job that compiles nothing, such as `format`,
 must not give the other jobs a cache with no build. For a result from a full
 compile, run `mix compile --warnings-as-errors --force` on your machine.
 
@@ -133,13 +133,13 @@ pull request #467 stopped in `apt-get update` of `.github/actions/setup-graph-to
 than two hours. With a warm cache, each job takes less than four minutes. The limits leave
 room for a cold cache, which builds the PLT of Dialyzer and compiles Zig.
 
-Each download of `setup-graph-tools` also has a limit of time and three attempts: `apt-get`
+Each download of `setup-graph-tools` also has a limit of time and three retries: `apt-get`
 runs in `timeout 300`, and `curl` has `--max-time 300`. The download of Zig already has its
 own limits in `.github/actions/setup-zig/install.sh`.
 
 ## Zig in the workflow
 
-The jobs `lint`, `test`, `e2e`, `dependency` and `gifs` get Zig from
+The jobs `lint`, `test`, `e2e`, `graph`, `dependency` and `gifs` get Zig from
 `.github/actions/setup-zig`. They compile the GIF encoder of `tools/`. This action uses
 the shell and `actions/cache`, and it has no code of its own for Node.js. The jobs used
 `mlugg/setup-zig` before. Its last release, v2.2.1 of 2026-01-19, targets Node.js 20, and

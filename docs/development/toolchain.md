@@ -56,9 +56,13 @@ The hook does these steps:
 4. Put Zig in `/opt/zig` with `.github/actions/setup-zig/install.sh`, the script of the
    workflow. It downloads Zig from a community mirror, and it makes sure of the SHA-256.
    A failure gives a warning, and the hook continues. Without Zig, `mix compile` fails.
-5. Write `PATH`, `ELIXIR_ERL_OPTIONS` and `LANG` into `$CLAUDE_ENV_FILE`.
-6. `mix local.hex`, `mix local.rebar`, `mix deps.get`, `mix compile` and `npm install`.
-7. Select the browser of the tests, as `browser-tests.md` tells.
+5. Install Graphviz with `apt-get`. A failure gives a warning, and the hook continues.
+6. Build D2 with Go, and put it in `/opt/d2`. A failure gives a warning too.
+7. Write `PATH`, `ELIXIR_ERL_OPTIONS`, `LANG` and `EXPRESSO_NO_SANDBOX` into
+   `$CLAUDE_ENV_FILE`.
+8. `mix local.hex`, `mix local.rebar`, `mix deps.get`, `mix compile` and `npm install`.
+9. Select the browser of the tests, as `browser-tests.md` tells, and write its path as
+   `EXPRESSO_CHROMIUM` into `$CLAUDE_ENV_FILE`.
 
 The hook takes a version from an archive and not from an apt package, because the apt
 packages are older. The apt package of Erlang gives OTP 25, the apt package of Elixir gives

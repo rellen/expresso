@@ -74,8 +74,8 @@ time. A test module that imports
 as `document/1`. Give a private helper a different name, or a different arity, such as
 `document/0` for the deck of the module.
 
-Three other modules of `test/support/` hold the helpers that more than one test file
-needs:
+Other modules of `test/support/` hold the helpers that more than one test file needs, such
+as these:
 
 | Module | Functions |
 | --- | --- |
@@ -145,12 +145,12 @@ Floki call:
 | `assert nodes != []` | `assert count(html, selector) > 0` |
 | A match on `{tag, attributes, children}` | A match on the result of `LazyHTML.to_tree/1` |
 
-`lib/` keeps Floki. `Expresso.Deck.render/1`, `Expresso.Highlight`, `Expresso.Morph`,
-`Expresso.Element.Diagram` and `Expresso.Check.Document` use it at run time. A release with
+`lib/` keeps Floki. `Expresso.Deck.render/1`, `Expresso.Morph`, `Expresso.Check.Document` and
+the modules of the code, math and diagram elements use it at run time. A release with
 LazyHTML needs its NIF for its target. `Expresso.Deck.render/1` passes the
 document through Floki, and Floki drops a text node that is only white space. Thus the
 white space of a template is not in the document that a test parses.
 
 `Expresso.Element.Diagram.Geometry.distance/3` takes a Floki tree. Thus
-`test/expresso/move_to_test.exs` parses its SVG file with Floki, and no other test calls
-Floki.
+`test/expresso/move_to_test.exs` parses its SVG file with Floki. Some tests of the diagram
+and math elements also call Floki.

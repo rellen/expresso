@@ -80,7 +80,10 @@ of the deck holds the options of the deck:
 | `css` | `nil` |
 | `morph` | `:auto` |
 | `theme` | `:default` |
+| `lang` | `"en"` |
+| `math_font` | `:latin_modern` |
 
+The map holds an option such as `root`, `template` or `scale` only when the deck gives it.
 The renderer puts the style sheet of `css` into the document after the theme.
 
 The `slide` entity has a `heading` option. An author writes it as a call inside the block
@@ -123,9 +126,10 @@ With `-` as the input path, the function reads the script from the standard inpu
 `IO.read/2`, and `Code.eval_string/3` evaluates it in place of steps 1 and 2. With `-` as
 the output path, step 5 writes to the standard output.
 
-When a step fails, the function writes the message to the standard error and returns an
-error tuple. The standard output then holds no text. A failed write of the output file is
-also an error.
+When a step returns an error, the function writes the message to the standard error and
+returns an error tuple. The standard output then holds no text. A failed write of the output
+file is also an error. The function does not catch an exception of the script or of the
+render, and Mix writes it.
 
 The function also has a clause for `nil`, which writes the usage text of the mix task to
 the standard error and returns an error tuple. `Mix.Tasks.Expresso` never calls the
@@ -154,20 +158,22 @@ calls `Expresso.Export.export_deck/4`. With `:check`, it calls
 
 `Expresso.Deck.render/1` does these steps:
 
-1. `Expresso.load_templates/0` compiles each file in `./priv/templates/decks/` and in
+1. `Expresso.load_templates/0` compiles each `.exs` file in `./priv/templates/decks/` and in
    `./priv/templates/slides/`. The presenter bundle is not a part of this step. It comes
    from `mix compile`, before any of these steps.
 2. `Expresso.Renderer.render/1` makes an HTML tree with Temple.
 3. `Phoenix.HTML.safe_to_string/1` makes a string.
 4. `Floki.parse_document!/1` and `Floki.raw_html/1` normalize the string.
-5. The function puts `<!DOCTYPE html>` and a newline in front of the string.
+5. `Expresso.Assets.dedupe/1` keeps one copy of each large data URI.
+6. `Expresso.Font.trim/1` removes each font face that the document does not need.
+7. The function puts `<!DOCTYPE html>` and a newline in front of the string.
 
 The wildcard of step 1 is relative to the working directory of the command. This
 repository has no `priv/templates/` directory, so step 1 compiles no file here. A deck
 that needs a custom template gives a module instead. See "Templates".
 
-Step 5 is necessary because Floki drops a doctype node. Therefore the renderer cannot
-write the doctype, and the deck function adds it after step 4. Without the doctype a
+Step 7 is necessary because Floki drops a doctype node. Therefore the renderer cannot
+write the doctype, and the deck function adds it last. Without the doctype a
 browser uses the quirks mode, and the layout is not correct.
 
 ### Command line
@@ -180,12 +186,13 @@ the arguments with `Expresso.CommandLine.parse/1`, runs them, and returns the ex
 | --- | --- | --- |
 | `--help` or `-h`, in any position | Writes the help text. | 0 |
 | `--version`, in any position | Writes the version from `mix.exs`. | 0 |
+| `--install-check-tools`, with no other argument | Calls `Expresso.Check.Tools.install/2`, which installs the tools of the browser levels of `--check`. | 0, or 1 for an error |
 | An unknown option, or a third path | Writes `Unknown option:` or `Unexpected argument:`, and the usage text, to the standard error. | 1 |
 | An output path that names the input file, also through a link, in each mode | Writes `The output file is the input file`, and the usage text, to the standard error. The deck does not change. | 1 |
 | No input path | Writes the usage text to the standard error. | 1 |
 | `<input> [output]` | Calls `Expresso.main/2`. | 0, or 1 for an error |
 | `<input> [output] --watch` | Calls `Expresso.Watch.run/3`. See "Watch mode". | 1, after an error |
-| `<input> [output] --check[=<level>]` | Calls `Expresso.Check.run/3`. See "Check mode". | 0, or 1 for a problem or an error |
+| `<input> [output] --check[=<level>]` | Calls `Expresso.Check.run/4`. See "Check mode". | 0, or 1 for a problem or an error |
 | `<input> [output] --pdf <file>`, `--png <directory>` or `--card <file>` | Calls `Expresso.Export.run/3`. See "Export". | 0, or 1 for an error |
 
 Each argument that starts with `-` is an option, except `-` alone. `-` is a path, and
@@ -220,17 +227,19 @@ check in this sequence:
    `find_axe/2` for axe-core. A missing tool stops the check before the render.
 2. Load the deck with `Expresso.load_file/1`, and render it. With an output path, write
    the document.
-3. Run the checks of `Expresso.Check.Document` on the deck and on its HTML.
-4. For `--check=layout` and `--check=a11y`, run `Expresso.Check.Browser.run/4`. It writes a copy of the
-   document into a private directory from `Expresso.PrivateDir`, with axe-core before the end of the `body` for
-   `--check=a11y`. A headless Chrome opens the copy with `?check` or `?check=a11y`, and
-   it writes the document after the check with `--dump-dom`.
-5. Read the element `check-result` of that document, and write the report.
+3. For `--check=layout` and `--check=a11y`, run `Expresso.Check.Browser.run/4`. It writes a
+   copy of the document into a private directory from `Expresso.PrivateDir`, with axe-core
+   before the end of the `body` for `--check=a11y`. A headless Chrome opens the copy with
+   `?check` or `?check=a11y`, and it writes the document after the check with `--dump-dom`.
+   The function reads the element `check-result` of that document.
+4. Run the checks of `Expresso.Check.Document` on the deck and on its HTML.
+5. Write the report.
 
-`--check=browser` replaces step 4 with `Expresso.Check.Session.run/4`. It starts the
+`--check=browser` replaces step 3 with `Expresso.Check.Session.run/4`. It starts the
 Playwright driver of the npm package `playwright` with `playwright_ex`, and it opens the copy
 in a page of 1920 × 1080. The page runs `?check=a11y`. Then the session opens the copy again,
-presses the key of the next step at each step, and opens and closes each view with its key.
+presses the key of the next step at each step, and opens each view with its key. `Escape`
+closes each view except the handout view, which opens last and stays open.
 A script that runs before the script of the page keeps each error and each `console.error`.
 A script of the deck can block the page, and a read of a value in Playwright has no time limit.
 Thus the session reads each value in a process of its own, and it stops that process after 15 s.
@@ -264,8 +273,8 @@ These are the reasons for its design:
   the modules of `playwright_ex` can be absent.
 - **Each size of `--size` gets its own run.** A slide grows with the page, so the
   proportions of the page change the layout, and the size alone does not. A problem of
-  the layout gives its distance in pixels, so the check names the size of each problem and
-  does not merge the problems of two sizes.
+  the layout gives its distance in pixels, so one element usually gives a different problem at
+  each size. The check merges only the problems with the same text.
 - **Each variant of a theme gets its own run.** A color can pass in the light variant and
   fail in the dark variant, so a browser level opens the page with `?scheme=light` and
   with `?scheme=dark`. A problem of the two variants gives one line. The keys run one time,
@@ -304,7 +313,7 @@ a PNG file of each slide, and `--card card.png` writes the picture of a link pre
 `Expresso.Export.run/3` renders the deck, and a headless Chrome
 or Chromium writes the files. The export uses three functions of
 `Expresso.Check.Browser`: `find/3` finds the browser, `command/4` runs it with a time
-limit, and `window/4` finds the size of the window that gives a page of a size.
+limit, and `size_advice/1` returns the end of the error for a picture of a wrong size.
 
 `Expresso.Export.export_deck/4` does the same export for a deck that the caller already
 has. It does not load a deck.
@@ -341,7 +350,7 @@ same step. `--port` gives a different port.
    failure and does not raise, so a deck with an error does not stop the watch mode. The
    render also runs inside `Expresso.Element.Diagram.Cache.run/2`, which keeps the SVG of
    each graph from the render before. See "Diagram".
-3. After a good render, `Expresso.Watch.Server.publish/2` serves the new document, and the
+3. After a good render, `Expresso.Watch.Server.publish/3` serves the new document, and the
    page reloads. With an output path, the watch mode also writes that file.
 4. After a failed render, the watch mode writes the error to the standard error. The page
    keeps the last good document, and the output file does not change.
@@ -353,21 +362,24 @@ The watch mode watches these files:
 
 - The deck file.
 - Each file that the last render read: an image, a diagram, a page of an embed, a video, a
-  sound, a chart file, a code file, an icon file and a style sheet. Each module that reads
-  one of these files calls `Expresso.DeckFile.read/1`, which records the path only inside
-  `Expresso.DeckFile.track/1`. Thus no module needs code for the watch mode.
+  sound, a chart file, a tree file, a code file, an icon file and a style sheet. Each module
+  that reads one of these files calls `Expresso.DeckFile.read/1`, which records the path
+  only inside `Expresso.DeckFile.track/1`. Thus no module needs code for the watch mode.
 - The custom templates in `./priv/templates/`. See "Templates".
 
 Each element that reads a file gives the same message for a file that it cannot read.
-`Expresso.DeckFile.read!/2` raises it at render time, for an image, a diagram, a page, a
-video, a poster, captions and a sound. A code file and a chart file give it as an error of
-the compiler, from `Expresso.DeckFile.read_error/3`. The message names the file, gives
-the reason from `:file.format_error/1`, and tells where a relative path starts:
+`Expresso.DeckFile.read!/2` raises it at render time for a video, a sound and captions.
+`Expresso.DeckFile.read_text!/2` raises it for a diagram and a page, and `Expresso.Image`
+raises it for an image and a poster. A code file, a chart file and a tree file give it as an
+error of the compiler, from `Expresso.DeckFile.read_error/3`. The message names the file,
+gives the reason from `:file.format_error/1`, and tells where a relative path starts:
 
 ```text
 cannot read the diagram "no/such.svg": no such file or directory. A path is relative to
 the working directory of the command, or to the root option of the deck.
 ```
+
+For a text file that is not UTF-8, the message tells the user to save the file as UTF-8.
 
 `Expresso.DeckFile.read/1` reads a relative path from the working directory of the
 command. A deck file is a script, and `Code.eval_file/1` gives it no base directory of its
@@ -382,8 +394,8 @@ that renders from the directory of its project, such as the examples of this rep
 The transformer is the first place that knows the option. An entity of the DSL is made
 before the options of the deck are known, so an entity cannot join a path to the root.
 The image, the diagram, the embed and the style sheet read their files at render time, so
-the joined path is enough for them. The code element reads its file at compile time, as
-"Code" tells, so the transformer also reads that file.
+the joined path is enough for them. A code element, a chart and a tree read their files at
+compile time, as "Code" tells, so the transformer also reads those files.
 
 The watch mode does not see a file that the deck script reads by itself, for example with
 `File.read!/1` or `Code.require_file/1`. A failed render can stop before it reads each file
@@ -447,9 +459,9 @@ two files:
 write goes to a temporary file, and a rename then replaces the file, so the server never
 sends a part of a file. The output file of the command does not get the script.
 
-The directory also holds the copy of each file of a `video` or an `audio` element with
-`external true`, in a directory such as `talk_files/`. `publish/3` writes each copy
-before the document. A browser asks for a part of such a file with a `Range` header.
+The directory also holds the copy of each file of an `image`, a `video` or an `audio` element
+with `external true`, in a directory such as `talk_files/`. `publish/3` writes each copy
+before the document. A browser asks for a part of a video or of a sound with a `Range` header.
 `mod_range` of OTP answers with `Content-Range: bytes=2-5/10`, which is not the form of
 RFC 9110, and Chrome then does not play the file. `Expresso.Watch.Range` is therefore in
 the module list in front of `mod_get`. It answers a request for one range with the status
@@ -490,19 +502,21 @@ the doctype comes from `Expresso.Renderer.render/1`:
 
 ```
 <!DOCTYPE html>
-html               lang "en", data-variants for a theme with two variants, and
-                   data-scale "fit" for a deck with scale :fit
+html               lang from the deck, "en" by default, data-variants for a
+                   theme with two variants, and data-scale "fit" for a deck
+                   with scale :fit
   head
     meta             charset "utf-8"
     meta             name "viewport", so a phone gives the document the width of
                      its screen. See docs/small-windows.md
-    title            the name of the deck
+    title            the name of the deck, or its first heading, or "Slides"
     meta             name "description" and name "author", from the options of
                      the deck, then "generator", "color-scheme" and
                      "theme-color". See docs/document-tags.md
     meta, link       the tags of Expresso.LinkPreview, for a deck with the url,
                      card, favicon or robots option
     style            assets/fonts.css, with the bytes of each font file in it
+    script           the start of the load of each font face, from Expresso.Font
     style            the roles of the theme, then assets/style.css
     style            the rules of the token classes of a code element, from Makeup
     style            the generated rules of the overlays, from Expresso.Overlay.Render
@@ -511,45 +525,50 @@ html               lang "en", data-variants for a theme with two variants, and
                    from the deck, and a style with --overview-columns and
                    --overview-zoom
       main           the main landmark, class "views", with no box
-      div            the present view, class "screen"
-        section      one for each slide, class "slide", id "slide-<number>",
+        div          the present view, class "screen"
+          section    one for each slide, class "slide", id "slide-<number>",
                      data-step the first step of the slide (0 or 1),
                      data-max-step from the slide, data-morph
                      from the slide or the deck, role "group",
                      aria-roledescription "slide" and aria-label
-          div        the background of the slide, class "slide-background", with
+            div      the background of the slide, class "slide-background", with
                      the background option of the slide or of the deck
-          div        the header, from the deck template
-          div        the body, from the slide template. Each character of an
+            h1       the hidden heading, class "slide-hidden-heading", when the
+                     slide template writes no h1 and sr_heading is not false
+            div      the header, from the deck template
+            div      the body, from the slide template. Each character of an
                      element with effect :type is in its own span, from
                      Expresso.Overlay.Typewriter
-          ol         the footnotes of the slide, class "footnotes", when it has some,
+            ol       the footnotes of the slide, class "footnotes", when it has some,
                      data-longest-number the longest slide number of the deck,
                      when the slide shows a number
-          div        the shapes of the slide, class "shapes", when it has some
-          div        the footer, from the deck template
-            span     the slide number, class "slide-number", with slide_numbers: true
-      div            the handout view, class "handout"
-        section      one for each step of each slide, class "handout-page",
+            div      the shapes of the slide, class "shapes", when it has some
+            div      the footer, from the deck template
+              span   the slide number, class "slide-number", with slide_numbers: true
+        div          the handout view, class "handout"
+          section    one for each step of each slide, class "handout-page",
                      role "group", aria-roledescription "slide", aria-label,
                      data-step from the step, data-slide from the slide,
                      data-index from the index of the step in the list of the
                      steps, data-omit when the handout option does not select
-                     the step, and always for step 0 of a slide, data-thumbnail and data-commands on the page of
-                     the last step of the slide
-          div        the same parts as a slide of the present view
-          aside      the notes of the page, class "notes", when the step has notes,
+                     the step, for step 0, and for a hidden slide without
+                     handout_hidden true, data-hidden for a hidden slide, and
+                     data-thumbnail, data-commands and data-overview-label on
+                     the page of the last step of the slide
+            div      the same parts as a slide of the present view
+            aside    the notes of the page, class "notes", when the step has notes,
                      with a div of the class "note" for each note
-        section      the page of the sources, class "sources", when a slide has
+          section    the page of the sources, class "sources", when a slide has
                      footnotes
-        div          the five elements of the speaker view: speaker-notes,
+          div        the five elements of the speaker view: speaker-notes,
                      speaker-position, speaker-timer, speaker-left and
                      speaker-advance
-      div            the progress bar, id "progress", role "progressbar"
-      div            the dot of the laser pointer, id "laser", aria-hidden
-      svg            the drawing of the presenter, id "drawing", aria-hidden,
+        div          the progress bar, id "progress", role "progressbar"
+        button       the button of the menu for a touch screen, id "menu-button"
+        div          the dot of the laser pointer, id "laser", aria-hidden
+        svg          the drawing of the presenter, id "drawing", aria-hidden,
                      with the box 0 0 1 1
-      div            the live region of the moves, id "announce", role "status"
+        div          the live region of the moves, id "announce", role "status"
       nav            the menu of the slides and the steps, id "menu", with an ol
                      of role "listbox" and an option for each step
       dialog         the list of keys, id "help"
@@ -593,9 +612,10 @@ The renderer writes each `script` element of JSON with one component, and
 escape of JSON for it, so a text of the deck, such as a page of an embed with
 `</script>`, cannot close the element.
 
-The two views hold the same slides. Therefore a selector on the full document finds each
-element two times. A test that counts an element, or that reads its text, must select
-inside `.screen` or inside `.handout`.
+The present view holds each slide one time, the handout view holds a page for each step, and
+the menu holds a copy of each slide. Therefore a selector on the full document finds each
+element of a slide three times or more. A test that counts an element, or that reads its
+text, must select inside `.screen` or inside one page of `.handout`.
 
 ### Font
 
@@ -626,14 +646,14 @@ before the font is ready.
 
 Most decks need only the four Latin files. `Expresso.Font.trim/1` removes from the
 document each face that no character of the document needs, and
-`Expresso.Deck.render/1` calls it as its last step. A face whose `unicode-range` holds the
-space always stays. A Latin Extended face stays only when the document holds a character
-of its range, such as `ő`, as the character or as an escape. The function looks at the
-whole document, with each script and each JSON element, so a text that the presenter
+`Expresso.Deck.render/1` calls it before it adds the doctype. A face whose `unicode-range`
+holds the space always stays. A Latin Extended face stays only when the document holds a
+character of its range, such as `ő`, as the character or as an escape. The function looks at
+the whole document, with each script and each JSON element, so a text that the presenter
 writes later also counts. It removes the `@font-face` rule and the entry in the script of
-`loader/0`. A deck with no such character is approximately 51 kilobytes smaller. The
-italic faces and the bold faces always stay: a face that is missing makes the browser
-draw a false italic or a false bold.
+`loader/0`. A deck with no such character is approximately 51 kilobytes smaller. The italic
+faces and the bold faces always stay: a face that is missing makes the browser draw a false
+italic or a false bold.
 
 The math fonts are different, because a deck with no formula needs none.
 `Expresso.Element.Math.Font` reads the style sheet of Temml for the font of the
@@ -654,11 +674,11 @@ of an external resource, and not its time, so a `touch` does not start a compile
 
 The document holds `assets/style.css` with no comment and with no white space that CSS
 does not need. `Expresso.Css.minify/1` makes that text at compile time, and it needs no
-Node. The file has 106.5 KB, and 40% of it is comments. The text of the document has
-52.7 KB. With gzip, the file has 25.3 KB and the text has 10.1 KB. The function keeps each
-string and each `url()` as it is, and it keeps each space that can have a meaning, such as
-the space of `a :hover` and of `calc(1px + 2px)`. A browser test reads the rules of the
-file and the rules of the text, and it makes sure that they are the same.
+Node. On 2027-01-02, the file had 147.8 KB, and 45% of it was comments. The text of the
+document had 67.6 KB. With gzip, the file had 36.1 KB and the text had 12.7 KB. The function
+keeps each string and each `url()` as it is, and it keeps each space that can have a
+meaning, such as the space of `a :hover` and of `calc(1px + 2px)`. A browser test reads the
+rules of the file and the rules of the text, and it makes sure that they are the same.
 
 Three style sheets stay as they are:
 
@@ -682,8 +702,9 @@ and `Expresso.TransitionVerifier`. `docs/overlays.md` gives the rules of the fir
 
 ### Colors
 
-`assets/style.css` declares no color. Each color is a custom property of a role, such as
-`--text`, `--accent` or `--code-keyword`. The renderer writes the roles of the theme of
+`assets/style.css` declares no color of a theme. Each such color is a custom property of a
+role, such as `--text`, `--accent` or `--code-keyword`. The file holds only a few fixed
+colors, such as the black screen and the shadows. The renderer writes the roles of the theme of
 the deck on `:root`, at the start of the style element of the theme. It also writes the
 roles of the default theme for `@media print`. The `css` option of the deck comes later,
 so it can replace a role.
@@ -914,7 +935,8 @@ minimums of a dimmed text. "Chart" tells how the series gets the state.
 ### Style of a slide
 
 The renderer writes an inline `style` attribute on each `section` of the present view.
-The first slide gets `display: flex`, and each other slide gets `display: none`. A
+The first slide that is not hidden gets `display: flex`, and each other slide gets
+`display: none`. A
 `section` of the handout view has no inline style, because the presenter does not touch
 it. `assets/style.css` gives the style of each view.
 
@@ -1427,9 +1449,9 @@ a window of an operating system. `Expresso.Element.Window` gives the rules:
 ### Columns
 
 A `columns` element puts its `column` elements side by side, and a column holds the same
-elements as a text box. The theme makes the element a flex row. A column without a
-`width` option takes an equal part of the free space. A column with the option, such as
-`width "30%"`, takes that width. The render function writes the custom properties
+elements as a text box, but no `columns`. The theme makes the element a flex row. A column
+without a `width` option takes an equal part of the free space. A column with the option,
+such as `width "30%"`, takes that width. The render function writes the custom properties
 `--column-width` and `--column-grow` on the column, and the theme reads them.
 
 The render function of `columns` gives its `align` option to each column with no value of its
@@ -1438,9 +1460,8 @@ grow, so the column puts its elements together at one place. An embed is a size 
 its content gives it no height. The theme thus calculates its height from the width of the
 column.
 
-A column takes the `at` option and the `on` entity. The extension does not give `columns`
-or `text_box` as a child of a column, but the DSL accepts both in a column, and they
-render in the column. `Expresso.ElementPagesTest` makes sure of it.
+A column takes the `at` option and the `on` entity. `Expresso.PlacementTransformer` refuses a
+`columns` and a `text_box` in a column. See "Definitions of the elements".
 
 ### Math
 
@@ -1489,14 +1510,15 @@ The `width` option gives the width of the diagram, as the option of an image doe
 render function writes it into the custom property `--diagram-width`. A diagram without
 the option takes the width that the file gives.
 
-The document holds one copy of the file for the present view and one for each page of the
-handout view. A browser resolves a reference such as `url(#fill)` to the first element of
-the document with that `id`. A gradient in a hidden view then does not paint. Therefore
-the render function gives each copy its own ids. `Expresso.SvgCopy.number/2` puts the
-number of the copy after each `id`, and it puts the same number into each `url(#id)`, each
-`href="#id"` and each `#id` selector of the copy. It makes a map from each old id to its
-new id, and it changes the text in one pass. Thus the ids `g1` and `g1-2` of one file
-do not become the same id. `Expresso.Copies.next/0` gives the number.
+The document holds one copy of the file for the present view, one for each page of the
+handout view and one for the picture in the menu. A browser resolves a reference such as
+`url(#fill)` to the first element of the document with that `id`. A gradient in a hidden
+view then does not paint. Therefore the render function gives each copy its own ids.
+`Expresso.SvgCopy.number/2` puts the number of the copy after each `id`, and it puts the
+same number into each `url(#id)`, each `href="#id"` and each `#id` selector of the copy. It
+makes a map from each old id to its new id, and it changes the text in one pass. Thus the
+ids `g1` and `g1-2` of one file do not become the same id. `Expresso.Copies.next/0` gives
+the number.
 
 A `<style>` element in an inline SVG applies to the whole document. Therefore
 `Expresso.SvgCopy` gives the root `svg` of a copy the attribute `data-svg-copy` with the
@@ -1594,13 +1616,14 @@ An `embed` shows a web page in a frame. `docs/reference/embed-element.md` gives 
 for the user. These are the reasons for its design:
 
 - **No copy holds the source.** The document holds a copy of each slide for the present
-  view and one for each page of the handout view. A source in each copy would load the page
-  once for each step of the slide, and a local file would go into the document many times.
-  Therefore `Expresso.Element.Embed.number/1` gives each embed a number, the frame holds
-  only `data-embed`, and the renderer writes the sources one time into the element
-  `expresso-embeds`. The function calls `Expresso.Media.number/3`, as the video and the
-  sound do, with a key of its own for each embed: a video holds one number for each file,
-  and an embed holds one number for each element. The form `written_embeds` of `Expresso.Presenter.Schema` describes it.
+  view, one for each page of the handout view and one for the picture in the menu. A source
+  in each copy would load the page once for each step of the slide, and a local file would
+  go into the document many times. Therefore `Expresso.Element.Embed.number/1` gives each
+  embed a number, the frame holds only `data-embed`, and the renderer writes the sources one
+  time into the element `expresso-embeds`. The function calls `Expresso.Media.number/3`, as
+  the video and the sound do, with a key of its own for each embed: a video holds one number
+  for each file, and an embed holds one number for each element. The form `written_embeds`
+  of `Expresso.Presenter.Schema` describes it.
 - **The presenter loads a page when its slide shows.** `embed.ts` gives the frame of the
   present view its source, after the load of the document. The slides then show at once, a
   page that loads slowly does not hold the load of the document, and the layout check does
@@ -1678,8 +1701,8 @@ into the document. `docs/external-media.md` gives the design. The parts are:
 - `Expresso.MediaFiles.write/2` writes each copy next to a document. A copy that is
   already there has the same content, so the function does not write it again.
 - Each code that writes a document calls these functions: `Expresso.main/2`,
-  `Expresso.Watch`, `Expresso.Check` and `Expresso.Export`. The check and the export also
-  write the copies next to the private document that the browser opens.
+  `Expresso.write!/2`, `Expresso.Watch`, `Expresso.Check` and `Expresso.Export`. The check
+  and the export also write the copies next to the private document that the browser opens.
 - A render with no directory raises an `ArgumentError` that names the file and the
   option: the standard output, and `Expresso.Deck.render/1` with no `collect/2`.
 - The presenter script needs no change. `media.ts` puts each value of the JSON element
@@ -2098,14 +2121,15 @@ the layout, the marks and the table to `Expresso.Element.Chart.Waterfall`.
 Each chart writes a table of its values for a screen reader, because the SVG has
 `role="img"` and only the title. `Expresso.Element.Chart.Table.render/1` writes the table
 from data: the caption, the headers of the columns, and the cells of each row. Each kind
-returns its headers and its rows as text, so a test can read them without HTML:
+returns its headers and its rows as text, so a test can call each `table/1` without HTML:
 
 | Kind | The function | A row |
 | --- | --- | --- |
-| An axis chart, a pie, a treemap, a sunburst | `rows/1` of `Expresso.Element.Chart` | A category, then the value of each series in each frame. |
+| An axis chart, a pie, a treemap, a sunburst, a Voronoi treemap | `rows/1` of `Expresso.Element.Chart`, which is private | A category, then the value of each series in each frame. |
 | A sankey, an alluvial chart, a chord chart | `Sankey.table/1` | The source, the target, then the value in each frame. |
 | A parallel sets chart | `ParallelSets.table/1` | The node in each column, then the value in each frame. |
 | A waterfall chart | `Waterfall.table/1` | The category, the change with its sign, then the running total. |
+| A scatter plot, a bubble chart | `Scatter.table/1` | The name of the point, its values in each frame, then its series, its symbol and its color. |
 
 The first cell of each row is the header of the row. The first header of the columns can be
 `nil`: the corner then names nothing, so it is a `td` cell. A header with no text has no
@@ -2331,8 +2355,8 @@ design:
 - **A text for a screen reader.** The number that counts is hidden from a screen reader,
   and a text that the style sheet hides from the eye holds the value. A screen reader
   thus never reads a number in the middle of the count.
-- **A size from the box.** The number is at most a quarter of the width of its box, with a
-  container query, so three stats fit in the columns of a slide without a change of size.
+- **A size from the box.** The font size of the number is at most 24% of the width of its box,
+  with a container query, so three stats fit in the columns of a slide without a change of size.
 
 ### Icons
 
@@ -2375,8 +2399,12 @@ top level section. The section holds `slide` entities.
   elements".
 - A `list` holds `item` entities, a `table` holds `row` entities, a `diagram` holds `part`
   entities, and a `columns` element holds `column` entities.
-- A `chart` holds `series` entities, and `frame` entities in `timeline`. A `frame` holds
-  `series` entities.
+- A `chart` holds `series`, `point`, `node` and `flow` entities, and `frame` entities in
+  `timeline`. A `series` holds `point` entities. A `frame` holds the same entities as a
+  chart, but no `frame`.
+- A `tree` holds `node` entities, and `frame` entities in `timeline`.
+- A `math` element holds `part`, `line`, `rewrite` and `reduce` entities. A `part` holds
+  `copy` entities.
 - Each element entity holds `on` entities.
 
 The `slide` entity takes an optional name as its first argument. The DSL accepts `slide do`
@@ -2386,8 +2414,8 @@ and `slide "name" do`.
 
 `Expresso.Extension` defines each element one time, as a child of the `slide` entity. A
 container, such as `text_box`, `column`, `callout` and `item`, declares the key `elements`
-with no definitions. An entity that only one parent holds, such as `column`, `item`, `row`,
-`series` and `part`, stays a child of that parent.
+with no definitions. An entity that only some elements hold, such as `column`, `item`,
+`row`, `series` and `part`, stays a child of those elements.
 
 The block of a container then uses the macros of the slide. Spark imports the macros of
 an entity in its block, and an import in Elixir is lexical, so the macros of the slide stay
@@ -2399,7 +2427,7 @@ Spark makes a module for each entity at each place in the tree of the definition
 module holds a copy of its entity, with the definitions of each child. When each container
 held the definitions of its elements, Spark made 882 modules of 25 MB, and
 `lib/expresso/extension.ex` took approximately 2 minutes to compile. With one definition of
-each element, Spark makes 120 modules of 2.3 MB, and the file takes a few seconds.
+each element, Spark makes approximately 200 modules of 2.4 MB, and the file takes a few seconds.
 
 The tree of the definitions therefore does not give the rules of the places, because the
 macros of the outer entities are in scope in each nested block. `Expresso.Placement` gives
@@ -2430,7 +2458,8 @@ block, is lost before the check, with no error.
 - Each element has an `at` option.
 - A slide has a `steps` option, an `auto_reveal` option and a `reveal_with_slide` option.
   The deck has a `reveal_with_slide` option too. See "Step 0".
-- A list, a table, a chart and a toc have a `reveal` option and a `dim` option.
+- A list, a table, a chart, a tree and a toc have a `reveal` option and a `dim` option.
+- A math element has a `reveal` option, which `docs/reference/math-element.md` describes.
 - A code element has a `reveal` option with a list of lines, and a `dim` option.
 
 `Expresso.Extension` adds `@overlay_schema` to the schema of each element entity, with the
@@ -2530,7 +2559,7 @@ The extension imports nothing, and it lists seven transformers and six verifiers
 - `Expresso.PlacementTransformer` refuses an element in a wrong place. It runs first, and it
   changes nothing. See "Definitions of the elements".
 - `Expresso.PathTransformer` joins each relative path of the deck to the `root` option, and
-  it builds each code element and each chart with `src`. See "Watch mode".
+  it builds each code element, each chart and each tree with `src`. See "Watch mode".
 - `Expresso.CssTransformer` reads and scans the `css` option of the deck one time, and it
   persists the names under `:css_names`. It runs after the path transformer, which gives
   the path of the file.
@@ -2674,6 +2703,7 @@ The TypeScript part is under `assets/src/`. It has these modules:
   custom properties of the part.
 - `media.ts`, `video.ts`, `audio.ts` and `embed.ts` give the sources of the media and of
   the frames to their elements.
+- `assets.ts` copies each large data URI back into the elements that refer to it.
 - `images.ts` asks for the file of each image with `external true`: in the background,
   for the handout view, for a print and for the layout check.
 
@@ -3280,7 +3310,7 @@ test `test/e2e/accessibility_test.exs` runs axe-core on each view. These are the
   `dom.ts` writes the name of the selected slide when the overview opens and at each
   change of `selected`. The renderer writes that name with no step in
   `data-overview-label` on the page of the last step of each slide, because Enter goes to
-  step 1. A close of the overview with no move writes the position again. The overview
+  the first step. A close of the overview with no move writes the position again. The overview
   does not take the focus, because its pages are also the pages of the handout view, and
   a role of `option` would not agree with that view.
 - **The ARIA state of the menu comes from `dom.ts`, and not from the projections.** A
@@ -3325,7 +3355,7 @@ keys of the overview shows only these bindings.
 
 `j`, `k`, the arrow keys, `Home` and `End` select a different slide. A key that selects a
 slide outside the deck has no effect. `Enter` and a click on a slide close the overview
-and go to step 1 of the slide. The page of the last step of each slide holds these
+and go to the first step of the slide. The page of the last step of each slide holds these
 commands in `data-commands`, and a click on the page runs them. `o` and `Escape` close the
 overview, and the step does not change.
 
@@ -3359,7 +3389,7 @@ the state matches the mode `menu`:
   or the last step makes no change.
 - `Enter` runs `go(:cursor)`, which goes to the step of the cursor, and it closes the menu.
 - A click on a row runs the commands of the row, which go to the step and close the menu.
-  The row of a slide goes to step 1 of the slide.
+  The row of a slide goes to the first step of the slide.
 - `m` and `Escape` close the menu, and the step does not change.
 - On a touch screen, a click on the button of the menu is the key `m`. See "Mouse and
   touch screen".
@@ -3545,9 +3575,10 @@ change. The window then showed the drawing or the zoom of the old slide on the n
 ### Address
 
 The fragment of the address holds the slide and the step, such as `#4.2`. `main.ts` reads
-it at load and at each `hashchange` event. A fragment that gives no slide and step of the
-deck has no effect. `#4` is the first step of slide 4. `#4.0` is step 0 of a slide that has
-one, and step 1 of a slide that has none. A slide with a step 0 opens at `#4.0`.
+it at load and at each `hashchange` event. A fragment that gives no slide of the deck
+has no effect. A step that the slide does not have becomes the nearest step of the slide.
+`#4` is the first step of slide 4. `#4.0` is step 0 of a slide that has one, and step 1 of a
+slide that has none. A slide with a step 0 opens at `#4.0`.
 
 `main.ts` writes the fragment with `history.replaceState` after each change, so the history
 of the browser gets no entry for a step. It writes the fragment only when the fragment
@@ -3556,8 +3587,9 @@ more than 100 calls of `replaceState` in 10 seconds, such as for a held key. `ma
 ignores a refusal, so the message to the other window still goes. The next change writes
 the fragment.
 
-The query of the address gives options of the window: `?speaker`, `?all`, `?check`,
-`?duration=` and `?scheme=`. `main.ts` reads them at load only, and it does not write them.
+The query of the address gives options of the window: `?speaker`, `?all`, `?paused`,
+`?rehearse`, `?check`, `?noembeds`, `?duration=` and `?scheme=`. `main.ts` reads them at
+load only, and it does not write them.
 
 ### Print
 
@@ -3577,7 +3609,9 @@ screen therefore shows the pages that a printer prints.
 
 The key `a` of the handout view changes the `every` field of the state, and a projection
 writes it into `data-every` on the `body`. With `data-every="true"`, the style sheet shows
-each page in the handout view and on paper. A print then gets every step, whatever the
+each page in the handout view and on paper, except a page with `data-omit="hidden"`. The
+renderer gives this value to the page of step 0, and to each page of a hidden slide without
+the deck option `handout_hidden true`. A print then gets every step, whatever the
 `handout` options select. The field stays in one window, and a print from the speaker
 view gets the selection.
 

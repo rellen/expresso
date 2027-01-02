@@ -29,6 +29,13 @@ run its type check and its lint.
 - `assets/src/media.ts`, `assets/src/video.ts` and `assets/src/audio.ts` — the media of the
   video element and of the audio element.
 - `assets/src/embed.ts` — the frames of the embed element.
+- `assets/src/images.ts` — the files of the images with `external true`.
+- `assets/src/background.ts` — the contrast of a text on the background of its slide.
+- `assets/src/move.ts` — the distance of each `move_to` of a formula.
+- `assets/src/laser.ts`, `assets/src/drawing.ts` and `assets/src/zoom.ts` — the laser
+  pointer, the drawing and the zoom.
+- `assets/src/advance.ts` and `assets/src/rehearse.ts` — the clock of the steps and the
+  record of a rehearsal.
 - `assets/src/assets.ts` — copies each large file back into the elements that
   `Expresso.Assets` gave a reference.
 - `assets/test/interpreter.test.ts` — the test that runs the fixtures of the Elixir
@@ -89,10 +96,10 @@ npm test               # node --test under c8, which also measures the coverage
 npm run audit          # npm audit, the advisories of the packages in package-lock.json
 ```
 
-`mix check` runs each of these commands except `npm run format`. `npm run audit` reads only
-`package-lock.json` and needs the network. It covers the development dependencies too,
-such as Pele and Temml, which Node runs when a deck renders, and Playwright.
-`dependencies.md` tells how to act on an advisory.
+`mix check` runs each of these commands except `npm install` and `npm run format`.
+`npm run audit` reads only `package-lock.json` and needs the network. It covers the
+development dependencies too, such as Pele and Temml, which Node runs when a deck renders,
+and Playwright. `dependencies.md` tells how to act on an advisory.
 
 `npm test` gives each test 30 seconds. A test that does not end in that time fails, and
 the output gives the name of the test. The option `--test-force-exit` then ends the run,
@@ -230,8 +237,8 @@ assertion in the same way. Give a value from a different source a decoder or a t
 These are the reasons for the choice of the tools:
 
 - **oxlint, and not ESLint.** The rules that need the types come from `tsgolint`, which
-  is built on TypeScript 7.0.2, the version of `package.json`. `typescript-eslint` does not
-  support TypeScript 7, because TypeScript 7.0 has no programmatic API. The version of
+  is built on TypeScript 7. At the time of the choice, `typescript-eslint` did not support
+  TypeScript 7, because TypeScript 7.0 had no programmatic API. The version of
   `oxlint-tsgolint` follows the version of TypeScript, and `package.json` gives the two
   versions. Change the two versions together.
 - **Few rules.** The category `suspicious` reported each type assertion of the document,
@@ -439,7 +446,7 @@ an option or an entity has no entry, and its message gives the command.
 
 Sobelow gives a warning for `Phoenix.HTML.raw/1`. When the input is safe, put a
 `# sobelow_skip` comment above the function, with the reason in a comment above it.
-`Expresso.Renderer.render/1` and `Expresso.Element.Diagram.render/1` show this pattern.
+`document/1` of `Expresso.Renderer` and `Expresso.Element.Diagram.render/1` show this pattern.
 
 Prettier formats the files in `assets/`. `package.json` pins the version, and
 `npm install` gives the command. Run `npm run format`, which is not one of the checks.
