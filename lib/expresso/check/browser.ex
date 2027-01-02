@@ -518,6 +518,10 @@ defmodule Expresso.Check.Browser do
         "--hide-scrollbars",
         "--mute-audio",
         "--no-first-run",
+        # Without these two flags, Chrome can ask the user for access to the
+        # keychain of macOS or to the keyring of a Linux desktop.
+        "--use-mock-keychain",
+        "--password-store=basic",
         "--user-data-dir=#{Path.join(directory, profile)}"
       ] ++ sandbox_args(env) ++ args
 

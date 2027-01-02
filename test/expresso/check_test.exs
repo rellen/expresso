@@ -318,6 +318,12 @@ defmodule Expresso.CheckTest do
     end
   end
 
+  test "the browser does not use the keychain or the keyring", %{tmp_dir: dir} do
+    assert {:ok, output} = Browser.command(echo_browser(dir), [], dir)
+    assert output =~ "--use-mock-keychain"
+    assert output =~ "--password-store=basic"
+  end
+
   describe "the tools of the levels" do
     test "a missing browser gives an error that tells how to install one", %{tmp_dir: dir} do
       assert {:error, message} = Browser.find(%{"EXPRESSO_CHROMIUM" => Path.join(dir, "none")})
