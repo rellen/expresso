@@ -154,6 +154,8 @@ end
   `:sankey` and `:waterfall`.
 - A `chart` and a `tree` need a `title` option.
 - A `code` element takes `src` with a path, or `text` with the code. Do not give both.
+- A `code` element with `lines` does not show the indent that all its lines share. The texts
+  of `lines`, `reveal` and `highlight` still match the file, with its indent.
 - Write LaTeX in a sigil with no escape, such as `~S"\frac{a}{b}"`.
 - A `math` element with `tex` and a graph of Mermaid need Node at the render.
 

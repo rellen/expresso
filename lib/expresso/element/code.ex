@@ -21,6 +21,10 @@ defmodule Expresso.Element.Code do
   `to: :block` in place of an end text ends the excerpt at the end of the
   block that the start line opens.
 
+  `get_assigns/1` removes the indent that the lines of an excerpt share. The
+  `text` of the struct keeps it, so the lexer and the groups read the text of
+  the file.
+
   Each line has a number. The first line of the text is line 1. With `src`,
   the number of a line is its number in the file, so the first line of
   `lines: 3086..3095` is line 3086.
@@ -444,10 +448,7 @@ defmodule Expresso.Element.Code do
   end
 
   # The indent of a line: the number of spaces and tabs at its start.
-  defp depth(line) do
-    [indent] = Regex.run(~r/^[ \t]*/, line)
-    byte_size(indent)
-  end
+  defp depth(line), do: line |> white_space() |> byte_size()
 
   defp closes?(line), do: String.trim_leading(line) =~ ~r/^([}\])]|end\b)/
 
@@ -624,13 +625,17 @@ defmodule Expresso.Element.Code do
     %__MODULE__{text: text, lang: lang, elements: groups, first: first} = code
 
     source = String.replace_suffix(text, "\n", "")
-    indents = source |> String.split("\n") |> Enum.map(&indent/1)
+    shared = shared_indent(code)
+    indents = source |> String.split("\n") |> Enum.map(&max(indent(&1) - indent(shared), 0))
 
     tokens = for %Lines{each: text} = group <- groups, text != nil, do: group
 
     lines =
       source
-      |> Expresso.Highlight.lines(lang, trailing_comments: code.trailing_comments)
+      |> Expresso.Highlight.lines(lang,
+        trailing_comments: code.trailing_comments,
+        drop_indent: shared
+      )
       |> mark_tokens(tokens)
       |> Enum.zip(indents)
       |> Enum.with_index(first)
@@ -755,11 +760,27 @@ defmodule Expresso.Element.Code do
     [{"class", String.trim("#{own} #{class}")} | attributes] ++ List.keydelete(attrs, "class", 0)
   end
 
+  # The white space that the lines of an excerpt share at their start. A line
+  # with no text does not count.
+  defp shared_indent(%__MODULE__{lines: nil}), do: ""
+
+  defp shared_indent(%__MODULE__{text: text}) do
+    case for line <- split(text), String.trim(line) != "", do: white_space(line) do
+      [] -> ""
+      [first | _] = all -> binary_part(first, 0, :binary.longest_common_prefix(all))
+    end
+  end
+
+  defp white_space(line), do: ~r/^[ \t]*/ |> Regex.run(line) |> hd()
+
   # The width of the white space at the start of a line, in characters. A tab
   # is 8 characters wide, as the `tab-size` of the browser.
   defp indent(line) do
-    [space] = Regex.run(~r/^[ \t]*/, line)
-    space |> String.graphemes() |> Enum.map(&if(&1 == "\t", do: 8, else: 1)) |> Enum.sum()
+    line
+    |> white_space()
+    |> String.graphemes()
+    |> Enum.map(&if(&1 == "\t", do: 8, else: 1))
+    |> Enum.sum()
   end
 
   # A line of a code element with `wrap` gets its indent, and the style sheet

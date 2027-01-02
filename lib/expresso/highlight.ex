@@ -92,6 +92,10 @@ defmodule Expresso.Highlight do
   line that is only a comment stays. A text with no lexer keeps its comments,
   because only a lexer finds them.
 
+  The option `drop_indent` is the white space to remove from the start of each
+  line, such as `"    "`. The lexer reads the text with this white space. A line
+  with only a part of this white space loses that part.
+
   Each fragment starts with a `span` element and ends with one, and the last
   `span` holds the line break. Floki removes a text node of white space only,
   so the white space of a template around a fragment does not join the text
@@ -103,7 +107,10 @@ defmodule Expresso.Highlight do
   @spec lines(String.t(), String.t() | nil, keyword()) :: [String.t()]
   def lines(text, language, opts \\ [])
 
-  def lines(text, nil, _opts), do: text |> String.split("\n") |> Enum.map(&plain/1)
+  def lines(text, nil, opts) do
+    indent = Keyword.get(opts, :drop_indent, "")
+    text |> String.split("\n") |> Enum.map(&(&1 |> drop_shared(indent) |> plain()))
+  end
 
   def lines(text, language, opts) do
     start_lexers()
@@ -119,10 +126,11 @@ defmodule Expresso.Highlight do
         |> Makeup.Lexer.split_into_lines()
         |> Enum.drop(-1)
         |> Enum.map(&comments(&1, Keyword.get(opts, :trailing_comments, true)))
+        |> Enum.map(&drop_indent(&1, Keyword.get(opts, :drop_indent, "")))
         |> Enum.map(&line/1)
 
       :error ->
-        lines(text, nil)
+        lines(text, nil, opts)
     end
   end
 
@@ -226,6 +234,21 @@ defmodule Expresso.Highlight do
     do: type |> Atom.to_string() |> String.starts_with?("comment")
 
   defp blank?({_type, _meta, value}), do: String.trim(value) == ""
+
+  # The indent can be in more than one token.
+  defp drop_indent(tokens, ""), do: tokens
+  defp drop_indent([], _indent), do: []
+
+  defp drop_indent([{type, meta, value} | rest], indent) do
+    case drop_shared(value, indent) do
+      "" -> drop_indent(rest, drop_shared(indent, value))
+      value -> [{type, meta, value} | rest]
+    end
+  end
+
+  # The text without the start that it shares with the indent.
+  defp drop_shared(text, indent),
+    do: binary_slice(text, :binary.longest_common_prefix([text, indent])..-1//1)
 
   # A plain line is one `span`, as a line of a lexer is a sequence of them.
   defp plain(text),
