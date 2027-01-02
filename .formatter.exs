@@ -8,6 +8,7 @@
 # without them.
 spark_locals_without_parens = [
   advance: 1,
+  align: 1,
   alt: 1,
   any: 1,
   as: 1,

@@ -43,6 +43,28 @@ defmodule Expresso.Element.ColumnsTest do
         end
       end
     end
+
+    slide "aligned" do
+      columns do
+        align :top
+
+        column do
+          text_area(text: "a")
+        end
+
+        column do
+          align :bottom
+          text_area(text: "b")
+        end
+      end
+    end
+  end
+
+  # The attribute of each column of a slide
+  defp aligns(document, slide) do
+    for {"div", attributes, _children} <-
+          document |> LazyHTML.query("#slide-#{slide} .column") |> LazyHTML.to_tree(),
+        do: attributes |> Map.new() |> Map.get("data-align")
   end
 
   describe "Expresso.Builder.columns/1" do
@@ -55,6 +77,13 @@ defmodule Expresso.Element.ColumnsTest do
         )
 
       assert [%Column{width: "40%"}, %Column{width: nil, elements: []}] = columns.elements
+    end
+
+    test "refuses a wrong value of align" do
+      message = ~r/invalid value for :align option: expected one of \[:top, :center, :bottom\]/
+
+      assert_raise ArgumentError, message, fn -> Builder.columns(align: :middle) end
+      assert_raise ArgumentError, message, fn -> Builder.column(align: "top") end
     end
   end
 
@@ -103,6 +132,13 @@ defmodule Expresso.Element.ColumnsTest do
       %{overlay: overlay} = Column.get_assigns(Builder.column(width: "30vw"))
 
       assert overlay == [{"style", "--column-width: calc(30 * var(--vw)); --column-grow: 0"}]
+    end
+
+    test "writes the align option of the columns on each column, and a column replaces it", %{
+      document: document
+    } do
+      assert aligns(document, 1) == [nil, nil]
+      assert aligns(document, 3) == ["top", "bottom"]
     end
 
     test "writes the overlay attributes on a column", %{document: document} do

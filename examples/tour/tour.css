@@ -44,10 +44,6 @@ h1 {
 }
 .example > .column {
   gap: 0.4rem;
-  justify-content: center;
-}
-.example > .column > :is(.list, .text-area, .code, .toc) {
-  flex-grow: 0;
 }
 .example :is(.list, .text-area, .toc),
 .source ~ .columns,
@@ -107,7 +103,6 @@ kbd {
   font-size: 2rem;
 }
 .cover .text-area {
-  flex-grow: 0;
   text-align: left;
 }
 .cover .hint {

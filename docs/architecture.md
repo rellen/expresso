@@ -1423,6 +1423,12 @@ elements as a text box. The theme makes the element a flex row. A column without
 `width "30%"`, takes that width. The render function writes the custom properties
 `--column-width` and `--column-grow` on the column, and the theme reads them.
 
+The render function of `columns` gives its `align` option to each column with no value of its
+own, and the column writes the attribute `data-align`. An element of such a column does not
+grow, so the column puts its elements together at one place. An embed is a size container, and
+its content gives it no height. The theme thus calculates its height from the width of the
+column.
+
 A column takes the `at` option and the `on` entity. The extension does not give `columns`
 or `text_box` as a child of a column, but the DSL accepts both in a column, and they
 render in the column. `Expresso.ElementPagesTest` makes sure of it.
