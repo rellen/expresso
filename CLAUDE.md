@@ -43,8 +43,8 @@ Read these documents before you change the code:
   the work.
 - `docs/typewriter-effect.md` — the design for the effect `:type`, which shows the text of
   an element one character at a time. The code contains this design. The document records
-  ten decisions, and each is settled. Its last section, "Result", tells what changed
-  during the work.
+  ten decisions, and each is settled. Its section "Result" tells what changed during the
+  work.
 - `docs/speaker-notes.md` — the design for the notes of the speaker: Markdown in a note,
   and a note for some steps of a slide. The code contains this design. The document records
   ten decisions, and each is settled. Its last section, "Result", tells what changed
@@ -53,32 +53,32 @@ Read these documents before you change the code:
   the preference for more contrast, and against three new criteria of WCAG 2.2. It records
   the state on 2026-11-15 and a proposal for each defect. The maintainer answered its two
   questions, and the code contains each proposal. Its section "Result" tells what
-  changed. Issues #603 and #604 hold the parts that nobody measured. Its last section,
-  "Native theme and the audio controls", records a measurement of 2026-11-27.
+  changed. Issue #604 holds the parts that nobody measured. Its last three sections record
+  measurements of the audio controls, of Firefox and of the engine of Safari.
 - `docs/export.md` — the design for the export from the command line: a PDF of a deck, and
   a PNG file of each slide, from a headless Chrome or Chromium. The code contains this
-  design. The document records ten decisions, and each is settled. Its last section,
-  "Result", tells what changed during the work.
+  design. The document records ten decisions, and each is settled. Its section "Result"
+  tells what changed during the work.
 - `docs/laser-pointer.md` — the design for the laser pointer of the presenter: a red dot
   that goes with the mouse, in the two windows. The code contains this design. The
   document records ten decisions, and each is settled. Its last section, "Result",
   tells what changed during the work.
 - `docs/drawing.md` — the design for the drawing of the presenter: lines that the
   presenter draws on a slide during the talk, with a pen or with a highlighter. The code
-  contains this design. The document records ten decisions, and each is settled. Its last
-  section, "Result", tells what changed during the work.
+  contains this design. The document records ten decisions, and each is settled. Its section
+  "Result" tells what changed during the work.
 - `docs/zoom.md` — the design for the zoom of the presenter: a part of a slide that fills
   the window during the talk. The code contains this design. The document records ten
-  decisions, and each is settled. Its last section, "Result", tells what changed
-  during the work.
+  decisions, and each is settled. Its section "Result" tells what changed during
+  the work.
 - `docs/timed-advance.md` — the design for a deck that goes to the next step after a time:
   the `advance` option, the `loop` option and the clock of the steps. The code contains
-  this design. The document records ten decisions, and each is settled. Its last section,
-  "Result", tells what changed during the work.
+  this design. The document records ten decisions, and each is settled. Its section
+  "Result" tells what changed during the work.
 - `docs/rehearsal.md` — the design for the rehearsal: the speaker view records the time
   of each slide, and it gives the lines of the `advance` option. The code contains this
-  design. The document records ten decisions, and each is settled. Its last section,
-  "Result", tells what changed during the work.
+  design. The document records ten decisions, and each is settled. Its section "Result"
+  tells what changed during the work.
 - `docs/external-media.md` — the design for an `image`, a `video` and an `audio` element
   that keep their file next to the document, in place of a data URI, and for the
   `external` option of the deck. The code contains this design. The document records ten
@@ -187,10 +187,10 @@ block of a guide and of a reference page. Add
 `docs/reference/diagram-element.md` or `docs/reference/math-element.md`. Tell the
 maintainer in the pull request that you ran these commands only.
 
-Each command above passes at this time, and `mix check` passes as a whole. Keep them so. The
-first four `npm` commands need Node and `npm install`, and the hook runs `npm install`.
-`mix compile` does not need Node. It needs Zig, because Zigler compiles the GIF encoder of `tools/` in
-dev and in test.
+Each command above passes at this time, and `mix check` passes as a whole. Keep them so.
+Each `npm` command needs Node, and each one except `npm run audit` needs `npm install`.
+The hook runs `npm install`. `mix compile` does not need Node. It needs Zig, because
+Zigler compiles the GIF encoder of `tools/` in dev and in test.
 
 `mix check` runs each command above. It runs the formatter with `--check-formatted`.
 `.check.exs` gives the tools.

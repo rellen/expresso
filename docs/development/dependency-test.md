@@ -3,8 +3,9 @@
 This page tells you how the dependency test uses Expresso outside this repository.
 
 The test of `test/dependency/` makes a Mix project in `_build/dependency_project`.
-The project takes Expresso as a dev dependency from the path of the repository, as
-`docs/how-to/render-a-deck-in-your-project.md` tells a user to do from GitHub. The test
+The project takes Expresso as a dev dependency from a copy in `_build/dependency_source`, as
+`docs/how-to/render-a-deck-in-your-project.md` tells a user to do from GitHub. The copy holds
+the files of the repository that Git does not ignore, so it has no presenter bundle. The test
 runs `mix deps.get`, then `mix expresso` on a deck of the project with the `root` option.
 
 ```sh

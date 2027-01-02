@@ -175,10 +175,9 @@ Look at these cases after a change to the theme or to the presenter:
 - A screen of 1440, 1024, 800 and 500 pixels.
 - The print view, with `page.emulateMedia({ media: "print" })`, on A4 and on letter.
 
-The theme gives `html` a font size of 48 pixels, and that size does not change with the
-screen. Therefore the content of a slide can be taller than the slide on a screen of 800
-pixels or less. A theme with a font size in a viewport unit does not have this limit, and
-that change alters each deck.
+The theme gives `html` a font size of 48 pixels in a window of 1280 by 720 pixels or larger.
+In a smaller window, the font size becomes smaller with the window, so a slide has 26.67rem
+by 15rem or more in each window. `docs/small-windows.md` gives the design.
 
 Read the computed style, and do not read the attribute. A defect in a style attribute gives
 no error. The browser drops the declaration, and the page looks almost correct.

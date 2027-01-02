@@ -201,8 +201,9 @@ mix deps.get
 mix usage_rules.sync --yes
 ```
 
-The package brings Igniter and six more packages to the lockfile. Each one is in the
-environment `dev` only, so a release and a project that uses Expresso do not hold them.
+The package brings Igniter and the packages that the two need to the lockfile. Each one is
+in the environment `dev` only, so a release and a project that uses Expresso do not hold
+them.
 
 Expresso gives its own rules to a project that uses it, in the file `usage-rules.md` of the
 repository. See "Give an AI agent the rules of Expresso" in
