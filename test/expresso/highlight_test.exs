@@ -72,6 +72,23 @@ defmodule Expresso.HighlightTest do
     end
   end
 
+  property "drops an indent from the text of each line, for each language" do
+    check all text <- source(),
+              language <- member_of([nil | @languages]),
+              indent <- member_of(["  ", "\t", "\t  "]),
+              max_runs: 300 do
+      source = text |> String.split("\n") |> Enum.map_join("\n", &(indent <> &1))
+
+      shown =
+        source
+        |> Expresso.Highlight.lines(language, drop_indent: indent)
+        |> Enum.map(fn html -> html |> LazyHTML.from_fragment() |> LazyHTML.text() end)
+        |> Enum.map(&String.replace(&1, @zero_width_space, ""))
+
+      assert shown == text |> String.split("\n") |> Enum.map(&(&1 <> "\n"))
+    end
+  end
+
   test "keeps a comment of SQL, which the lexer gives as nested tokens" do
     assert texts("SELECT 1 /* x */", "sql") == ["SELECT 1 /* x */\n"]
   end

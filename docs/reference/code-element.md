@@ -87,6 +87,9 @@ the `lines` option gives is then the source of the element.
 - The file must be UTF-8. The compiler gives an error that names a file with a different
   encoding, such as Latin-1.
 
+With `lines`, the slide does not show the indent that all lines of the excerpt share, such as
+the indent of a function in a module. A line with no text does not count.
+
 ### Lines from a text
 
 A range of line numbers moves when a change adds or removes lines above it. The slide then
@@ -196,8 +199,9 @@ A line that is too long for the element breaks at the edge. Two options help:
 | `trailing_comments false` | The lexer of the language finds each comment. The option removes a comment at the end of a line that has code before it, with the white space before it. A line that is only a comment stays. A code element with no lexer keeps each comment. |
 | `wrap true` | The element gets the class `code-wrap`, and each line gets `--indent`, the width of its white space at the start. A tab counts as 8 characters. The next parts of a broken line start 4 characters further in than the text of the line. `?check` does not report the lines of the element. |
 
-The two options change only the slide. `lines`, the groups of `reveal` and `highlight`,
-and the texts of `from` and `to` still read the text of the file.
+The two options, and [the removal of the indent](#code-from-a-file), change only the slide.
+`lines`, the groups of `reveal` and `highlight`, and the texts of `from` and `to` still read
+the text of the file.
 
 ## Numbers of the lines
 
