@@ -617,7 +617,7 @@ defmodule Expresso.Renderer do
   # the steps has a different name here.
   # sobelow_skip ["XSS.Raw"]
   defp note(%{note: %{html: html, label: steps}}) do
-    assigns = %{html: html, steps: steps}
+    assigns = %{html: Expresso.Element.keep_spaces(html), steps: steps}
 
     temple do
       div class: "note", data_covered: @steps != nil do

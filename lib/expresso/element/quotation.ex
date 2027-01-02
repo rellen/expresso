@@ -30,7 +30,12 @@ defmodule Expresso.Element.Quotation do
   @impl Expresso.Element
   def get_assigns(quotation) do
     %__MODULE__{text: text, by: by} = quotation
-    %{text: text, by: by, overlay: Expresso.Overlay.Render.attributes(quotation)}
+
+    %{
+      text: Expresso.Element.keep_spaces(text),
+      by: by,
+      overlay: Expresso.Overlay.Render.attributes(quotation)
+    }
   end
 
   @doc """

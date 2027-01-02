@@ -40,7 +40,11 @@ defmodule Expresso.Element.Item do
     %__MODULE__{text: text, elements: elements, goto: goto} = item
 
     %{
-      text: text |> Expresso.Overlay.Inline.render(elements) |> Expresso.SvgCopy.copy_each(),
+      text:
+        text
+        |> Expresso.Overlay.Inline.render(elements)
+        |> Expresso.SvgCopy.copy_each()
+        |> Expresso.Element.keep_spaces(),
       goto: goto,
       elements: Expresso.Overlay.Inline.without_parts(elements),
       overlay: Expresso.Overlay.Render.attributes(item)

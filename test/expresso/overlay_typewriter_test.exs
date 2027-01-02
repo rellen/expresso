@@ -50,6 +50,13 @@ defmodule Expresso.Overlay.TypewriterTest do
       assert Typewriter.wrap(typed("<b>a</b>\n<b>b</b>")) =~ "</b>\n<b>"
     end
 
+    test "takes no time for white space between two tags that starts with a reference" do
+      html = Typewriter.wrap(typed("<b>a</b>&#10;  <b>b</b>"))
+
+      assert html =~ "</b>&#10;  <b>"
+      assert chars(html) == [{0, "a"}, {1, "b"}]
+    end
+
     test "takes a character reference as one character" do
       assert chars(Typewriter.wrap(typed("a&amp;b &#39;c&#x27; &lt;"))) == [
                {0, "a"},
@@ -204,6 +211,13 @@ defmodule Expresso.Overlay.TypewriterTest do
       assert texts(html, ".screen .type-text") == ["Run it"]
       assert texts(html, ".screen .type-char") == ["R", "u", "n ", "i", "t"]
       assert count(html, ~s(.screen .type-chars[aria-hidden="true"])) == 1
+    end
+
+    test "the space between two tags stays, and it is not a character" do
+      html = document(one_slide(area(text: "<b>a</b> <i>b</i>", at: 2, effect: :type)))
+
+      assert texts(html, ".screen .type-char") == ["a", "b"]
+      assert texts(html, ".screen .text-area") == ["aa bb"]
     end
 
     test "a page of the handout view and a copy in the menu keep the text as it is" do
