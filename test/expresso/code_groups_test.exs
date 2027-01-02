@@ -4,7 +4,7 @@ defmodule Expresso.CodeGroupsTest do
   alias Expresso.Builder
   alias Expresso.Element.{Code, Lines}
 
-  doctest Code, only: [reveal: 1]
+  doctest Code, only: [reveal: 2]
 
   # A code element from a file, after `Expresso.PathTransformer` reads it.
   defp from_file(opts) do
@@ -119,6 +119,24 @@ defmodule Expresso.CodeGroupsTest do
 
       assert message ==
                "the reveal option has the line 4 of the excerpt, and the code element shows 3 lines"
+    end
+
+    test "is in the error for a number of the excerpt, when each number is in the excerpt" do
+      error = fn groups ->
+        code = %Code{src: "test/fixtures/code.js", lines: 5..7, highlight: groups}
+        assert {:error, message} = Code.build(code)
+        message
+      end
+
+      outside = "the highlight option has the line 1, and the code element shows the lines 5 to 7"
+
+      relative =
+        ". To count the lines from the start of the excerpt, give the option relative true"
+
+      assert error.([1..2]) == outside <> relative
+      assert error.([1, [from: "return"]]) == outside <> relative
+      assert error.([1, 6]) == outside
+      assert error.([1..4]) == outside
     end
   end
 

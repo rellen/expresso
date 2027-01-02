@@ -57,7 +57,8 @@ defmodule Expresso.Overlay do
   @doc """
   Make a specification from a term
 
-  This function is the custom type of the `at` option and of the `on` entity.
+  This function is the custom type of the `at` option, and
+  `Expresso.Element.On.at/1` calls it for an `on` entity.
   It accepts a struct, a positive integer, a range with a step of 1, `:next`,
   or a list of those and of `from:` items. A different term gives an error
   tuple. For a step below 1, the message tells that step numbers start at 1.

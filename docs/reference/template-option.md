@@ -65,6 +65,9 @@ deck. The default deck template writes the name of the deck in the header, and i
 is empty. The `slide_numbers` option writes the number of the slide next to the footer of
 each deck template.
 
+A header or a footer is only as wide as its content, in the middle of its row. To give it the
+full width of the slide, write `flex-grow: 1` in the CSS of its outer element.
+
 ## A slide template
 
 A slide template uses `Expresso.Template`, and it defines `render/1`. The function takes

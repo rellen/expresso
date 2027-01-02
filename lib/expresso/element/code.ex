@@ -302,6 +302,8 @@ defmodule Expresso.Element.Code do
     end
   end
 
+  # `items` holds the numbers of the file, and the option of the struct holds
+  # the numbers that the author wrote.
   defp shows(%__MODULE__{text: text, first: first} = code, option, items) do
     last = first + line_count(text) - 1
 
@@ -315,8 +317,18 @@ defmodule Expresso.Element.Code do
            "the code element shows #{count(last - first + 1)}"}
 
       line ->
-        {:error, "the #{option} option has the line #{line}, and " <> shown(code, first, last)}
+        {:error,
+         "the #{option} option has the line #{line}, and " <>
+           shown(code, first, last) <> relative(Map.fetch!(code, option), last - first + 1)}
     end
+  end
+
+  defp relative(items, count) do
+    lines = items |> Enum.reject(&is_list/1) |> Enum.flat_map(&numbers/1)
+
+    if Enum.all?(lines, &(&1 <= count)),
+      do: ". To count the lines from the start of the excerpt, give the option relative true",
+      else: ""
   end
 
   # The groups of an option as line numbers and ranges, with the numbers of
@@ -577,26 +589,32 @@ defmodule Expresso.Element.Code do
   Each item is a positive integer, a range with a step of 1, or a keyword list
   with `from` and an optional `to`, each a text that is not empty, or
   `to: :block`. An item can also be `[each: text]`, a token group, and
-  `build/1` refuses it in `reveal`.
+  `build/1` refuses it in `reveal`. The second argument is the name of the
+  option, for the error.
 
       iex> Expresso.Element.Code.reveal([1..2, [from: "let hit", to: "return hit;"], 7])
       {:ok, [1..2, [from: "let hit", to: "return hit;"], 7]}
   """
-  @spec reveal(term()) :: {:ok, [pos_integer() | Range.t()]} | {:error, String.t()}
-  def reveal([_ | _] = items) do
+  @spec reveal(term(), :reveal | :highlight) ::
+          {:ok, [pos_integer() | Range.t()]} | {:error, String.t()}
+  def reveal(items, option \\ :reveal)
+
+  def reveal([_ | _] = items, option) do
     if Enum.all?(items, &line_item?/1) do
       {:ok, items}
     else
-      reveal(nil)
+      reveal(nil, option)
     end
   end
 
-  def reveal(_term) do
+  def reveal(_term, option) do
     {:error,
-     "a reveal option takes line numbers, ranges and texts, such as " <>
-       "[1..3, 4..8, [from: \"def start(\", to: \"end\"]]. A highlight option also " <>
-       "takes [each: \"text\"]"}
+     "the #{option} option takes line numbers, ranges and texts, such as " <>
+       "[1..3, 4..8, [from: \"def start(\", to: \"end\"]]" <> token_group(option)}
   end
+
+  defp token_group(:highlight), do: ". A group can also be [each: \"text\"]"
+  defp token_group(:reveal), do: ""
 
   defp line_item?(line) when is_integer(line), do: line >= 1
   defp line_item?(first..last//1), do: first >= 1 and first <= last
