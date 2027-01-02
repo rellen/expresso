@@ -35,7 +35,11 @@ defmodule Expresso.Element.TextArea do
     %__MODULE__{text: text, goto: goto, elements: parts} = text_area
 
     %{
-      text: text |> Expresso.Overlay.Inline.render(parts) |> Expresso.SvgCopy.copy_each(),
+      text:
+        text
+        |> Expresso.Overlay.Inline.render(parts)
+        |> Expresso.SvgCopy.copy_each()
+        |> Expresso.Element.keep_spaces(),
       goto: goto,
       overlay: Expresso.Overlay.Render.attributes(text_area)
     }

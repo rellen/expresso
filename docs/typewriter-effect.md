@@ -86,7 +86,8 @@ The code follows the plan, with these changes:
 1. **White space goes into the `span` of a character.** `Expresso.Deck.render/1` writes the
    document with Floki, which drops a text of white space only between two tags. A space
    between two characters is such a text. The space therefore goes into the `span` of the
-   character before it, and the cursor shows after the space.
+   character before it, and the cursor shows after the space. The space between two tags of
+   the deck, such as `</b> <i>`, stays between them, and it takes no time.
 2. **The cursor stays at the moment of the next character.** The recorder of the GIFs
    takes a picture at each 40 ms, which is the moment when a character comes. The first
    rule showed no cursor at that moment, so the GIF had no cursor. The cursor now stays on

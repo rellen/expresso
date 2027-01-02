@@ -1386,7 +1386,10 @@ contract, and the presenter and the handout view need no new code.
 is only white space. A line of code holds such nodes: an indentation, a space between two
 tokens, a line break. Therefore `Expresso.Highlight` puts each white space token into the
 span of the token before it. A line that has no other character gets a zero width space.
-An element that writes text with significant white space must do the same.
+The HTML of a text, an item, a cell, a quotation, a footnote or a note holds such nodes
+between two tags, such as `<b>a</b> <i>b</i>`. `Expresso.Element.keep_spaces/1` writes the
+first character of such a node as a character reference, and Floki then keeps the node. A
+new element that writes HTML from the deck must call this function.
 
 A code element that is alone in its parent grows, and its code stays in the center, as a
 text box does. Two code elements in one parent, such as two excerpts in a column, would

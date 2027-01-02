@@ -147,6 +147,36 @@ defmodule Expresso.Element do
   def classes(base, nil), do: base
   def classes(base, extra), do: base <> " " <> extra
 
+  # Each tag of a text, with the first character of the white space in front of
+  # the next tag. A comment is one match, and so is an element such as `style`,
+  # because a parser does not decode a reference in them.
+  @spaces ~r/
+    ( <!--.*?-->
+    | <(script|style|textarea|title)[\s>].*?<\/\2\s*>
+    | <\/?[a-z](?:[^<>"']++|"[^"]*+"|'[^']*+')*+>
+    )
+    (?: ([ \t\r\n]) (?=[ \t\r\n]*<) )?
+  /isx
+
+  @doc """
+  Keep each white space between two tags of an HTML text in the document
+
+  `Expresso.Deck.render/1` drops a text node that is only white space. This
+  function writes the first character of such a white space as a character
+  reference, so the node stays. An element that puts a text with HTML into the
+  document calls it.
+
+      iex> Expresso.Element.keep_spaces("<b>Bold</b> <i>italic</i>")
+      "<b>Bold</b>&#32;<i>italic</i>"
+  """
+  @spec keep_spaces(String.t()) :: String.t()
+  def keep_spaces(html) do
+    Regex.replace(@spaces, html, fn
+      _all, tag, _name, "" -> tag
+      _all, tag, _name, <<space>> -> "#{tag}&##{space};"
+    end)
+  end
+
   @doc """
   Return the name of the entity of a module of an element, for an error
 

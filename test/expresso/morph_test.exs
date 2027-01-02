@@ -108,6 +108,17 @@ defmodule Expresso.MorphTest do
     assert first != third
   end
 
+  test "a space between two tags is part of the text" do
+    [space, line_break, none] =
+      ["<b>Bold</b> <i>italic</i>", "<b>Bold</b>\n<i>italic</i>", "<b>Bold</b><i>italic</i>"]
+      |> Enum.map(&Builder.text_area(text: &1))
+      |> slides()
+      |> signatures("text-area")
+
+    assert space == line_break
+    assert space != none
+  end
+
   test "the kind is part of the signature" do
     [text] =
       signatures([Builder.slide("one", elements: [Builder.text_area(text: "cups")])], "text-area")

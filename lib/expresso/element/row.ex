@@ -31,7 +31,7 @@ defmodule Expresso.Element.Row do
     %__MODULE__{cells: cells} = row
 
     %{
-      cells: cells,
+      cells: Enum.map(cells, &Expresso.Element.keep_spaces/1),
       header: false,
       row_header: false,
       overlay: Expresso.Overlay.Render.attributes(row)

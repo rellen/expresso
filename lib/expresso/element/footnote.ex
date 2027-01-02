@@ -62,7 +62,11 @@ defmodule Expresso.Element.Footnote do
   @impl Expresso.Element
   def get_assigns(footnote) do
     %__MODULE__{text: text} = footnote
-    %{text: text, overlay: Expresso.Overlay.Render.attributes(footnote)}
+
+    %{
+      text: Expresso.Element.keep_spaces(text),
+      overlay: Expresso.Overlay.Render.attributes(footnote)
+    }
   end
 
   @doc """
@@ -75,7 +79,8 @@ defmodule Expresso.Element.Footnote do
   @spec html(t()) :: Phoenix.HTML.safe()
   # The author of the deck writes the text, as the text of a text area.
   # sobelow_skip ["XSS.Raw"]
-  def html(%__MODULE__{text: text}), do: Phoenix.HTML.raw(text)
+  def html(%__MODULE__{text: text}),
+    do: text |> Expresso.Element.keep_spaces() |> Phoenix.HTML.raw()
 
   @doc """
   Make the HTML of a footnote: an item of the list at the bottom of a slide

@@ -148,8 +148,8 @@ Floki call:
 `lib/` keeps Floki. `Expresso.Deck.render/1`, `Expresso.Highlight`, `Expresso.Morph`,
 `Expresso.Element.Diagram` and `Expresso.Check.Document` use it at run time. A release with
 LazyHTML needs its NIF for its target. `Expresso.Deck.render/1` passes the
-document through Floki, and Floki drops a text node that is only white space. Thus that
-node is not in the document that a test parses.
+document through Floki, and Floki drops a text node that is only white space. Thus the
+white space of a template is not in the document that a test parses.
 
 `Expresso.Element.Diagram.Geometry.distance/3` takes a Floki tree. Thus
 `test/expresso/move_to_test.exs` parses its SVG file with Floki, and no other test calls

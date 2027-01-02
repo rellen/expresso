@@ -90,9 +90,6 @@ kbd {
   border: 0.05em solid var(--muted);
   border-radius: 0.25em;
 }
-.table kbd + kbd {
-  margin-left: 0.3em;
-}
 .item a {
   color: var(--accent);
 }

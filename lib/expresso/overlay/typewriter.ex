@@ -35,6 +35,10 @@ defmodule Expresso.Overlay.Typewriter do
   # A character reference, a run of white space, or one grapheme.
   @unit ~r/&(?:#\d+|#[xX][0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);|\s+|\X/u
 
+  # The first character of a text of white space only, as
+  # `Expresso.Element.keep_spaces/1` writes it.
+  @space ~r/\A&#(?:9|10|13|32);/
+
   @on ~r/\sdata-on="([^"]*)"/
   @effect ~s( data-effect="type")
 
@@ -63,7 +67,8 @@ defmodule Expresso.Overlay.Typewriter do
 
   - White space takes no position, so it takes no time. It is in the `span`
     of the character before it. White space at the start of the text is in
-    the `span` of the character after it.
+    the `span` of the character after it. A text of white space only, such
+    as the space between two tags, gets no `span`.
   - A character reference such as `&amp;` is one character.
   - An element inside with its own steps is not part of the text. It shows
     at its own steps, with its own effect.
@@ -219,7 +224,7 @@ defmodule Expresso.Overlay.Typewriter do
   defp text(%{stack: [{_name, nil, _id} | _rest]} = state, text), do: emit(state, text)
 
   defp text(%{stack: [{_name, chain, _id} | _rest]} = state, text) do
-    if String.trim(text) == "" do
+    if text |> String.replace(@space, "") |> String.trim() == "" do
       emit(state, text)
     else
       first = Map.get(state.counts, chain, 0)
