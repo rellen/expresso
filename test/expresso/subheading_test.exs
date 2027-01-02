@@ -46,6 +46,12 @@ defmodule Expresso.SubheadingTest do
     assert document |> screen("h1") |> LazyHTML.text() == "The <b>plan</b>"
   end
 
+  test "a space between two tags stays" do
+    html = [] |> one_slide(subheading: "<b>Bold</b> <i>italic</i>") |> document()
+
+    assert html |> subheading() |> LazyHTML.text() == "Bold italic"
+  end
+
   test "each page of the handout view shows it, and a slide without the option has no paragraph" do
     slides = [Builder.slide("a", subheading: "A sentence"), Builder.slide("b", heading: "B")]
     document = slides |> Builder.deck() |> document()
