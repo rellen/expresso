@@ -150,6 +150,9 @@ end
 - Read `docs/reference/<name>-element.md` before you use an element. Do not guess an option.
 - To style one slide or one element, write `class "dense"` in it and a rule for `.dense` in the
   `css` option. A class of the theme, such as `note` or `sources`, gives a warning.
+- A list starts at the top of its `column`, and a text, a code element or a picture is in the
+  center. Write `align :top` in `columns` to start them at the same height. The option also takes
+  `:center` and `:bottom`, and the value of a `column` replaces the value of its `columns`.
 - A chart takes one of 13 kinds, such as `:bar`, `:line`, `:pie`, `:scatter`, `:treemap`,
   `:sankey` and `:waterfall`.
 - A `chart` and a `tree` need a `title` option.

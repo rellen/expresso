@@ -4,8 +4,8 @@ defmodule Expresso.Element.Column do
 
   A column holds the same elements as a text box. The `width` option gives the
   width of the column as a CSS length or percentage, and a column without the
-  option takes an equal part of the free space. `Expresso.Element.Columns`
-  gives the rules.
+  option takes an equal part of the free space. The `align` option replaces
+  the value of the columns element. `Expresso.Element.Columns` gives the rules.
   """
 
   use Expresso.Element
@@ -14,6 +14,7 @@ defmodule Expresso.Element.Column do
   @type t :: %__MODULE__{}
 
   defstruct [
+              :align,
               :class,
               :width,
               elements: [],
@@ -26,16 +27,17 @@ defmodule Expresso.Element.Column do
   The key `overlay` holds the attributes of the overlay contract, from
   `Expresso.Overlay.Render.attributes/1`, and the `style` attribute of the
   `width` option. The style sets the custom properties `--column-width` and
-  `--column-grow`, and the theme reads them.
+  `--column-grow`, and the theme reads them. The `align` option is the
+  attribute `data-align`.
   """
   @spec get_assigns(t()) :: map()
   @impl Expresso.Element
   def get_assigns(column) do
-    %__MODULE__{elements: elements, width: width} = column
+    %__MODULE__{elements: elements, width: width, align: align} = column
 
     %{
       elements: elements,
-      overlay: Expresso.Overlay.Render.attributes(column) ++ width(width)
+      overlay: Expresso.Overlay.Render.attributes(column) ++ width(width) ++ align(align)
     }
   end
 
@@ -45,6 +47,9 @@ defmodule Expresso.Element.Column do
     width = width |> Expresso.Element.slide_viewport() |> Expresso.Element.slide_pixels()
     [{"style", "--column-width: #{width}; --column-grow: 0"}]
   end
+
+  defp align(nil), do: []
+  defp align(align), do: [{"data-align", Atom.to_string(align)}]
 
   @doc """
   Make the HTML of a column

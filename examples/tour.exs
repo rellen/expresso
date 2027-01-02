@@ -47,6 +47,7 @@ defmodule Tour.Example do
       quote do
         columns do
           class "example"
+          align :center
 
           column do
             width unquote(opts[:width] || "48%")
@@ -101,6 +102,7 @@ defmodule Tour do
     columns do
       column do
         width "66%"
+        align :top
         text_area text: "Learn to write slides in Elixir"
 
         text_area do
@@ -125,6 +127,7 @@ defmodule Tour do
 
     columns do
       class "example"
+      align :center
 
       column do
         list do
@@ -157,6 +160,7 @@ defmodule Tour do
 
     columns do
       class "example"
+      align :center
 
       column do
         width "48%"
@@ -234,7 +238,11 @@ defmodule Tour do
 
   slide "columns" do
     heading "Columns"
-    notes "A slide puts its elements one below the other. `columns` puts them side by side."
+
+    notes """
+    A slide puts its elements one below the other. `columns` puts them side by side.
+    The option `align` puts the elements of the columns at the top, in the center or at the bottom.
+    """
 
     lead("Columns share the width. The option <code>width</code> gives one column its own part.")
 
@@ -633,6 +641,7 @@ defmodule Tour do
 
     columns do
       class "example"
+      align :center
 
       column do
         width "63%"
@@ -724,6 +733,7 @@ defmodule Tour do
 
     columns do
       class "example"
+      align :center
 
       column do
         width "48%"
@@ -754,6 +764,7 @@ defmodule Tour do
 
     columns do
       class "example"
+      align :center
 
       column do
         width "48%"
@@ -848,6 +859,7 @@ defmodule Tour do
 
     columns do
       class "example"
+      align :center
 
       column do
         callout :tip do
@@ -874,6 +886,7 @@ defmodule Tour do
 
     columns do
       class "example"
+      align :center
 
       column do
         width "62%"

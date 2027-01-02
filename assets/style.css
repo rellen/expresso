@@ -1887,6 +1887,7 @@ body[data-view="handout"]
 @media screen {
   body[data-view="handout"] .embed {
     container-type: normal;
+    height: auto;
   }
   body[data-view="handout"] .embed-box {
     width: min(
@@ -2624,6 +2625,62 @@ body[data-view="handout"]
   max-height: 100%;
   height: auto;
   overflow: visible;
+}
+/*
+ * The option `align` of `columns` and of `column`. Each element has the height
+ * of its content, and the column puts them at its top, its center or its
+ * bottom. A list, a callout and a table lose the space at their outer edge, so
+ * that the contents align, and not the boxes.
+ */
+[data-align="center"] {
+  justify-content: center;
+}
+[data-align="bottom"] {
+  justify-content: flex-end;
+}
+[data-align] > :where(:not(.spacer)) {
+  flex-grow: 0;
+}
+[data-align] > :where(:first-child),
+[data-align] > .list:first-child > .item:first-child {
+  margin-top: 0;
+}
+[data-align] > :where(:last-child),
+[data-align] > .list:last-child .item:last-child {
+  margin-bottom: 0;
+}
+[data-align]
+  > :where(
+    .table:first-child:not(:has(> .table-caption:not(.table-caption-hidden)))
+  ) {
+  margin-top: -0.2rem;
+}
+/* The svg has the same limit. Without it here, the box is higher than the svg. */
+[data-align] > :where(.chart) {
+  max-height: var(--chart-height, calc(72 * var(--vh)));
+}
+[data-align] > :where(.tree) {
+  max-height: var(--tree-height, calc(72 * var(--vh)));
+}
+/* In the handout view, the frames can be less high than their box. */
+[data-align="top"] > :where(.chart, .tree) {
+  align-items: flex-start;
+}
+[data-align="bottom"] > :where(.chart, .tree) {
+  align-items: flex-end;
+}
+/* An embed is a size container, so its content gives it no height. */
+[data-align]:has(> .embed) {
+  container-type: inline-size;
+}
+[data-align] > :where(.embed) {
+  height: calc(
+    min(var(--embed-width, calc(80 * var(--vw))), 100cqw) /
+      (var(--embed-aspect, 16/9)) + var(--embed-bar, 0px)
+  );
+}
+[data-align] > .embed:has(> .window) {
+  --embed-bar: calc(var(--window-bar, 1.1rem) + 2 * var(--line-px));
 }
 /*
  * A graph from Graphviz or D2 with the colors of the theme. Graphviz draws

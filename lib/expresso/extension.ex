@@ -1538,6 +1538,11 @@ defmodule Expresso.Extension do
           width: [
             type: :string,
             doc: "The width of the column, such as 30%. The default is an equal part."
+          ],
+          align: [
+            type: {:in, Expresso.Element.Columns.align_values()},
+            doc:
+              "The place of the elements of the column: :top, :center or :bottom. The default is the align option of the columns."
           ]
         ]
   }
@@ -1546,7 +1551,16 @@ defmodule Expresso.Extension do
     name: :columns,
     target: Expresso.Element.Columns,
     entities: [elements: [@column], on: [@on]],
-    schema: @overlay_schema ++ @class_schema
+    schema:
+      @overlay_schema ++
+        @class_schema ++
+        [
+          align: [
+            type: {:in, Expresso.Element.Columns.align_values()},
+            doc:
+              "The place of the elements of each column: :top, :center or :bottom. Without it, each element has its default place. See docs/reference/columns-element.md."
+          ]
+        ]
   }
 
   @text_box %Spark.Dsl.Entity{
