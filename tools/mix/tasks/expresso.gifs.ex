@@ -43,7 +43,7 @@ defmodule Mix.Tasks.Expresso.Gifs do
 
   use Mix.Task
 
-  alias Expresso.{Gif, Recorder}
+  alias Expresso.{Gif, PrivateDir, Recorder}
 
   @shortdoc "Record a GIF or a PNG of each example deck"
 
@@ -446,12 +446,18 @@ defmodule Mix.Tasks.Expresso.Gifs do
     # Playwright logs two debug messages for each call.
     Logger.put_application_level(:playwright, :info)
     {output, names, partition} = parse(args)
-    work = Path.join(System.tmp_dir!(), "expresso-gifs-#{System.unique_integer([:positive])}")
-    File.mkdir_p!(work)
-    File.mkdir_p!(output)
-
     examples = selected(names, partition)
+    File.mkdir_p!(output)
+    private_dir = PrivateDir.open!("gifs")
 
+    try do
+      record(examples, output, private_dir.path)
+    after
+      PrivateDir.close(private_dir)
+    end
+  end
+
+  defp record(examples, output, work) do
     # Several examples can share one deck and one theme, and the pair renders
     # one time. A deck of the DSL defines a module, so the task loads each
     # deck file one time for each theme.
