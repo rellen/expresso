@@ -35,14 +35,15 @@ defmodule Expresso.Element do
   @typedoc """
   A kind of element: its module, the class of its root tag, its name, and the
   content that the auto morph compares, or `nil` for a kind that the morph
-  does not use. The heading of a slide comes from the template, so it has no
-  module.
+  does not use. The heading and the subheading of a slide come from the
+  template, so they have no module.
   """
   @type kind :: {module() | nil, String.t(), String.t(), morph_content() | nil}
 
   # A video has the class `embed` too, so it comes before the embed.
   @kinds [
     {nil, "slide-heading-container", "heading", :text},
+    {nil, "slide-subheading", "subheading", :text},
     {Expresso.Element.TextBox, "text-box", "text-box", nil},
     {Expresso.Element.TextArea, "text-area", "text-area", :text},
     {Expresso.Element.Image, "image", "image", :source},

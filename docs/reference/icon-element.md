@@ -1,7 +1,8 @@
 # `icon` element
 
 The `icon` element shows an icon from the Lucide set, or an SVG file of the deck. An icon
-can also go into the text of a text area or an item, with the size of the text.
+can also go into the text of a text area or an item, and into the subheading of a slide, with
+the size of the text.
 
 ```elixir
 slide "release" do

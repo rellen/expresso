@@ -1686,6 +1686,11 @@ defmodule Expresso.Extension do
           "CSS class names for the slide, such as \"dense\". The present view and each page of the handout view get them. See docs/reference/class-option.md."
       ],
       heading: [type: :string, doc: "The heading that the slide template shows."],
+      subheading: [
+        type: :string,
+        doc:
+          "A sentence under the heading. It accepts HTML and :icon:name:, as the text of a text_area does, and it takes no steps. See docs/reference/slide-options.md."
+      ],
       sr_heading: [
         type: :boolean,
         doc:

@@ -155,6 +155,25 @@ defmodule Expresso.E2E.LayoutCheckTest do
     assert stat =~ ~r/^Slide 1, step 1: the stat “.*cups” goes \d+ px past the right edge$/
   end
 
+  # A subheading that is wider than the window, because it does not break.
+  defmodule SubheadingDeck do
+    use Expresso
+
+    css ".slide-subheading { white-space: nowrap; }"
+
+    slide "one" do
+      heading "One"
+      subheading String.duplicate("A long sentence. ", 12)
+    end
+  end
+
+  test "?check reports a subheading past an edge", %{page: page, tmp_dir: tmp_dir} do
+    result = page |> open(render(SubheadingDeck, tmp_dir) <> "?check") |> report()
+
+    assert [["#1.1", text]] = result["problems"]
+    assert text =~ ~r/^Slide 1, step 1: the subheading “A long .*” goes \d+ px past the \w+ edge$/
+  end
+
   # A stat that counts at step 2 of slide 2. Its end value is wider than the
   # window, and the check must measure that text, not the text "0" of the load.
   defmodule CountDeck do

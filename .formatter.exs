@@ -219,6 +219,7 @@ spark_locals_without_parens = [
   stat: 2,
   state: 1,
   steps: 1,
+  subheading: 1,
   suffix: 1,
   sum: 1,
   symbol: 1,

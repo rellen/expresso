@@ -9,6 +9,7 @@ defmodule Expresso.Overlay.Check do
   """
 
   alias Expresso.Element.{Focus, On, Part, Pause}
+  alias Expresso.Overlay.Inline
   alias Expresso.Slide
   alias Shoddy.Result
 
@@ -20,6 +21,7 @@ defmodule Expresso.Overlay.Check do
 
   The function reports the first of these conditions:
 
+  - The subheading has a tag with steps.
   - A `pause` entity is inside an element.
   - A step number is less than 1.
   - An `on` entity has a step at which its element does not show.
@@ -40,8 +42,22 @@ defmodule Expresso.Overlay.Check do
   expansion needs the maximum.
   """
   @spec slide(Slide.t()) :: :ok | {:error, String.t()}
-  def slide(%Slide{elements: elements}) do
-    check_all(elements || [], nil, nil)
+  def slide(%Slide{elements: elements, subheading: subheading}) do
+    with :ok <- check_subheading(subheading), do: check_all(elements || [], nil, nil)
+  end
+
+  defp check_subheading(nil), do: :ok
+
+  defp check_subheading(text) do
+    case Inline.parse(text) do
+      {:ok, {_text, []}} ->
+        :ok
+
+      _steps ->
+        {:error,
+         "the subheading takes no steps, and it has a tag with the attribute at or state. " <>
+           "Put a text with steps into a text_area"}
+    end
   end
 
   # The parent is the direct parent of the elements, and it is nil at the

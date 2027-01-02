@@ -27,7 +27,7 @@ defmodule Expresso.IconTransformer do
 
   The function puts the SVG into each `icon` element and into each node of a
   tree with the `icon` option. It replaces each `:icon:name:` in the text of a
-  text area and of an item with the SVG.
+  text area and of an item, and in the subheading of a slide, with the SVG.
 
   A file that the function cannot read, a file without an `svg` element and a
   name that no icon has are errors, which become a `Spark.Error.DslError`.
@@ -47,8 +47,12 @@ defmodule Expresso.IconTransformer do
 
   defp slide(slide, own) do
     with {:ok, elements} <- Tree.map_ok(slide.elements, &element(&1, own)),
-         do: {:ok, %{slide | elements: elements}}
+         {:ok, subheading} <- subheading(slide.subheading, own),
+         do: {:ok, %{slide | elements: elements, subheading: subheading}}
   end
+
+  defp subheading(nil, _own), do: {:ok, nil}
+  defp subheading(text, own), do: Expresso.Icon.inline(text, own)
 
   # The SVG of each name of the icons option.
   defp own(icons, root, module) do

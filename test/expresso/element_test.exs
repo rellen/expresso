@@ -136,7 +136,14 @@ defmodule Expresso.ElementTest do
     end
 
     defp present(element) do
-      [Builder.slide("one", heading: "Kinds", section: "Kinds", elements: [element])]
+      [
+        Builder.slide("one",
+          heading: "Kinds",
+          subheading: "Each kind",
+          section: "Kinds",
+          elements: [element]
+        )
+      ]
       |> Builder.deck(name: "kinds")
       |> document()
       |> LazyHTML.query(".screen")
@@ -144,20 +151,19 @@ defmodule Expresso.ElementTest do
 
     test "the script finds the kind of each element from the class of its root tag" do
       samples = samples()
-      assert length(samples) == length(Expresso.Element.kinds()) - 1
+      assert length(samples) == length(Expresso.Element.kinds()) - 2
 
       for {element, module} <- samples do
         [root] = element |> present() |> LazyHTML.query(".sample") |> Enum.to_list()
         assert {^module, _class, _kind, _content} = kind_of(root)
       end
 
-      [container] =
-        Builder.text_area(text: "a")
-        |> present()
-        |> LazyHTML.query(".slide-heading-container")
-        |> Enum.to_list()
+      document = present(Builder.text_area(text: "a"))
 
-      assert {nil, _class, "heading", :text} = kind_of(container)
+      for {selector, kind} <- [{".slide-heading-container", "heading"}, {"p", "subheading"}] do
+        [root] = document |> LazyHTML.query(selector) |> Enum.to_list()
+        assert {nil, _class, ^kind, :text} = kind_of(root)
+      end
     end
   end
 end

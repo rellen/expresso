@@ -494,6 +494,7 @@ The verifier gives an error for these conditions:
   maximum is the `steps` option of the slide when the slide declares it.
 - A specification contains a step number that is less than 1.
 - An `on` entity has a specification that no step of the `at` option contains.
+- The `subheading` of the slide has a tag with the attribute `at` or `state`.
 - A `pause` entity is inside a container element.
 - An `on` entity with `move_to` is not in a part of a diagram, or it also sets `x` or `y`.
 - A child element has a step that its nearest ancestor with steps does not contain. An

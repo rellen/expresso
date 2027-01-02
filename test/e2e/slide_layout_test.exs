@@ -44,11 +44,29 @@ defmodule Expresso.E2E.SlideLayoutTest do
     css ~S"""
     :root { --slide-padding: 0 2rem; }
     h1 { text-align: left; }
+    p { text-align: left; }
     """
 
     slide "columns" do
       heading "Columns"
+      subheading "A sentence"
       text_area(text: "Text")
+    end
+  end
+
+  # A sentence under the heading, and a sentence with no heading.
+  defmodule SubheadingDeck do
+    use Expresso
+
+    slide "one" do
+      heading "A heading"
+      subheading "One sentence under the heading"
+      text_area(text: "The content")
+    end
+
+    slide "two" do
+      subheading "One sentence"
+      text_area(text: "The content")
     end
   end
 
@@ -124,6 +142,30 @@ defmodule Expresso.E2E.SlideLayoutTest do
 
     assert js(page, ~s|getComputedStyle(document.querySelector(".screen h1")).textAlign|) ==
              "left"
+  end
+
+  test "the subheading is directly under the heading, in the center, and a rule p changes it", %{
+    page: page,
+    tmp_dir: tmp_dir
+  } do
+    page = open(page, render(SubheadingDeck, tmp_dir))
+
+    gap =
+      js(page, """
+      document.querySelector(".screen .slide-subheading").getBoundingClientRect().top
+        - document.querySelector(".screen h1").getBoundingClientRect().bottom
+      """)
+
+    assert gap in 0..48
+
+    style = "Array.from(document.querySelectorAll('.screen .slide-subheading'), getComputedStyle)"
+    assert js(page, style <> ".map((style) => style.textAlign)") == ["center", "center"]
+
+    # A subheading with no heading has the margin of the heading above it.
+    assert js(page, style <> ".map((style) => style.marginTop)") == ["0px", "24px"]
+
+    page = open(page, render(CssDeck, tmp_dir))
+    assert js(page, style <> ".map((style) => style.textAlign)") == ["left"]
   end
 
   test "code elements of one parent start at one left edge, and one code element stays in the center",

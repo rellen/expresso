@@ -35,7 +35,7 @@ text.
 
 The check measures these elements, and the content of each:
 
-- the heading of the slide,
+- the heading and the subheading of the slide,
 - each element of a slide: a text box, a text area, an image, a list, a table, a
   quotation, a code element, a formula, a diagram, a video, an embed, a sound, a QR code,
   a shape, a chart, a callout, a table of contents, a stat, an icon, a `columns` element,
