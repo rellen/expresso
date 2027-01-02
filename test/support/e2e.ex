@@ -13,7 +13,8 @@ defmodule Expresso.E2E do
   sets each duration to zero. Therefore a test can read a style immediately
   after a key press. A test with motion has the tag
   `@tag Test.use(reduced_motion: :no_preference)`, and it reads a change with
-  `slow_motion/2`, `pause_animations/3` and `finish_animations/2`.
+  `slow_motion/2`, `hold_animations/1`, `pause_animations/3` and
+  `finish_animations/2`.
 
   The environment variable `EXPRESSO_CHROMIUM` gives the path of a Chromium
   executable. Without it, Playwright uses its own browser, which
@@ -25,6 +26,7 @@ defmodule Expresso.E2E do
   alias Playwright.{
     Browser,
     BrowserContext,
+    CDPSession,
     Clock,
     Expect,
     Keyboard,
@@ -329,6 +331,22 @@ defmodule Expresso.E2E do
       textContent: ":root, [data-speed] { --dur: #{seconds}s !important; }"
     }))
     """)
+
+    page
+  end
+
+  @doc """
+  Hold each new animation of a page at its start, with its own duration
+
+  Call the function before the key that starts the change.
+  `pause_animations/3` and `finish_animations/2` then move the animations.
+  """
+  @spec hold_animations(map()) :: map()
+  def hold_animations(page) do
+    page
+    |> Page.context()
+    |> BrowserContext.new_cdp_session!(page)
+    |> CDPSession.send!("Animation.setPlaybackRate", %{playbackRate: 0})
 
     page
   end

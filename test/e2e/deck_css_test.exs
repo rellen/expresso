@@ -59,12 +59,12 @@ defmodule Expresso.E2E.DeckCssTest do
     assert state(page) == ["shake", -144, "rgb(201, 42, 42)"]
 
     # The keyframes play when the box shows.
-    page |> press("j")
+    page |> hold_animations() |> press("j")
     wait_for(page, ~s|document.getAnimations().some((a) => a.animationName === "bounce")|)
-    wait_for(page, "document.getAnimations().length === 0")
+    page |> finish_animations("html") |> wait_for("document.getAnimations().length === 0")
     assert state(page) == ["bounce", 0, "rgb(201, 42, 42)"]
 
-    page |> press("k")
+    page |> press("k") |> finish_animations("html")
     wait_for(page, "document.getAnimations().length === 0")
     assert state(page) == ["shake", -144, "rgb(201, 42, 42)"]
   end
