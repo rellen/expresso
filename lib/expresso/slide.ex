@@ -7,6 +7,7 @@ defmodule Expresso.Slide do
           :name => String.t() | nil,
           :class => String.t() | nil,
           :heading => String.t() | nil,
+          :subheading => String.t() | nil,
           :sr_heading => boolean() | nil,
           :section => String.t() | nil,
           :template => module() | {:builtins, atom()} | nil,
@@ -34,6 +35,7 @@ defmodule Expresso.Slide do
     :name,
     :class,
     :heading,
+    :subheading,
     :sr_heading,
     :section,
     :template,
@@ -60,10 +62,18 @@ defmodule Expresso.Slide do
 
   @doc """
   Make the assigns of a slide template from a slide
+
+  Each icon in the subheading gets the ids of this copy, from
+  `Expresso.SvgCopy.copy_each/1`.
   """
   @spec get_assigns(t()) :: %{name: String.t() | nil, metadata: map() | nil, elements: list()}
   def get_assigns(slide) do
     %__MODULE__{name: name, metadata: metadata, elements: elements} = slide
+
+    metadata =
+      with %{subheading: text} when is_binary(text) <- metadata,
+           do: %{metadata | subheading: Expresso.SvgCopy.copy_each(text)}
+
     %{name: name, metadata: metadata, elements: elements}
   end
 
@@ -72,6 +82,7 @@ defmodule Expresso.Slide do
   @metadata_options [
     :class,
     :heading,
+    :subheading,
     :sr_heading,
     :template,
     :notes,

@@ -41,6 +41,8 @@ end
 
 - Put `use Expresso` on the first line of the module.
 - Give each slide a `heading`. `heading` is an option of a slide, and not an element.
+- Put a sentence under the heading with `subheading "A sentence"`, and not with a `text_area`.
+  It is an option of a slide, and it accepts HTML and no steps. `heading` accepts plain text.
 - Put a text in a `text_area`. Expresso has no `text` element and no `paragraph` element.
 - Put a `text_area` in a `text_box`, a `column` or a `callout`.
 - A text accepts HTML. Write `&lt;` for the character `<` in a text.

@@ -11,7 +11,8 @@ defmodule Expresso.Icon do
   `icons logo: "assets/logo.svg"`.
 
   `Expresso.IconTransformer` puts the SVG into each `icon` element, and it
-  replaces each `:icon:name:` in the text of a text area and of an item.
+  replaces each `:icon:name:` in the text of a text area and of an item, and in
+  the subheading of a slide.
   """
 
   @path Path.join([__DIR__, "..", "..", "priv", "icons", "lucide.json"])

@@ -21,6 +21,7 @@ replaces for this slide. Without the option, the slide takes the value of the de
 | --- | --- | --- |
 | `name "results"` | The name of the slide. It can also be the first argument, as in `slide "results" do`. A [link](goto-option.md) finds the slide by this name. A slide with no heading shows the name in the menu. | |
 | `heading "Results"` | The heading that the slide template shows. Without it, the default template shows no heading. | |
+| `subheading "Ten runs"` | A sentence under the heading. See [Subheading](#subheading). | |
 | `sr_heading false` | Give the slide no hidden heading. By default, a slide with no `h1` gets one that only a screen reader reads. See [Heading of a slide](accessibility.md#heading-of-a-slide). | |
 | `section "The plan"` | The title of the section that starts at this slide. By default, the slide is in the section of the slide before it. See [the section option](toc-element.md#section-option-of-a-slide). | |
 | `template MySlideTemplate` | A module that makes the body of the slide. See [the template option](template-option.md). | `slide_template` |
@@ -41,3 +42,24 @@ replaces for this slide. Without the option, the slide takes the value of the de
 | `effect :grow` | How each element with an `at` option shows and hides. See [the overlay options](overlay-options.md). | `effect` |
 | `speed :slow` | The time of each animation of an element. See [the overlay options](overlay-options.md). | `speed` |
 | `easing :ease_out` | The easing of each animation of an element. See [the overlay options](overlay-options.md). | `easing` |
+
+## Subheading
+
+The `subheading` option puts one sentence directly under the heading, in the color `--muted`
+of the theme:
+
+```elixir
+slide "results" do
+  heading "Results"
+  subheading "Ten runs of <code>mix test</code> :icon:timer:"
+end
+```
+
+- The text can contain HTML and [icons](icon-element.md#an-icon-in-a-text), as the text of
+  [a text area](text-area-element.md#html) can. `heading` takes plain text, and a tag in it
+  shows as text.
+- The document writes it as a `p` element, so use only inline tags, such as `<b>` or `<a>`.
+- It shows at each step. A tag with
+  [the attribute `at`](overlay-options.md#a-part-of-a-text) is an error. Put a text with steps
+  into a `text_area`.
+- A slide can have a subheading and no heading.

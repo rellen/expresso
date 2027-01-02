@@ -260,7 +260,7 @@ option of the deck comes after them, so a deck can replace a role.
 | --- | --- | --- |
 | `--background` | `base00` | The page |
 | `--text` | `base05` | The text |
-| `--muted` | `base04` | The slide numbers, and a callout of the kind `:definition` |
+| `--muted` | `base04` | The slide numbers, the subheading of a slide, and a callout of the kind `:definition` |
 | `--accent` | `base0D` | The links, the progress bar, the selected page of the overview and a callout of the kind `:note` |
 | `--warning` | `base09` | A talk that is behind its pace, and a callout of the kind `:warning` |
 | `--danger` | `base08` | A talk that is over its time, and a callout of the kind `:caution` |

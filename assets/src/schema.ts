@@ -600,6 +600,7 @@ export const decodeElementKind: Decoder<ElementKind> = /* @__PURE__ */ tuple(/* 
 // them.
 export const ELEMENT_KINDS: readonly ElementKind[] = [
   ["slide-heading-container","heading"],
+  ["slide-subheading","subheading"],
   ["text-box","text-box"],
   ["text-area","text-area"],
   ["image","image"],

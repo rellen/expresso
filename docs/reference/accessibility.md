@@ -40,6 +40,9 @@ heading reaches each slide.
 | The slide template writes no `h1` | An `h1` with the class `slide-hidden-heading`, which the style sheet hides from the eye. Its text is the heading, the name, or the position of the slide, such as `Slide 4 of 9`. |
 | The slide gives `sr_heading false` | No hidden `h1`. |
 
+The [subheading](slide-options.md#subheading) is a `p` element. It is not a heading, and the
+name of the slide does not hold it.
+
 ## Title
 
 The `title` element holds the name of the deck. A deck with no name takes the heading of

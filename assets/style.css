@@ -210,10 +210,20 @@ a.goto {
 .slide-heading-container {
   flex-grow: 0;
 }
-/* `:where` gives no weight to the container, so a rule `h1` of a deck wins. */
+/* `:where` gives no weight to a class, so a rule `h1` or `p` of a deck wins. */
 :where(.slide-heading-container) h1 {
   margin: 0.5rem 0;
   text-align: center;
+}
+:where(.slide-subheading) {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+:where(.slide-subheading:first-child) {
+  margin-top: 0.5rem;
 }
 .slide-main {
   flex-grow: 1;

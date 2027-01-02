@@ -138,8 +138,8 @@ end
 ## Change the heading or the space at the sides
 
 The style sheet gives the heading its place in the center, and a rule `h1` of the deck
-replaces it. `--slide-padding` gives the space between the edge of a slide and its
-content:
+replaces it. Use `.slide-subheading` for the subheading. `--slide-padding` gives the space
+between the edge of a slide and its content:
 
 ```elixir
 css """

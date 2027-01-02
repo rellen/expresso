@@ -84,6 +84,26 @@ defmodule Expresso.Morph do
   def signature(kind, content),
     do: {kind, content} |> :erlang.phash2(@range) |> Integer.to_string(36)
 
+  @doc """
+  Return the signature of a kind and of the text in some HTML, or `nil` for
+  HTML with no text
+
+  The slide template uses this function for the subheading of a slide.
+
+      iex> Expresso.Morph.html_signature("subheading", "Two <b>cups</b>") ==
+      ...>   Expresso.Morph.signature("subheading", "Two cups")
+      true
+      iex> Expresso.Morph.html_signature("subheading", "<svg></svg>")
+      nil
+  """
+  @spec html_signature(String.t(), String.t()) :: String.t() | nil
+  def html_signature(kind, html) do
+    case html |> Floki.parse_fragment!() |> Floki.text(style: false) |> words() do
+      "" -> nil
+      text -> signature(kind, text)
+    end
+  end
+
   defp content(element, :text),
     do: element |> html() |> Floki.text(style: false) |> words()
 

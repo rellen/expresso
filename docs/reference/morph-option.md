@@ -31,7 +31,7 @@ content of each kind is:
 
 | Kind | Content |
 | --- | --- |
-| The heading of a slide | Its text. |
+| The heading of a slide, the subheading of a slide | Its text. |
 | An image, a video, a sound, a page | The address of its file. |
 | An icon, a QR code | Its drawing. |
 | A diagram | The SVG of its file. Two files with the same SVG have the same content. |

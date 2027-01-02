@@ -42,8 +42,19 @@ A deck with the `section` option on its slides needs no `meta`. See
 
 1. Write a slide template with `render/1`. Write the elements with
    `Expresso.Template.render_elements/1`.
-2. Give the module to the deck with `slide_template`. Each slide then uses it.
-3. Give `template {:builtins, :default}` to a slide that keeps the built-in slide template,
+2. Write the subheading, if a slide of the deck has one. Its text is HTML, so write it with
+   `Phoenix.HTML.raw/1`:
+
+   ```elixir
+   if subheading = @metadata[:subheading] do
+     p class: "slide-subheading" do
+       Phoenix.HTML.raw(subheading)
+     end
+   end
+   ```
+
+3. Give the module to the deck with `slide_template`. Each slide then uses it.
+4. Give `template {:builtins, :default}` to a slide that keeps the built-in slide template,
    such as the title slide.
 
 The class `slide-body` gives your template the padding at the sides of the built-in

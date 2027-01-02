@@ -15,8 +15,8 @@ defmodule Expresso.SvgCopy do
 
   `number/2` changes the ids and the style rules of a copy.
   `Expresso.Element.Diagram`, `Expresso.Element.Icon`,
-  `Expresso.Element.TextArea` and `Expresso.Element.Item` use this module, and
-  `Expresso.Copies.next/0` returns the number.
+  `Expresso.Element.TextArea`, `Expresso.Element.Item` and `Expresso.Slide` use
+  this module, and `Expresso.Copies.next/0` returns the number.
   """
 
   # An attribute with an id, a reference, or a `<style>` element. The `\s`

@@ -103,6 +103,12 @@ heading from the metadata. Therefore `Expresso.from_dsl_state/1` calls `Expresso
 slide, and that function puts the heading into the metadata. The default slide template
 writes the heading container only when the metadata contains a heading.
 
+The `subheading` option takes the same path. The template writes it as a paragraph after the
+heading container, and not in it, so the morph compares the two texts apart. Its text is HTML,
+as the text of a text area is, because a sentence often holds a tag such as `<code>`.
+`Expresso.Overlay.Check` gives an error for a tag with steps in it: a part of a text is a
+child of an element, and the subheading is not an element.
+
 ## Render pipeline
 
 `Expresso.main/2` does these steps:
@@ -3175,8 +3181,8 @@ The renderer writes three values:
 - `data-morph-key` on an element with the `morph` option, through
   `Expresso.Overlay.Render.attributes/1`.
 - `data-morph-signature` on each element of a kind that the auto morph uses, and on the
-  heading container of the default slide template. `Expresso.Morph.sign/1` computes it
-  before the render. See "Signature of the morph".
+  heading container and the subheading of the default slide template.
+  `Expresso.Morph.sign/1` computes it before the render. See "Signature of the morph".
 
 `pairs` in `morph.ts` finds the partners of two slides:
 
@@ -3243,9 +3249,9 @@ each kind. These are the reasons for this design:
   drawing, such as two empty text areas, are not the same element, so they do not morph.
   An empty language and an empty label are a content, so two codes without a language
   still morph.
-- **The template writes the signature of the heading.** The default slide template puts
-  it on the heading container. A custom template that writes no signature gets no morph
-  of its heading.
+- **The template writes the signature of the heading and of the subheading.** The default
+  slide template puts them on the heading container and on the paragraph. A custom template
+  that writes no signature gets no morph of these texts.
 
 ### Accessibility
 

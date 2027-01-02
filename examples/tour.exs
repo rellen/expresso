@@ -23,9 +23,6 @@ end
 defmodule Tour.Example do
   @moduledoc "Shows a block of the deck and its source."
 
-  @doc "Show one sentence under the heading."
-  defmacro lead(text), do: quote(do: text_area(text: unquote(text), class: "lead"))
-
   @doc """
   Show the source of the block at the left, and the elements of the block at the right.
 
@@ -151,12 +148,12 @@ defmodule Tour do
     section "The first slide"
     heading "A deck is one file"
 
+    subheading "A module with <code>use Expresso</code> is a deck. A slide has a heading and elements."
+
     notes """
     The file is `examples/tour/first.exs`.
     The name after `slide` is the name for links and for error messages.
     """
-
-    lead("A module with <code>use Expresso</code> is a deck. A slide has a heading and elements.")
 
     columns do
       class "example"
@@ -183,12 +180,11 @@ defmodule Tour do
 
   slide "render" do
     heading "Render the file, or watch it"
+    subheading "The result is one HTML file. It needs no network and no server."
 
     notes """
     The watch mode is the fastest way to write a deck. Save the file, and look at the browser.
     """
-
-    lead("The result is one HTML file. It needs no network and no server.")
 
     code do
       class "source"
@@ -210,13 +206,12 @@ defmodule Tour do
 
   slide "text and lists" do
     heading "Text and lists"
+    subheading "A text accepts HTML. <code>&#58;icon:eye:</code> in a text is an icon."
 
     notes """
     A text accepts HTML, so write `&lt;` for the character `<`.
     The icons come from Lucide, which has more than 2,000 of them.
     """
-
-    lead("A text accepts HTML. <code>&#58;icon:eye:</code> in a text is an icon.")
 
     example do
       text_area do
@@ -239,12 +234,12 @@ defmodule Tour do
   slide "columns" do
     heading "Columns"
 
+    subheading "Columns share the width. The option <code>width</code> gives one column its own part."
+
     notes """
     A slide puts its elements one below the other. `columns` puts them side by side.
     The option `align` puts the elements of the columns at the top, in the center or at the bottom.
     """
-
-    lead("Columns share the width. The option <code>width</code> gives one column its own part.")
 
     example below: true do
       columns do
@@ -266,14 +261,12 @@ defmodule Tour do
     section "Steps"
     heading "Show one item at a time"
 
+    subheading "<code>reveal</code> gives each item a step. <code>dim</code> dims the items before it. Press <kbd>j</kbd>."
+
     notes """
     Press j three times. Then press k to go back.
     The slide opens with an empty list, which is step 0.
     """
-
-    lead(
-      "<code>reveal</code> gives each item a step. <code>dim</code> dims the items before it. Press <kbd>j</kbd>."
-    )
 
     example do
       list do
@@ -289,14 +282,12 @@ defmodule Tour do
   slide "at" do
     heading "Choose the steps of an element"
 
+    subheading "<code>at</code> takes a step, a range such as <code>2..4</code>, or <code>from: 2</code>."
+
     notes """
     An element without `at` shows at each step.
     A hidden element keeps its place, so nothing else moves.
     """
-
-    lead(
-      "<code>at</code> takes a step, a range such as <code>2..4</code>, or <code>from: 2</code>."
-    )
 
     example focus: ["Each", "From", "Only"] do
       text_area do
@@ -317,12 +308,11 @@ defmodule Tour do
 
   slide "on" do
     heading "Point at an element"
+    subheading "<code>on</code> changes an element at a step. Each theme has these three states."
 
     notes """
     `on` changes the look for its step only. Use a range, such as `2..4`, for a longer time.
     """
-
-    lead("<code>on</code> changes an element at a step. Each theme has these three states.")
 
     example focus: ["on 1", "on 2", "on 3"] do
       list do
@@ -343,11 +333,10 @@ defmodule Tour do
 
   slide "set" do
     heading "Move, scale, turn and fade"
-    notes "Each value is for one step. The element goes back to its own look after that."
 
-    lead(
-      "<code>set</code> takes values of your own. The element moves from one value to the next."
-    )
+    subheading "<code>set</code> takes values of your own. The element moves from one value to the next."
+
+    notes "Each value is for one step. The element goes back to its own look after that."
 
     example focus: ["on 1", "on 2", "on 3", "on 4"] do
       stat 42 do
@@ -362,9 +351,10 @@ defmodule Tour do
 
   slide "part of a text" do
     heading "Change a part of a text"
-    notes "A hidden word keeps its place, so the sentence does not move."
 
-    lead("A tag in a text takes steps too. <code>2-</code> is step 2 and each step after it.")
+    subheading "A tag in a text takes steps too. <code>2-</code> is step 2 and each step after it."
+
+    notes "A hidden word keeps its place, so the sentence does not move."
 
     example focus: ["Hits", "<b", "<em"] do
       text_area do
@@ -380,11 +370,10 @@ defmodule Tour do
 
   slide "effects" do
     heading "Choose how an element comes in"
-    notes "Choose one effect for a talk. This slide uses each of them so that you can compare."
 
-    lead(
-      "Give <code>effect</code> to an element, to a slide or to the deck. Press <kbd>j</kbd> six times."
-    )
+    subheading "Give <code>effect</code> to an element, to a slide or to the deck. Press <kbd>j</kbd> six times."
+
+    notes "Choose one effect for a talk. This slide uses each of them so that you can compare."
 
     example do
       list do
@@ -405,14 +394,12 @@ defmodule Tour do
     section "Code"
     heading "Show code from a file"
 
+    subheading "The slide finds the lines by their text. <code>highlight</code> puts one group in focus at a step."
+
     notes """
     The line numbers can change, and the slide stays correct.
     The render stops with an error if it does not find a text.
     """
-
-    lead(
-      "The slide finds the lines by their text. <code>highlight</code> puts one group in focus at a step."
-    )
 
     example below: true do
       code "elixir" do
@@ -426,9 +413,8 @@ defmodule Tour do
 
   slide "version 1" do
     heading "Go from one version to the next"
+    subheading "Hits has one count. We want a count for each page. Press <kbd>j</kbd>."
     notes "Show the problem first: all pages share one count."
-
-    lead("Hits has one count. We want a count for each page. Press <kbd>j</kbd>.")
 
     code "elixir" do
       src "tour/hits.ex"
@@ -439,12 +425,11 @@ defmodule Tour do
 
   slide "version 2" do
     heading "Go from one version to the next"
+    subheading "Two slides with one code element each. The words that they share move."
 
     notes """
     The state is now a map with a count for each page. No option is necessary for the movement.
     """
-
-    lead("Two slides with one code element each. The words that they share move.")
 
     code "elixir" do
       src "tour/hits_by_page.ex"
@@ -459,13 +444,11 @@ defmodule Tour do
     section "Charts, diagrams and trees"
     heading "Draw a chart from numbers"
 
+    subheading "<code>reveal</code> shows one series at each step. <code>:bar</code> is one of 13 kinds of chart."
+
     notes """
     `title` is the name of the chart for a screen reader. `effect :grow` makes the bars grow.
     """
-
-    lead(
-      "<code>reveal</code> shows one series at each step. <code>:bar</code> is one of 13 kinds of chart."
-    )
 
     example width: "44%" do
       chart :bar do
@@ -481,13 +464,12 @@ defmodule Tour do
 
   slide "frames" do
     heading "Show a change over time"
+    subheading "Each week of the CSV file is a frame, and each frame takes a step."
 
     notes """
     The file has one row for each week and each page.
     `sort` puts the largest bar first, so Docs goes past Home in week 3.
     """
-
-    lead("Each week of the CSV file is a frame, and each frame takes a step.")
 
     example width: "44%" do
       chart :bar do
@@ -502,11 +484,10 @@ defmodule Tour do
 
   slide "diagram" do
     heading "Draw a diagram from text"
-    notes "Node draws the diagram at the render. The browser needs no script for it."
 
-    lead(
-      "The source is Mermaid. A <code>part</code> is a node, and an edge shows with its two nodes."
-    )
+    subheading "The source is Mermaid. A <code>part</code> is a node, and an edge shows with its two nodes."
+
+    notes "Node draws the diagram at the render. The browser needs no script for it."
 
     example do
       diagram do
@@ -527,12 +508,11 @@ defmodule Tour do
 
   slide "tree" do
     heading "Show a hierarchy as a tree"
+    subheading "A supervisor and its children. Each node takes steps, as each other element does."
 
     notes """
     `reveal :levels` shows one level at each step. A tree can also get its nodes from a file.
     """
-
-    lead("A supervisor and its children. Each node takes steps, as each other element does.")
 
     example do
       tree do
@@ -557,9 +537,10 @@ defmodule Tour do
   slide "math" do
     section "Math"
     heading "Explain a formula"
-    notes "With 2,000 visits a second and 0.2 ms for each visit, Hits works 40% of the time."
 
-    lead("Hits works for a part ρ of the time: λ visits a second, and s seconds for each visit.")
+    subheading "Hits works for a part ρ of the time: λ visits a second, and s seconds for each visit."
+
+    notes "With 2,000 visits a second and 0.2 ms for each visit, Hits works 40% of the time."
 
     example width: "67%", focus: ["tex ~S", "on 2", "on 3"] do
       math do
@@ -581,9 +562,8 @@ defmodule Tour do
   slide "image" do
     section "Pictures and pages"
     heading "Show a picture"
+    subheading "The document holds the file. <code>alt</code> is the text for a screen reader."
     notes "An image without `alt` is decorative, and a screen reader skips it."
-
-    lead("The document holds the file. <code>alt</code> is the text for a screen reader.")
 
     example do
       image "tour/page.png" do
@@ -597,9 +577,8 @@ defmodule Tour do
 
   slide "video" do
     heading "Play a recording"
+    subheading "The video plays when its slide shows. Paper and the overview show the poster."
     notes "The video has no sound. `controls true` lets you turn the sound on."
-
-    lead("The video plays when its slide shows. Paper and the overview show the poster.")
 
     example do
       video "tour/page.webm" do
@@ -612,9 +591,8 @@ defmodule Tour do
 
   slide "embed" do
     heading "Run a web page"
+    subheading "Click the button. Then click the slide next to the page to go on."
     notes "This is a real page in a frame. Without `interactive`, a click goes to the next step."
-
-    lead("Click the button. Then click the slide next to the page to go on.")
 
     example do
       embed "tour/page.html" do
@@ -633,11 +611,10 @@ defmodule Tour do
   slide "theme" do
     section "The look"
     heading "Choose a theme"
-    notes "The browser uses the variant that agrees with the setting of the computer."
 
-    lead(
-      "These are the options of this deck. Press <kbd>t</kbd> for the other variant of its theme."
-    )
+    subheading "These are the options of this deck. Press <kbd>t</kbd> for the other variant of its theme."
+
+    notes "The browser uses the variant that agrees with the setting of the computer."
 
     columns do
       class "example"
@@ -664,9 +641,8 @@ defmodule Tour do
     background image: "animations/dusk.png", dim: 0.85
     transition :zoom
     heading "Make one slide different"
+    subheading "A slide can replace options of the deck. This is the start of this slide."
     notes "`dim` puts the background color over the picture, so that you can read the text."
-
-    lead("A slide can replace options of the deck. This is the start of this slide.")
 
     code "elixir" do
       class "source"
@@ -678,13 +654,11 @@ defmodule Tour do
   slide "css" do
     heading "Write your own style"
 
+    subheading "<code>css</code> gives the deck a style sheet, and <code>class</code> connects an element to a rule."
+
     notes """
     `--accent` is a color of the theme, so the rule is correct in the light and the dark variant.
     """
-
-    lead(
-      "<code>css</code> gives the deck a style sheet, and <code>class</code> connects an element to a rule."
-    )
 
     example do
       text_area do
@@ -704,9 +678,8 @@ defmodule Tour do
   slide "keys" do
     section "The presenter"
     heading "Learn these keys"
+    subheading "Try each one. Press <kbd>?</kbd> for the list of all keys."
     notes "Give each person a minute to try the keys."
-
-    lead("Try each one. Press <kbd>?</kbd> for the list of all keys.")
 
     table do
       header true
@@ -729,7 +702,8 @@ defmodule Tour do
     notes "Notes are **Markdown**."
     note "This is for step 2.", at: 2
 
-    lead("Press <kbd>s</kbd>. A second window shows the notes, the next step and a timer.")
+    # The source on this slide ends at the note.
+    subheading "Press <kbd>s</kbd>. A second window shows the notes, the next step and a timer."
 
     columns do
       class "example"
@@ -758,9 +732,8 @@ defmodule Tour do
 
   slide "point" do
     heading "Point, draw and zoom"
+    subheading "Try the keys on the tree. The two windows show the same marks."
     notes "Press the key again to stop. Esc ends a zoom."
-
-    lead("Try the keys on the tree. The two windows show the same marks.")
 
     columns do
       class "example"
@@ -795,12 +768,11 @@ defmodule Tour do
 
   slide "time" do
     heading "Keep to the time"
+    subheading "The speaker view shows the time left. It is amber when you are late."
 
     notes """
     Add `?rehearse` to the address of the deck. Then press e in the speaker view after the last slide.
     """
-
-    lead("The speaker view shows the time left. It is amber when you are late.")
 
     table do
       header true
@@ -821,9 +793,8 @@ defmodule Tour do
   slide "export" do
     section "The end"
     heading "Check it and export it"
+    subheading "Give one of these options to <code>mix expresso first.exs</code>."
     notes "The layout check, the PDF and the PNG files need Chrome or Chromium."
-
-    lead("Give one of these options to <code>mix expresso first.exs</code>.")
 
     table do
       header true
@@ -838,11 +809,10 @@ defmodule Tour do
 
   slide "more" do
     heading "What this deck left out"
-    notes "Use a hidden slide for the answer to a question that you expect."
 
-    lead(
-      "The link goes to a slide with <code>hidden true</code>. The keys <kbd>j</kbd> and <kbd>k</kbd> skip that slide."
-    )
+    subheading "The link goes to a slide with <code>hidden true</code>. The keys <kbd>j</kbd> and <kbd>k</kbd> skip that slide."
+
+    notes "Use a hidden slide for the answer to a question that you expect."
 
     list do
       item "More elements", goto: [slide: "more elements"]

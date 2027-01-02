@@ -6,7 +6,7 @@
   font-family: Menlo, Consolas, monospace;
 }
 
-/* The head of each slide: the section, the heading and one sentence. */
+/* The head of each slide: the section, the heading and the subheading. */
 .tour-header {
   display: flex;
   flex-grow: 1;
@@ -20,9 +20,7 @@ h1 {
   font-weight: 700;
   text-align: left;
 }
-.lead {
-  flex-grow: 0;
-  margin-bottom: 0.5rem;
+.slide-subheading {
   font-size: 0.65rem;
   text-align: left;
 }
@@ -79,7 +77,7 @@ h1 {
 .table :is(th, td):first-child {
   padding-left: 0;
 }
-:is(.text-area, .item, .table) code {
+:is(.slide-subheading, .text-area, .item, .table) code {
   color: var(--accent);
   white-space: nowrap;
 }
